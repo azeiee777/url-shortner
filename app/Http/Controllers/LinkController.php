@@ -27,8 +27,9 @@ class LinkController extends Controller
     {
         // Validate that the URL is provided and is a valid URL
         $request->validate([
-            'url' => 'required|url',
+            'url' => 'required|url|active_url', // Checks both structure and reachability
         ]);
+                
 
         // Get the URL from the request
         $url = $request->input('url');

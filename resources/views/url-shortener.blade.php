@@ -15,6 +15,17 @@
                 </div>
                 <div class="card-body">
 
+                    <!-- Display Validation Errors -->
+                    @if ($errors->any())
+                        <div class="alert alert-danger">
+                            <ul>
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
                     @if (session('shortened'))
                         <div class="alert alert-success d-flex justify-content-between align-items-center">
                             <!-- Shortened URL -->

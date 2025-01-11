@@ -1,15 +1,13 @@
-<!-- resources/views/shortener.blade.php -->
 @extends('layouts.master')
 
-@section('title', 'URL Shortener')
+@section('title', 'tinyUrls - URL Shortener')
 @section('styles')
 @endsection
 
 @section('content')
 
     <div class="row">
-        <div class="col-md-2">
-        </div>
+        <div class="col-md-2"></div>
         <div class="col-md-8">
             <div class="card">
                 <div class="card-header">
@@ -27,8 +25,7 @@
                             </span>
 
                             <!-- Copy Button -->
-                            <button class="btn btn-secondary btn-sm" id="copy-btn"
-                                data-clipboard-target="#shortened-url">Copy</button>
+                            <button class="btn btn-secondary btn-sm" id="copy-btn">Copy</button>
                         </div>
                     @endif
 
@@ -63,61 +60,63 @@
 
                 </div>
             </div>
-
         </div>
-        <div class="col-md-2">
-        </div>
+        <div class="col-md-2"></div>
 
         <!-- Toast Container -->
-        <div aria-live="polite" aria-atomic="true" class="position-fixed bottom-0 end-0 p-3">
-            <div id="toast" class="toast" style="display: none; min-width: 250px;">
+        <div aria-live="polite" aria-atomic="true" class="position-fixed top-0 start-50 translate-middle-x p-5">
+            <div id="toast" class="toast" style="min-width: 200px;">
                 <div class="toast-header">
                     <strong class="me-auto">Success</strong>
-                    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                    {{-- <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button> --}}
                 </div>
                 <div class="toast-body">
                     Shortened URL copied to clipboard!
                 </div>
             </div>
         </div>
-
     </div>
-
-    <script>
-        document.getElementById('customButton').addEventListener('click', function() {
-            var customLinkDiv = document.getElementById('customLinkDiv');
-            if (customLinkDiv.style.display === "none") {
-                customLinkDiv.style.display = "block";
-            } else {
-                customLinkDiv.style.display = "none";
-            }
-        });
-
-        document.getElementById('copy-btn').addEventListener('click', function() {
-            // Get the URL text
-            var urlText = document.getElementById('shortened-url').textContent;
-
-            // Create a temporary textarea element
-            var tempTextArea = document.createElement('textarea');
-            tempTextArea.value = urlText;
-            document.body.appendChild(tempTextArea);
-
-            // Select and copy the text
-            tempTextArea.select();
-            document.execCommand('copy');
-
-            // Remove the temporary textarea element
-            document.body.removeChild(tempTextArea);
-            alert('Shortened URL copied to clipboard!');
-            // Show the toast notification
-            var toast = new bootstrap.Toast(document.getElementById('toast'));
-            toast.show();
-        });
-        
-    </script>
 
 @endsection
 
 @section('scripts')
+
+    <script>
+        $(document).ready(function() {
+            // Toggle visibility of custom URL input div
+            $('#customButton').click(function() {
+                $('#customLinkDiv').toggle();
+            });
+
+            // Copy shortened URL to clipboard
+            $('#copy-btn').click(function() {
+                // Get the URL to copy
+                var urlText = $('#shortened-url').attr('href'); // Use the href attribute for the URL
+
+                // Create a temporary textarea element
+                var tempTextArea = $('<textarea>');
+                tempTextArea.val(urlText);
+                $('body').append(tempTextArea);
+
+                // Select and copy the text
+                tempTextArea.select();
+                document.execCommand('copy');
+
+                // Remove the temporary textarea element
+                tempTextArea.remove();
+
+                // Show the toast notification
+                var toastElement = $('#toast')[0];
+                var toast = new bootstrap.Toast(toastElement, {
+                    animation: true,
+                    autohide: true,
+                    delay: 2000
+                });
+                toast.show(); // Show the toast
+
+                // Optionally, you can display a success message in the UI instead of the alert
+            });
+        });
+    </script>
 
 @endsection

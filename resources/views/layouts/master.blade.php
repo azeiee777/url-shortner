@@ -6,10 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Tiny Urls')</title> <!-- Provide a fallback title -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <!-- Yield section for additional styles -->
     @yield('styles')
-    {{-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2567861958863389"
-        crossorigin="anonymous"></script> --}}
+    <!--<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2567861958863389"-->
+    <!--    crossorigin="anonymous"></script>-->
 </head>
 
 <body>
@@ -21,12 +22,12 @@
     </div>
 
     <!-- Google Ads - Only include once -->
-    {{-- <br>
-    <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-2567861958863389" data-ad-slot="6564810908"
-        data-ad-format="auto" data-full-width-responsive="true"></ins>
-    <script>
-        (adsbygoogle = window.adsbygoogle || []).push({});
-    </script> --}}
+    <!--<br>-->
+    <!--<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-2567861958863389" data-ad-slot="6564810908"-->
+    <!--    data-ad-format="auto" data-full-width-responsive="true"></ins>-->
+    <!--<script>-->
+    <!--    (adsbygoogle = window.adsbygoogle || []).push({});-->
+    <!--</script>-->
 
     @include('partials.footer')
 

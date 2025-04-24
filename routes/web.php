@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LinkController;
-
+use App\Models\Link;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -17,5 +17,11 @@ use App\Http\Controllers\LinkController;
 
 Route::get('/', [LinkController::class, 'index']);
 Route::post('/shorten', [LinkController::class, 'shorten']);
-Route::get('/{shortened_url}', [LinkController::class, 'redirect']);
 
+// Put these named routes BEFORE the catch-all route
+Route::view('about', 'about')->name('about');
+Route::view('privacy-policy', 'privacy')->name('privacy');
+Route::view('contact', 'contact')->name('contact');
+
+// This catch-all route should be LAST
+Route::get('{shortened_url}', [LinkController::class, 'redirect']);

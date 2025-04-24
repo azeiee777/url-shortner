@@ -191,6 +191,8 @@
     
 
 @endsection
+@section('meta_description', 'About our fast and secure URL shortening service.')
+@section('meta_keywords', 'about, tiny urls, url shortening')
 
 @section('scripts')
 

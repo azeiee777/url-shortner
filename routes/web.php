@@ -15,7 +15,7 @@ use App\Models\Link;
 */
 
 
-Route::get('/', [LinkController::class, 'index']);
+Route::get('/', [LinkController::class, 'index'])->name('home');
 Route::post('/shorten', [LinkController::class, 'shorten']);
 
 // Put these named routes BEFORE the catch-all route

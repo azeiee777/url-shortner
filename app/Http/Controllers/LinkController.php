@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Link;
 use App\Models\Visit;
 use Illuminate\Support\Str;
+use App\Helpers\SafeUrl;
 
 class LinkController extends Controller
 {
@@ -25,53 +26,55 @@ class LinkController extends Controller
 
     public function shorten(Request $request)
     {
-        // Validate that the URL is provided and is a valid URL
-        $request->validate([
-            'url' => 'required|url|active_url', // Checks both structure and reachability
-        ]);
-                
+        try {
+            $request->validate([
+                'url' => 'required|url|active_url',
+            ]);
 
-        // Get the URL from the request
-        $url = $request->input('url');
+            $url = $request->input('url');
+            $safety = SafeUrl::check($url);
 
-        // Check if a custom shortened URL is provided
-        if ($request->customLink == null) {
-            // Generate a unique short key (6 characters long)
-            $shortened = Str::random(6);
-
-            // Check for duplicate shortened URL, regenerate if exists
-            while (Link::where('shortened_url', $shortened)->exists()) {
-                $shortened = Str::random(6); // Generate a new unique shortened URL
+            if (!$safety['safe']) {
+                return back()->with('error', ['url' => $safety['reason']]);
             }
-        } else {
-            // If a custom URL is provided, use it
-            $shortened = $request->customLink;
 
-            // Check if the custom shortened URL already exists in the database
-            if (Link::where('shortened_url', $shortened)->exists()) {
-                return back()->with('error', 'Shortened URL already taken. Please choose a different one.');
+            if ($request->customLink == null) {
+                $shortened = Str::random(6);
+                while (Link::where('shortened_url', $shortened)->exists()) {
+                    $shortened = Str::random(6);
+                }
+            } else {
+                $shortened = $request->customLink;
+                if (Link::where('shortened_url', $shortened)->exists()) {
+                    return back()->with('error', 'Shortened URL already taken. Please choose a different one.');
+                }
             }
+
+            $link = Link::create([
+                'url' => $url,
+                'shortened_url' => $shortened,
+            ]);
+
+            return back()->with('shortened', url($shortened));
+        } catch (\Exception $e) {
+            \Log::error('Error in URL shortening', ['error' => $e->getMessage()]);
+            return back()->with('error', 'Something went wrong. Please try again later.');
         }
-
-        // Store the original URL and shortened URL in the database
-        $link = Link::create([
-            'url' => $url,
-            'shortened_url' => $shortened,
-        ]);
-
-        // Return the shortened URL to the user with success message
-        return back()->with('shortened', url($shortened));
     }
 
-    // Redirect to the original URL based on the short key
     public function redirect($shortened_url)
     {
-        $link = Link::where('shortened_url', $shortened_url)->first();
+        try {
+            $link = Link::where('shortened_url', $shortened_url)->first();
 
-        if (!$link) {
-            return redirect('/')->with('error', 'This link does not exist.');
+            if (!$link) {
+                return redirect('/')->with('error', 'This link does not exist.');
+            }
+
+            return redirect($link->url);
+        } catch (\Exception $e) {
+            \Log::error('Error in redirect', ['error' => $e->getMessage()]);
+            return redirect('/')->with('error', 'Unable to redirect at the moment.');
         }
-
-        return redirect($link->url);
     }
 }

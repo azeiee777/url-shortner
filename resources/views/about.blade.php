@@ -2,7 +2,7 @@
 
 @section('title', 'About TinyUrls.in — Free URL Shortener Service India')
 @section('meta_description', 'Learn about TinyUrls.in — India\'s free, fast, and secure URL shortener. Our mission is to make link sharing simple, safe, and accessible to everyone at no cost.')
-@section('meta_keywords', 'about tinyurls, url shortener india, free link shortener, about tiny urls, url shortener service')
+@section('meta_keywords', 'about tinyurls, url shortener india, free link shortener, about tiny urls, url shortener service, best url shortener india, free bitly alternative india, tinyurl alternative india, url shortener no signup india, free custom url shortener, url shortener made in india, indian url shortener, url shortener for indian users, tinyurls.in about, url shortener without account, free url shortener 2024, free url shortener 2025')
 @section('og_title', 'About TinyUrls.in — Free URL Shortener Made in India')
 @section('og_description', 'TinyUrls.in is a free URL shortener built for everyone. Learn about our mission to make link sharing fast, secure, and completely free.')
 @section('canonical', 'https://tinyurls.in/about')

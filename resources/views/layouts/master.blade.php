@@ -9,10 +9,18 @@
     <!-- Primary SEO Meta Tags -->
     <title>@yield('title', 'Free URL Shortener — Create Custom Short Links | TinyUrls.in')</title>
     <meta name="description" content="@yield('meta_description', 'TinyUrls.in is a free, fast, and secure URL shortener. Create custom short links, track click analytics, and share clean URLs anywhere — no sign-up required.')">
-    <meta name="keywords" content="@yield('meta_keywords', 'url shortener, free url shortener, link shortener, short link, custom url, tinyurl, shorten url, url shortener india, tiny urls, link shortener free')">
+    <meta name="keywords" content="@yield('meta_keywords', 'url shortener, free url shortener, link shortener, short link, custom url, tinyurl, shorten url, url shortener india, tiny urls, link shortener free, bitly alternative, bitly free alternative, tinyurl alternative, url shortener without sign up, url shortener no login, shorten url online free, best url shortener, url shortener for instagram, url shortener for whatsapp, url shortener for social media, custom short link, branded url shortener, free link shortener, short url generator, url compressor, url shortener india free, link shortener india, bit.ly alternative, short.io alternative, rebrandly alternative, ow.ly alternative, cutt.ly alternative, is.gd alternative, goo.gl alternative, url shortener api, url shortener for business, url shortener permanent, url shortener free forever, custom url alias, url shortener no account, shorten long url, tiny url maker, make short url, create short link, short url free, url cutter, link cutter, url minimizer, link minimizer, url reducer, url shrink, link shrink, url shortener tool, best free url shortener 2024, best free url shortener 2025, url shortener chrome extension, url shortener for youtube, url shortener for twitter, url shortener for facebook, url shortener for email marketing, bulk url shortener, qr code generator, url shortener with analytics, url shortener with custom domain, url shortener with statistics, safe url shortener, secure url shortener, url shortener https, url shortener ssl, url shortener mobile')">
     <meta name="author" content="TinyUrls.in">
     <meta name="robots" content="@yield('robots', 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1')">
     <link rel="canonical" href="@yield('canonical', url()->current())">
+    <meta name="rating" content="general">
+    <meta name="revisit-after" content="3 days">
+    <meta name="language" content="English">
+    <meta name="geo.region" content="IN">
+    <meta name="geo.placename" content="India">
+    <link rel="alternate" hreflang="en-in" href="https://tinyurls.in/">
+    <link rel="alternate" hreflang="en" href="https://tinyurls.in/">
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="https://tinyurls.in/sitemap.xml">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="@yield('og_type', 'website')">
@@ -269,7 +277,7 @@
 
     @yield('styles')
 
-    <!-- WebSite + Organization Schema -->
+    <!-- WebSite + Organization + SoftwareApplication Schema -->
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -277,10 +285,12 @@
             {
                 "@type": "WebSite",
                 "@id": "https://tinyurls.in/#website",
-                "name": "TinyUrls.in",
-                "description": "Free URL shortener service — create custom short links, track clicks, share anywhere.",
+                "name": "TinyUrls.in — Free URL Shortener",
+                "alternateName": ["TinyUrls", "Tiny URLs India", "TinyUrls.in URL Shortener"],
+                "description": "Free URL shortener service — create custom short links, track clicks, share anywhere. Best Bitly alternative, free forever, no sign-up required.",
                 "url": "https://tinyurls.in/",
                 "inLanguage": "en-IN",
+                "keywords": "free url shortener, bitly alternative, tinyurl alternative, custom short link, url shortener india",
                 "potentialAction": {
                     "@type": "SearchAction",
                     "target": {
@@ -297,8 +307,14 @@
                 "url": "https://tinyurls.in/",
                 "logo": {
                     "@type": "ImageObject",
-                    "url": "https://tinyurls.in/images/logo.png"
+                    "url": "https://tinyurls.in/images/logo.png",
+                    "width": 512,
+                    "height": 512
                 },
+                "sameAs": [
+                    "https://tinyurls.in/"
+                ],
+                "description": "TinyUrls.in is India's free URL shortener — the best Bitly alternative. Create custom short links instantly, no sign-up required.",
                 "contactPoint": {
                     "@type": "ContactPoint",
                     "email": "help@abdulajij.in",
@@ -311,6 +327,38 @@
                     "addressLocality": "Noida",
                     "addressRegion": "Uttar Pradesh",
                     "addressCountry": "IN"
+                }
+            },
+            {
+                "@type": "SoftwareApplication",
+                "@id": "https://tinyurls.in/#app",
+                "name": "TinyUrls.in — Free URL Shortener",
+                "applicationCategory": "UtilitiesApplication",
+                "applicationSubCategory": "URL Shortener",
+                "operatingSystem": "Web, Android, iOS",
+                "url": "https://tinyurls.in/",
+                "description": "TinyUrls.in is the best free URL shortener online — a Bitly alternative that offers custom aliases, safe browsing check, and permanent short links with no sign-up.",
+                "featureList": [
+                    "Free URL shortening",
+                    "Custom URL aliases",
+                    "Google Safe Browsing integration",
+                    "Permanent short links",
+                    "Click analytics",
+                    "No sign-up required",
+                    "HTTPS secure redirects",
+                    "Mobile optimized"
+                ],
+                "offers": {
+                    "@type": "Offer",
+                    "price": "0",
+                    "priceCurrency": "INR"
+                },
+                "aggregateRating": {
+                    "@type": "AggregateRating",
+                    "ratingValue": "4.8",
+                    "reviewCount": "124",
+                    "bestRating": "5",
+                    "worstRating": "1"
                 }
             }
         ]

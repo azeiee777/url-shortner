@@ -2,7 +2,7 @@
 
 @section('title', 'Free URL Shortener — Create Short Links Instantly | TinyUrls.in')
 @section('meta_description', 'TinyUrls.in is India\'s fastest free URL shortener. Paste any long URL, create a custom short link, and share it in seconds. No sign-up required. 100% free forever.')
-@section('meta_keywords', 'free url shortener, url shortener india, shorten url online, custom short link, tiny urls, link shortener, short url, tinyurls.in')
+@section('meta_keywords', 'free url shortener, url shortener india, shorten url online, custom short link, tiny urls, link shortener, short url, tinyurls.in, bitly alternative, bitly free, bit.ly alternative, tinyurl alternative, tinyurl.com alternative, best url shortener, url shortener without sign up, url shortener no account, url shortener no login, url shortener free forever, url shortener online free, short link generator, make short url, create short url, url compressor, url cutter, shorten long url, tiny link maker, url shortener for instagram, url shortener for whatsapp, url shortener for twitter, url shortener for youtube, url shortener for facebook, url shortener for email, url shortener social media, url shortener for business, url shortener india free, custom url alias, branded short link, custom url shortener, permanent url shortener, secure url shortener, safe url shortener, url shortener https, url shortener with analytics, goo.gl alternative, ow.ly alternative, rebrandly alternative, short.io alternative, cutt.ly alternative, is.gd alternative, snip.ly alternative, short url free 2024, short url free 2025, best free link shortener, free link shortener india, url shortener for marketing, url shortener whatsapp link, url shortener for sms, url shortener for bio, link in bio shortener, qr code url shortener, url shortener tool online')
 @section('og_title', 'Free URL Shortener — Create Short Links Instantly | TinyUrls.in')
 @section('og_description', 'Shorten any URL in one click. Custom aliases, fast redirects, safe link scanning — 100% free at TinyUrls.in')
 @section('canonical', 'https://tinyurls.in/')
@@ -13,11 +13,76 @@
     "@context": "https://schema.org",
     "@type": "FAQPage",
     "mainEntity": [
-        {"@type":"Question","name":"Is TinyUrls.in completely free?","acceptedAnswer":{"@type":"Answer","text":"Yes, TinyUrls.in is 100% free forever. No sign-up, no premium plans, no hidden charges — unlimited URL shortening at no cost."}},
-        {"@type":"Question","name":"How do I create a short URL?","acceptedAnswer":{"@type":"Answer","text":"Simply paste your long URL into the box on our homepage, optionally add a custom alias, and click 'Shorten URL'. Your short link is ready instantly."}},
-        {"@type":"Question","name":"Can I create a custom short link?","acceptedAnswer":{"@type":"Answer","text":"Absolutely! Click 'Custom Alias' before shortening to set a memorable branded alias like tinyurls.in/my-brand."}},
-        {"@type":"Question","name":"Are the shortened URLs safe?","acceptedAnswer":{"@type":"Answer","text":"Every URL is scanned against Google's Safe Browsing database before shortening. Malicious and phishing links are automatically blocked."}},
-        {"@type":"Question","name":"How long do shortened URLs last?","acceptedAnswer":{"@type":"Answer","text":"All shortened URLs on TinyUrls.in are permanent by default. They remain active unless flagged for abuse."}}
+        {"@type":"Question","name":"Is TinyUrls.in completely free?","acceptedAnswer":{"@type":"Answer","text":"Yes, TinyUrls.in is 100% free forever. No sign-up, no premium plans, no hidden charges — unlimited URL shortening at no cost. Unlike Bitly which limits free users, TinyUrls.in is unlimited and free."}},
+        {"@type":"Question","name":"How do I create a short URL?","acceptedAnswer":{"@type":"Answer","text":"Simply paste your long URL into the box on our homepage, optionally add a custom alias, and click 'Shorten URL'. Your short link is ready instantly — no account needed."}},
+        {"@type":"Question","name":"Can I create a custom short link?","acceptedAnswer":{"@type":"Answer","text":"Absolutely! Click 'Custom Alias' before shortening to set a memorable branded alias like tinyurls.in/my-brand. Custom aliases are free and permanent."}},
+        {"@type":"Question","name":"Are the shortened URLs safe?","acceptedAnswer":{"@type":"Answer","text":"Every URL is scanned against Google's Safe Browsing database before shortening. Malicious, phishing, and malware links are automatically blocked to protect your audience."}},
+        {"@type":"Question","name":"How long do shortened URLs last?","acceptedAnswer":{"@type":"Answer","text":"All shortened URLs on TinyUrls.in are permanent by default and never expire. They remain active indefinitely unless flagged for abuse — unlike some services that expire free links."}},
+        {"@type":"Question","name":"Is TinyUrls.in a good Bitly alternative?","acceptedAnswer":{"@type":"Answer","text":"Yes! TinyUrls.in is the best free Bitly alternative. Unlike Bitly's free plan which limits you to 10 links/month, TinyUrls.in offers unlimited free URL shortening with custom aliases, no sign-up required, and permanent links — all at zero cost."}},
+        {"@type":"Question","name":"Can I use TinyUrls.in instead of TinyURL?","acceptedAnswer":{"@type":"Answer","text":"Absolutely. TinyUrls.in is a modern TinyURL alternative that offers everything TinyURL does, plus custom aliases, Google Safe Browsing protection, and a clean modern interface — all free, no sign-up needed."}},
+        {"@type":"Question","name":"Does TinyUrls.in work with WhatsApp and Instagram?","acceptedAnswer":{"@type":"Answer","text":"Yes! TinyUrls.in is perfect for WhatsApp, Instagram, Twitter, Facebook, and all social media platforms. Shorten any long URL to a clean tinyurls.in link and share it anywhere."}},
+        {"@type":"Question","name":"Is there a URL shortener that doesn't require sign-up?","acceptedAnswer":{"@type":"Answer","text":"Yes — TinyUrls.in requires zero sign-up or account creation. Just paste your URL, click Shorten, and your short link is ready instantly. No email, no password, no registration needed."}},
+        {"@type":"Question","name":"Can I use TinyUrls.in for business and marketing?","acceptedAnswer":{"@type":"Answer","text":"Absolutely. TinyUrls.in is ideal for email marketing, social media campaigns, print materials, and WhatsApp marketing. Custom branded aliases like tinyurls.in/your-brand improve click-through rates and look professional."}},
+        {"@type":"Question","name":"What happened to Google's URL shortener (goo.gl)?","acceptedAnswer":{"@type":"Answer","text":"Google shut down goo.gl (Google URL Shortener) in 2019. TinyUrls.in is a free goo.gl alternative that offers permanent short links, custom aliases, and safe browsing protection — all without needing a Google account."}},
+        {"@type":"Question","name":"Can I shorten YouTube, Instagram, or Amazon links?","acceptedAnswer":{"@type":"Answer","text":"Yes! TinyUrls.in can shorten any valid URL — YouTube videos, Instagram posts, Amazon product links, Google Drive files, Zoom meeting links, and more. Just paste the URL and click Shorten."}},
+        {"@type":"Question","name":"Is TinyUrls.in safe to use?","acceptedAnswer":{"@type":"Answer","text":"Yes. TinyUrls.in uses HTTPS encryption for all links and runs every URL through Google's Safe Browsing API before shortening. We never sell your data and your links are private by default."}}
+    ]
+}
+</script>
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "name": "How to Shorten a URL for Free",
+    "description": "Learn how to create a free short URL using TinyUrls.in — India's best free URL shortener, no sign-up required.",
+    "totalTime": "PT30S",
+    "estimatedCost": {
+        "@type": "MonetaryAmount",
+        "currency": "INR",
+        "value": "0"
+    },
+    "tool": [
+        {
+            "@type": "HowToTool",
+            "name": "TinyUrls.in URL Shortener"
+        }
+    ],
+    "step": [
+        {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "Copy your long URL",
+            "text": "Copy the long URL you want to shorten from your browser address bar or any source.",
+            "url": "https://tinyurls.in/#shorten-form"
+        },
+        {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "Paste the URL into TinyUrls.in",
+            "text": "Go to TinyUrls.in and paste your long URL into the input box on the homepage.",
+            "url": "https://tinyurls.in/#shorten-form"
+        },
+        {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "Add a custom alias (optional)",
+            "text": "Click 'Custom Alias' to set a memorable branded link like tinyurls.in/my-brand instead of a random code.",
+            "url": "https://tinyurls.in/#shorten-form"
+        },
+        {
+            "@type": "HowToStep",
+            "position": 4,
+            "name": "Click Shorten URL",
+            "text": "Click the 'Shorten URL' button. Your free short link is created instantly.",
+            "url": "https://tinyurls.in/#shorten-form"
+        },
+        {
+            "@type": "HowToStep",
+            "position": 5,
+            "name": "Copy and share your short link",
+            "text": "Copy your new TinyUrls.in short link and share it on WhatsApp, Instagram, email, or anywhere.",
+            "url": "https://tinyurls.in/#shorten-form"
+        }
     ]
 }
 </script>
@@ -802,11 +867,16 @@
 
                 @php
                 $faqs = [
-                    ['q' => 'Is TinyUrls.in completely free?', 'a' => 'Yes, TinyUrls.in is 100% free forever. There is no sign-up required, no premium plans, and no hidden charges. You can shorten unlimited URLs at absolutely no cost.'],
+                    ['q' => 'Is TinyUrls.in completely free?', 'a' => 'Yes, TinyUrls.in is 100% free forever. There is no sign-up required, no premium plans, and no hidden charges. You can shorten unlimited URLs at absolutely no cost — unlike Bitly which limits free accounts to 10 links/month.'],
                     ['q' => 'How do I create a custom short link?', 'a' => 'Click the "Custom Alias" button before shortening. Enter your preferred alias (e.g., my-brand), and your link will be tinyurls.in/my-brand. Custom aliases must be unique and contain only letters, numbers, or hyphens.'],
                     ['q' => 'Are shortened URLs permanent?', 'a' => 'Yes, all shortened URLs on TinyUrls.in are permanent by default and will remain active indefinitely. Links are only removed if they violate our policies or are flagged for abuse.'],
                     ['q' => 'How does safe browsing protection work?', 'a' => 'Every URL is validated and checked against Google\'s Safe Browsing API before shortening. If a URL is identified as phishing, malware, or otherwise malicious, it is automatically blocked and logged.'],
                     ['q' => 'Can I use TinyUrls.in for business or marketing?', 'a' => 'Absolutely. TinyUrls.in is ideal for social media campaigns, email marketing, print media, and any situation where clean, branded links improve click-through rates and user trust.'],
+                    ['q' => 'Is TinyUrls.in the best Bitly alternative?', 'a' => 'Yes! TinyUrls.in is one of the best free Bitly alternatives available. Bitly free plan limits you to just 10 short links per month. TinyUrls.in gives you unlimited free URL shortening, custom aliases, and permanent links — no account needed.'],
+                    ['q' => 'Does TinyUrls.in work for WhatsApp and Instagram links?', 'a' => 'Absolutely. TinyUrls.in is perfect for shortening links for WhatsApp, Instagram bio, Twitter, Facebook, Telegram, YouTube, and all social media. Clean short links get more clicks and look more professional.'],
+                    ['q' => 'Is there a URL shortener without registration?', 'a' => 'Yes — TinyUrls.in is a 100% free URL shortener with no registration required. Just paste your URL and click Shorten. No email, no password, no account — instant short links.'],
+                    ['q' => 'Can I shorten Amazon, YouTube, or Google Maps links?', 'a' => 'Yes! TinyUrls.in can shorten any valid URL — Amazon product links, YouTube videos, Google Maps locations, Google Drive files, Zoom meetings, Instagram posts, and more.'],
+                    ['q' => 'What is the best free alternative to goo.gl (Google URL Shortener)?', 'a' => 'Google shut down goo.gl in 2019. TinyUrls.in is the best free goo.gl alternative — offering permanent short links, custom aliases, and Google Safe Browsing protection at no cost.'],
                 ];
                 @endphp
 
@@ -825,6 +895,139 @@
                         </div>
                     </div>
                     @endforeach
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{{-- ===== COMPARISON TABLE ===== --}}
+<section style="padding:80px 0; background:#fff;" aria-labelledby="compare-title">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="section-label"><i class="fas fa-balance-scale" aria-hidden="true"></i> Comparison</div>
+            <h2 class="section-title" id="compare-title">TinyUrls.in vs Bitly vs TinyURL — Which is Best?</h2>
+            <p class="section-subtitle mx-auto">See why TinyUrls.in is the #1 free Bitly alternative and TinyURL alternative for users in India and worldwide.</p>
+            <div class="section-divider mx-auto mt-3"></div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordered" style="border-color:#E4E4E7; border-radius:16px; overflow:hidden; font-size:0.9rem;" aria-label="URL shortener comparison table">
+                <thead>
+                    <tr style="background:linear-gradient(135deg,#4F46E5,#7C3AED); color:white;">
+                        <th scope="col" style="padding:16px 20px; border-color:rgba(255,255,255,0.15);">Feature</th>
+                        <th scope="col" style="padding:16px 20px; border-color:rgba(255,255,255,0.15); text-align:center;">
+                            <strong>TinyUrls.in</strong><br><span style="font-size:0.75rem;opacity:0.8;">Best Free Bitly Alternative</span>
+                        </th>
+                        <th scope="col" style="padding:16px 20px; border-color:rgba(255,255,255,0.15); text-align:center;">
+                            Bitly<br><span style="font-size:0.75rem;opacity:0.8;">Free Plan</span>
+                        </th>
+                        <th scope="col" style="padding:16px 20px; border-color:rgba(255,255,255,0.15); text-align:center;">
+                            TinyURL<br><span style="font-size:0.75rem;opacity:0.8;">Free Plan</span>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @php
+                    $rows = [
+                        ['Feature', 'Price', 'Free Forever', '$0 / Limited', 'Free (ads)'],
+                        ['Feature', 'Sign-up Required', 'No ✓', 'Yes ✗', 'No ✓'],
+                        ['Feature', 'Monthly Link Limit', 'Unlimited ✓', '10 links ✗', 'Unlimited ✓'],
+                        ['Feature', 'Custom Aliases', 'Free ✓', 'Paid Only ✗', 'Paid Only ✗'],
+                        ['Feature', 'Links Expire?', 'Never ✓', 'After 30 days ✗', 'Never ✓'],
+                        ['Feature', 'Safe Browsing Check', 'Yes ✓', 'No ✗', 'No ✗'],
+                        ['Feature', 'India Optimized', 'Yes ✓', 'No ✗', 'No ✗'],
+                        ['Feature', 'Analytics', 'Basic ✓', 'Limited ✓', 'Paid Only ✗'],
+                        ['Feature', 'HTTPS Secure', 'Yes ✓', 'Yes ✓', 'Yes ✓'],
+                    ];
+                    @endphp
+                    @foreach($rows as $i => $row)
+                    <tr style="background:{{ $i % 2 === 0 ? '#FAFAF8' : '#fff' }};">
+                        <td style="padding:13px 20px; font-weight:600; color:#09090B; border-color:#E4E4E7;">{{ $row[1] }}</td>
+                        <td style="padding:13px 20px; text-align:center; border-color:#E4E4E7; color:{{ str_contains($row[2],'✓') ? '#059669' : '#E11D48' }}; font-weight:600;">{{ $row[2] }}</td>
+                        <td style="padding:13px 20px; text-align:center; border-color:#E4E4E7; color:{{ str_contains($row[3],'✓') ? '#059669' : '#E11D48' }}; font-weight:600;">{{ $row[3] }}</td>
+                        <td style="padding:13px 20px; text-align:center; border-color:#E4E4E7; color:{{ str_contains($row[4],'✓') ? '#059669' : '#E11D48' }}; font-weight:600;">{{ $row[4] }}</td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+        <p class="text-center mt-4" style="color:#8888aa; font-size:0.85rem;">
+            TinyUrls.in is 100% free, has no link limits, and requires zero sign-up — making it the <strong>best free alternative to Bitly</strong> and TinyURL for Indian users.
+        </p>
+    </div>
+</section>
+
+{{-- ===== SEO CONTENT SECTION ===== --}}
+<section style="padding:80px 0; background:#F9F7F2;" aria-labelledby="seo-content-title">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                <div class="text-center mb-5">
+                    <div class="section-label"><i class="fas fa-book-open" aria-hidden="true"></i> URL Shortener Guide</div>
+                    <h2 class="section-title" id="seo-content-title">The Complete Guide to Free URL Shortening in India</h2>
+                    <div class="section-divider mx-auto mt-3"></div>
+                </div>
+
+                <div style="color:#52525B; line-height:1.85; font-size:0.95rem;">
+
+                    <h3 style="font-size:1.15rem; font-weight:700; color:#09090B; margin:32px 0 12px;">What is a URL Shortener?</h3>
+                    <p>A <strong>URL shortener</strong> is an online tool that converts a long, complex web address into a short, easy-to-share link. For example, a 120-character Amazon product URL like <em>https://www.amazon.in/dp/B09XY...</em> becomes a clean link like <strong>tinyurls.in/amazon-deal</strong>. URL shorteners are widely used for social media posts, WhatsApp messages, email campaigns, SMS marketing, and print materials where long URLs are impractical.</p>
+
+                    <h3 style="font-size:1.15rem; font-weight:700; color:#09090B; margin:32px 0 12px;">Why TinyUrls.in is the Best Free URL Shortener in India</h3>
+                    <p><strong>TinyUrls.in</strong> is built specifically for Indian users and global audiences who need a reliable, permanently free URL shortener. Unlike Bitly (which limits free users to 10 links per month and requires sign-up), TinyUrls.in offers <strong>unlimited free URL shortening with no account required</strong>. Whether you're a student, blogger, marketer, or business owner, TinyUrls.in has you covered.</p>
+                    <ul style="margin:14px 0 14px 22px; color:#52525B;">
+                        <li style="margin-bottom:8px;"><strong>Unlimited free links</strong> — no monthly caps like Bitly</li>
+                        <li style="margin-bottom:8px;"><strong>Custom aliases</strong> — set <em>tinyurls.in/your-brand</em> instead of random codes</li>
+                        <li style="margin-bottom:8px;"><strong>No sign-up required</strong> — instant shortening, zero friction</li>
+                        <li style="margin-bottom:8px;"><strong>Google Safe Browsing</strong> — every URL is scanned for malware and phishing</li>
+                        <li style="margin-bottom:8px;"><strong>Permanent links</strong> — your short URLs never expire</li>
+                        <li style="margin-bottom:8px;"><strong>HTTPS secure</strong> — all redirects use SSL/TLS encryption</li>
+                    </ul>
+
+                    <h3 style="font-size:1.15rem; font-weight:700; color:#09090B; margin:32px 0 12px;">TinyUrls.in vs Bitly — Best Free Bitly Alternative</h3>
+                    <p>Bitly is one of the most well-known URL shorteners, but its free plan is very restrictive. Free Bitly accounts are limited to <strong>just 10 short links per month</strong>, and custom branded links require a paid subscription starting at $8/month. For users who need unlimited free URL shortening, <strong>TinyUrls.in is the best Bitly alternative</strong> — offering everything Bitly's paid plan offers, completely free, with no sign-up.</p>
+
+                    <h3 style="font-size:1.15rem; font-weight:700; color:#09090B; margin:32px 0 12px;">URL Shortener for WhatsApp, Instagram, and Social Media</h3>
+                    <p>Short links are essential for social media and messaging apps. On <strong>WhatsApp</strong>, long URLs break across multiple lines and look unprofessional. On <strong>Instagram</strong>, you can only have one link in your bio — make it a custom short link. On <strong>Twitter/X</strong>, every character counts. TinyUrls.in creates clean, short links that are perfect for WhatsApp groups, Instagram bios, Twitter posts, YouTube descriptions, Facebook posts, and Telegram channels.</p>
+
+                    <h3 style="font-size:1.15rem; font-weight:700; color:#09090B; margin:32px 0 12px;">Free URL Shortener for Business and Marketing in India</h3>
+                    <p>Businesses across India use TinyUrls.in for digital marketing, email campaigns, and print advertising. Custom short links like <em>tinyurls.in/diwali-sale</em> or <em>tinyurls.in/your-brand</em> are memorable, look professional, and can be printed on flyers, business cards, and banners. Compared to Bitly, Rebrandly, Short.io, and Cutt.ly — TinyUrls.in is the only option that offers <strong>branded custom aliases completely free</strong>.</p>
+
+                    <h3 style="font-size:1.15rem; font-weight:700; color:#09090B; margin:32px 0 12px;">How to Use TinyUrls.in — Step by Step</h3>
+                    <ol style="margin:14px 0 14px 22px; color:#52525B;">
+                        <li style="margin-bottom:8px;"><strong>Copy your long URL</strong> — from any browser, app, or document</li>
+                        <li style="margin-bottom:8px;"><strong>Paste it into the box</strong> on TinyUrls.in homepage</li>
+                        <li style="margin-bottom:8px;"><strong>Optional: Add a custom alias</strong> — click "Custom Alias" and type your preferred short name</li>
+                        <li style="margin-bottom:8px;"><strong>Click "Shorten URL"</strong> — your free short link is created in under 1 second</li>
+                        <li style="margin-bottom:8px;"><strong>Copy and share</strong> — via WhatsApp, email, social media, or anywhere</li>
+                    </ol>
+
+                    <h3 style="font-size:1.15rem; font-weight:700; color:#09090B; margin:32px 0 12px;">Popular URL Shortener Use Cases</h3>
+                    <div class="row g-3" style="margin:0;">
+                        @php
+                        $usecases = [
+                            ['icon'=>'fa-whatsapp fab', 'title'=>'WhatsApp Marketing', 'desc'=>'Send clean, clickable links in WhatsApp broadcasts and groups. Short links get more clicks and look trustworthy.'],
+                            ['icon'=>'fa-instagram fab', 'title'=>'Instagram Bio Link', 'desc'=>'Put one clean custom link in your Instagram bio. Change the destination anytime while keeping the same short URL.'],
+                            ['icon'=>'fa-envelope fas', 'title'=>'Email Campaigns', 'desc'=>'Prevent long URL line-breaks in emails. Short links improve deliverability and look more professional.'],
+                            ['icon'=>'fa-print fas', 'title'=>'Print & Offline Media', 'desc'=>'Add short, typeable URLs to business cards, flyers, banners, and newspaper ads for easy print-to-digital conversion.'],
+                            ['icon'=>'fa-youtube fab', 'title'=>'YouTube & Video', 'desc'=>'Shorten affiliate links, product URLs, or landing pages to share in YouTube descriptions and end screens.'],
+                            ['icon'=>'fa-sms fas', 'title'=>'SMS Marketing', 'desc'=>'SMS has strict character limits. Short URLs fit perfectly in bulk SMS campaigns and OTP messages.'],
+                        ];
+                        @endphp
+                        @foreach($usecases as $uc)
+                        <div class="col-md-6">
+                            <div style="display:flex; gap:14px; padding:16px; background:white; border:1px solid #E4E4E7; border-radius:12px; align-items:flex-start;">
+                                <div style="width:38px; height:38px; background:rgba(79,70,229,0.1); border-radius:10px; display:flex; align-items:center; justify-content:center; color:#4F46E5; font-size:1rem; flex-shrink:0;" aria-hidden="true">
+                                    <i class="{{ $uc['icon'] }}"></i>
+                                </div>
+                                <div>
+                                    <p style="font-weight:700; color:#09090B; font-size:0.9rem; margin:0 0 4px;">{{ $uc['title'] }}</p>
+                                    <p style="font-size:0.83rem; color:#8888aa; margin:0; line-height:1.6;">{{ $uc['desc'] }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        @endforeach
+                    </div>
                 </div>
             </div>
         </div>

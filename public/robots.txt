@@ -1,2 +1,7 @@
 User-agent: *
-Disallow:
+Disallow: /shorten
+Disallow: /admin/
+Disallow: /api/
+Allow: /
+
+Sitemap: https://tinyurls.in/sitemap.xml

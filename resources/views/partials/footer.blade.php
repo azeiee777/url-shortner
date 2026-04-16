@@ -110,6 +110,31 @@
         </div>
     </div>
 
+    <!-- SEO Keywords Footer Row -->
+    <div style="background:#090912; border-top:1px solid rgba(255,255,255,0.05); padding:24px 0;">
+        <div class="container">
+            <p style="color:rgba(255,255,255,0.22); font-size:0.78rem; text-align:center; margin:0; line-height:1.9;">
+                <strong style="color:rgba(255,255,255,0.35);">TinyUrls.in</strong> — Free URL Shortener &nbsp;·&nbsp;
+                <a href="{{ route('home') }}" style="color:rgba(255,255,255,0.28); text-decoration:none;">Shorten URL</a> &nbsp;·&nbsp;
+                Custom Short Link &nbsp;·&nbsp;
+                Best <a href="{{ route('home') }}" style="color:rgba(255,255,255,0.28); text-decoration:none;">Bitly Alternative</a> &nbsp;·&nbsp;
+                TinyURL Alternative &nbsp;·&nbsp;
+                URL Shortener India &nbsp;·&nbsp;
+                Free Link Shortener &nbsp;·&nbsp;
+                URL Shortener Without Sign Up &nbsp;·&nbsp;
+                <a href="{{ route('home') }}" style="color:rgba(255,255,255,0.28); text-decoration:none;">Short URL Generator</a> &nbsp;·&nbsp;
+                URL Shortener for WhatsApp &nbsp;·&nbsp;
+                URL Shortener for Instagram &nbsp;·&nbsp;
+                Free goo.gl Alternative &nbsp;·&nbsp;
+                Permanent Short Links &nbsp;·&nbsp;
+                Branded Short Links &nbsp;·&nbsp;
+                URL Compressor &nbsp;·&nbsp;
+                Shorten Long URL Free &nbsp;·&nbsp;
+                Made in India 🇮🇳
+            </p>
+        </div>
+    </div>
+
     <!-- Footer Bottom -->
     <div class="footer-bottom">
         <div class="container">
@@ -117,7 +142,7 @@
                 <div class="col-md-6 text-center text-md-start">
                     <p class="footer-copy">
                         &copy; <script>document.write(new Date().getFullYear());</script>
-                        <strong>TinyUrls.in</strong> — All rights reserved.
+                        <strong>TinyUrls.in</strong> — Free URL Shortener India. All rights reserved.
                     </p>
                 </div>
                 <div class="col-md-6 text-center text-md-end">

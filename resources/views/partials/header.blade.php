@@ -80,7 +80,7 @@
     }
     .brand-icon {
         width: 38px; height: 38px;
-        background: linear-gradient(135deg, #6C63FF, #a855f7);
+        background: linear-gradient(135deg, #4F46E5, #7C3AED);
         border-radius: 10px;
         display: flex; align-items: center; justify-content: center;
         color: white;
@@ -93,10 +93,10 @@
         line-height: 1;
     }
     .brand-tiny {
-        color: #6C63FF;
+        color: #4F46E5;
     }
     .brand-urls {
-        color: #1a1a2e;
+        color: #09090B;
     }
 
     /* Nav Links */
@@ -111,7 +111,7 @@
     }
     .navbar-nav .nav-link:hover,
     .navbar-nav .nav-link.active {
-        color: #6C63FF !important;
+        color: #4F46E5 !important;
         background: rgba(108, 99, 255, 0.08);
     }
     .navbar-nav .nav-link.active {
@@ -123,7 +123,7 @@
         display: inline-flex;
         align-items: center;
         gap: 7px;
-        background: linear-gradient(135deg, #6C63FF, #a855f7);
+        background: linear-gradient(135deg, #4F46E5, #7C3AED);
         color: white !important;
         border: none;
         border-radius: 50px;
@@ -155,7 +155,7 @@
     .toggler-bar {
         display: block;
         width: 24px; height: 2px;
-        background: #6C63FF;
+        background: #4F46E5;
         border-radius: 2px;
         transition: all 0.3s ease;
     }

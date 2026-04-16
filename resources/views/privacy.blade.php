@@ -29,11 +29,11 @@
 
 @section('styles')
 <style>
-    body { background: #f8f8ff; }
+    /* body bg inherited from master — cream + dot grid */
 
     /* Hero */
     .privacy-hero {
-        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        background: linear-gradient(135deg, #4F46E5, #7C3AED);
         padding: 70px 0;
         position: relative; overflow: hidden;
     }
@@ -76,7 +76,7 @@
         display: flex; align-items: center; gap: 8px;
         list-style: none; margin: 0; padding: 0; font-size: 0.85rem;
     }
-    .breadcrumb-nav li a { color: #6C63FF; text-decoration: none; font-weight: 600; }
+    .breadcrumb-nav li a { color: #4F46E5; text-decoration: none; font-weight: 600; }
     .breadcrumb-nav li a:hover { text-decoration: underline; }
     .breadcrumb-nav .sep { color: #ccc; }
     .breadcrumb-nav .current { color: #8888aa; }
@@ -94,7 +94,7 @@
         top: 80px;
     }
     .toc-title {
-        font-size: 0.85rem; font-weight: 700; color: #1a1a2e;
+        font-size: 0.85rem; font-weight: 700; color: #09090B;
         text-transform: uppercase; letter-spacing: 0.5px;
         margin-bottom: 16px;
         display: flex; align-items: center; gap: 8px;
@@ -113,13 +113,13 @@
         line-height: 1.4;
     }
     .toc-list a:hover {
-        color: #6C63FF;
+        color: #4F46E5;
         background: rgba(108,99,255,0.06);
     }
     .toc-num {
         display: inline-flex; align-items: center; justify-content: center;
         width: 20px; height: 20px;
-        background: rgba(108,99,255,0.1); color: #6C63FF;
+        background: rgba(108,99,255,0.1); color: #4F46E5;
         border-radius: 4px; font-size: 0.72rem; font-weight: 700;
         margin-right: 6px; flex-shrink: 0;
     }
@@ -131,7 +131,7 @@
     }
     .policy-section-header {
         display: flex; align-items: center; gap: 14px;
-        background: linear-gradient(135deg, #6C63FF, #a855f7);
+        background: linear-gradient(135deg, #4F46E5, #7C3AED);
         border-radius: 14px; padding: 16px 20px;
         margin-bottom: 20px;
     }
@@ -173,12 +173,12 @@
     }
     .pg-icon {
         width: 44px; height: 44px;
-        background: linear-gradient(135deg, #6C63FF, #a855f7);
+        background: linear-gradient(135deg, #4F46E5, #7C3AED);
         border-radius: 12px;
         display: flex; align-items: center; justify-content: center;
         color: white; font-size: 1rem; margin-bottom: 12px;
     }
-    .pg-title { font-size: 0.9rem; font-weight: 700; color: #1a1a2e; margin-bottom: 6px; }
+    .pg-title { font-size: 0.9rem; font-weight: 700; color: #09090B; margin-bottom: 6px; }
     .pg-desc { font-size: 0.82rem; color: #8888aa; line-height: 1.6; margin: 0; }
 
     /* Do / Don't comparison */
@@ -221,12 +221,12 @@
         margin: 16px 0;
     }
     .policy-alert i { color: #10b981; font-size: 1.2rem; flex-shrink: 0; margin-top: 2px; }
-    .policy-alert p { color: #1a1a2e; font-size: 0.9rem; line-height: 1.7; margin: 0; }
+    .policy-alert p { color: #09090B; font-size: 0.9rem; line-height: 1.7; margin: 0; }
 
     /* Email btn */
     .email-btn-inline {
         display: inline-flex; align-items: center; gap: 6px;
-        background: linear-gradient(135deg, #6C63FF, #a855f7);
+        background: linear-gradient(135deg, #4F46E5, #7C3AED);
         color: white; border: none; border-radius: 50px;
         padding: 10px 22px; font-size: 0.88rem; font-weight: 700;
         font-family: 'Plus Jakarta Sans', sans-serif;
@@ -249,7 +249,7 @@
         margin-bottom: 40px;
         display: flex; align-items: flex-start; gap: 14px;
     }
-    .policy-notice i { color: #6C63FF; font-size: 1.2rem; flex-shrink: 0; margin-top: 2px; }
+    .policy-notice i { color: #4F46E5; font-size: 1.2rem; flex-shrink: 0; margin-top: 2px; }
     .policy-notice p { font-size: 0.9rem; color: #4a4a6a; line-height: 1.7; margin: 0; }
 
     @media (max-width: 767px) {
@@ -487,12 +487,12 @@
                         <div class="policy-body">
                             <p>If you have any questions, concerns, or requests regarding this Privacy Policy or how we handle your data, please don't hesitate to reach out.</p>
                             <div style="background:white; border:1px solid #ededfc; border-radius:14px; padding:24px; display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
-                                <div style="width:52px; height:52px; background:linear-gradient(135deg,#6C63FF,#a855f7); border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-size:1.2rem; flex-shrink:0;" aria-hidden="true">
+                                <div style="width:52px; height:52px; background:linear-gradient(135deg,#4F46E5,#7C3AED); border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-size:1.2rem; flex-shrink:0;" aria-hidden="true">
                                     <i class="fas fa-envelope"></i>
                                 </div>
                                 <div style="flex:1;">
-                                    <p style="font-weight:700; color:#1a1a2e; margin:0 0 4px; font-size:0.95rem;">Privacy Inquiries</p>
-                                    <a href="mailto:help@abdulajij.in" style="color:#6C63FF; font-weight:600; font-size:0.9rem;">help@abdulajij.in</a>
+                                    <p style="font-weight:700; color:#09090B; margin:0 0 4px; font-size:0.95rem;">Privacy Inquiries</p>
+                                    <a href="mailto:help@abdulajij.in" style="color:#4F46E5; font-weight:600; font-size:0.9rem;">help@abdulajij.in</a>
                                     <p style="color:#8888aa; font-size:0.82rem; margin:4px 0 0;">Response within 24–48 hours, Mon–Fri 9AM–6PM IST</p>
                                 </div>
                                 <a href="mailto:help@abdulajij.in" class="email-btn-inline">

@@ -28,11 +28,11 @@
 
 @section('styles')
 <style>
-    body { background: #f8f8ff; }
+    /* body bg inherited from master — cream + dot grid */
 
     /* Hero */
     .about-hero {
-        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        background: linear-gradient(135deg, #4F46E5, #7C3AED);
         padding: 80px 0;
         position: relative;
         overflow: hidden;
@@ -75,19 +75,19 @@
         list-style: none; margin: 0; padding: 0;
         font-size: 0.85rem;
     }
-    .breadcrumb-nav li a { color: #6C63FF; text-decoration: none; font-weight: 600; }
+    .breadcrumb-nav li a { color: #4F46E5; text-decoration: none; font-weight: 600; }
     .breadcrumb-nav li a:hover { text-decoration: underline; }
     .breadcrumb-nav .sep { color: #ccc; }
     .breadcrumb-nav .current { color: #8888aa; }
 
     /* Sections */
     .about-section { padding: 80px 0; }
-    .about-section-alt { padding: 80px 0; background: white; }
+    .about-section-alt { padding: 80px 0; background-color: #FFFFFF; background-image: radial-gradient(rgba(79,70,229,0.04) 1px, transparent 1px); background-size: 22px 22px; }
 
     .section-label {
         display: inline-block;
-        background: rgba(108, 99, 255, 0.1); color: #6C63FF;
-        border: 1px solid rgba(108, 99, 255, 0.2);
+        background: rgba(79,70,229, 0.1); color: #4F46E5;
+        border: 1px solid rgba(79,70,229, 0.2);
         border-radius: 50px; padding: 6px 16px;
         font-size: 0.8rem; font-weight: 700;
         text-transform: uppercase; letter-spacing: 0.5px;
@@ -95,7 +95,7 @@
     }
     .section-title {
         font-size: clamp(1.6rem, 3vw, 2.3rem);
-        font-weight: 800; color: #1a1a2e; margin-bottom: 14px;
+        font-weight: 800; color: #09090B; margin-bottom: 14px;
     }
     .section-subtitle {
         font-size: 1rem; color: #8888aa;
@@ -103,13 +103,13 @@
     }
     .section-divider {
         width: 60px; height: 4px;
-        background: linear-gradient(135deg, #6C63FF, #a855f7);
+        background: linear-gradient(135deg, #4F46E5, #7C3AED);
         border-radius: 2px; margin: 16px 0 0;
     }
 
     /* Stats row */
     .stats-row {
-        background: linear-gradient(135deg, #6C63FF, #a855f7);
+        background: linear-gradient(135deg, #4F46E5, #7C3AED);
         padding: 48px 0;
     }
     .stat-item-about {
@@ -137,17 +137,17 @@
     }
     .why-card:hover {
         transform: translateY(-4px);
-        box-shadow: 0 12px 40px rgba(108, 99, 255, 0.1);
-        border-color: rgba(108, 99, 255, 0.2);
+        box-shadow: 0 12px 40px rgba(79,70,229, 0.1);
+        border-color: rgba(79,70,229, 0.2);
     }
     .why-icon {
         width: 52px; height: 52px; flex-shrink: 0;
-        background: rgba(108, 99, 255, 0.1);
+        background: rgba(79,70,229, 0.1);
         border-radius: 14px;
         display: flex; align-items: center; justify-content: center;
-        font-size: 1.3rem; color: #6C63FF;
+        font-size: 1.3rem; color: #4F46E5;
     }
-    .why-title { font-size: 1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 6px; }
+    .why-title { font-size: 1rem; font-weight: 700; color: #09090B; margin-bottom: 6px; }
     .why-desc { font-size: 0.87rem; color: #8888aa; line-height: 1.65; margin: 0; }
 
     /* Steps / How it works */
@@ -164,11 +164,11 @@
     }
     .step-num-badge {
         width: 52px; height: 52px;
-        background: linear-gradient(135deg, #6C63FF, #a855f7);
+        background: linear-gradient(135deg, #4F46E5, #7C3AED);
         border-radius: 50%; color: white;
         font-size: 1.1rem; font-weight: 800;
         display: flex; align-items: center; justify-content: center;
-        box-shadow: 0 4px 15px rgba(108, 99, 255, 0.3);
+        box-shadow: 0 4px 15px rgba(79,70,229, 0.3);
         flex-shrink: 0;
     }
     .step-timeline-line {
@@ -179,49 +179,49 @@
     .step-timeline-body {
         padding-top: 6px;
     }
-    .step-t-title { font-size: 1.05rem; font-weight: 700; color: #1a1a2e; margin-bottom: 6px; }
+    .step-t-title { font-size: 1.05rem; font-weight: 700; color: #09090B; margin-bottom: 6px; }
     .step-t-desc { font-size: 0.88rem; color: #8888aa; line-height: 1.65; margin: 0; }
 
     /* Future features */
     .future-item {
         display: flex; align-items: center; gap: 14px;
         padding: 18px 20px;
-        background: rgba(108, 99, 255, 0.04);
-        border: 1px solid rgba(108, 99, 255, 0.1);
+        background: rgba(79,70,229, 0.04);
+        border: 1px solid rgba(79,70,229, 0.1);
         border-radius: 12px;
         transition: all 0.25s ease;
     }
     .future-item:hover {
-        background: rgba(108, 99, 255, 0.08);
-        border-color: rgba(108, 99, 255, 0.2);
+        background: rgba(79,70,229, 0.08);
+        border-color: rgba(79,70,229, 0.2);
     }
     .future-icon {
         width: 40px; height: 40px;
-        background: linear-gradient(135deg, #6C63FF, #a855f7);
+        background: linear-gradient(135deg, #4F46E5, #7C3AED);
         border-radius: 10px;
         display: flex; align-items: center; justify-content: center;
         color: white; font-size: 0.95rem; flex-shrink: 0;
     }
-    .future-text { font-size: 0.9rem; font-weight: 600; color: #1a1a2e; margin: 0; }
+    .future-text { font-size: 0.9rem; font-weight: 600; color: #09090B; margin: 0; }
     .future-sub { font-size: 0.8rem; color: #8888aa; margin: 2px 0 0; }
 
     /* Mission card */
     .mission-card {
         background: linear-gradient(135deg, #f8f8ff, #f0edff);
-        border: 1px solid rgba(108, 99, 255, 0.15);
+        border: 1px solid rgba(79,70,229, 0.15);
         border-radius: 20px;
         padding: 40px;
     }
     .mission-quote {
         font-size: 1.15rem; color: #4a4a6a;
         line-height: 1.75; font-style: italic;
-        border-left: 4px solid #6C63FF;
+        border-left: 4px solid #4F46E5;
         padding-left: 20px; margin: 0;
     }
 
     /* CTA */
     .about-cta {
-        background: linear-gradient(135deg, #1a1a2e, #0f3460);
+        background: linear-gradient(135deg, #4F46E5, #7C3AED);
         border-radius: 24px;
         padding: 50px 40px;
         text-align: center;
@@ -239,7 +239,7 @@
     .about-cta-sub { color: rgba(255,255,255,0.65); font-size: 1rem; margin-bottom: 28px; position: relative; }
     .btn-about-cta {
         display: inline-flex; align-items: center; gap: 8px;
-        background: linear-gradient(135deg, #6C63FF, #a855f7);
+        background: linear-gradient(135deg, #4F46E5, #7C3AED);
         color: white; border: none; border-radius: 50px;
         padding: 14px 32px; font-size: 1rem; font-weight: 700;
         font-family: 'Plus Jakarta Sans', sans-serif;
@@ -343,11 +343,11 @@
                             "Our goal is to give everyone — individuals and businesses alike — the power to create clean, memorable, and secure short links without paying a rupee."
                         </blockquote>
                         <div class="mt-4 d-flex align-items-center gap-3">
-                            <div style="width:48px; height:48px; background: linear-gradient(135deg, #6C63FF, #a855f7); border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-size:1.2rem;" aria-hidden="true">
+                            <div style="width:48px; height:48px; background: linear-gradient(135deg, #4F46E5, #7C3AED); border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-size:1.2rem;" aria-hidden="true">
                                 <i class="fas fa-user"></i>
                             </div>
                             <div>
-                                <p style="font-weight:700; color:#1a1a2e; margin:0; font-size:0.95rem;">Abdul Ajij Ansari</p>
+                                <p style="font-weight:700; color:#09090B; margin:0; font-size:0.95rem;">Abdul Ajij Ansari</p>
                                 <p style="color:#8888aa; margin:0; font-size:0.82rem;">Founder, TinyUrls.in · Noida, India</p>
                             </div>
                         </div>
@@ -462,10 +462,10 @@
                 @foreach($benefits as $b)
                 <div class="col-lg-4 col-md-6">
                     <div style="background:white; border:1px solid #ededfc; border-radius:16px; padding:28px; height:100%; transition:all 0.3s ease;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 40px rgba(108,99,255,0.1)'" onmouseout="this.style.transform=''; this.style.boxShadow=''">
-                        <div style="width:52px; height:52px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; margin-bottom:18px; background:rgba(108,99,255,0.1); color:#6C63FF;" aria-hidden="true">
+                        <div style="width:52px; height:52px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; margin-bottom:18px; background:rgba(108,99,255,0.1); color:#4F46E5;" aria-hidden="true">
                             <i class="fas {{ $b['icon'] }}"></i>
                         </div>
-                        <h3 style="font-size:1rem; font-weight:700; color:#1a1a2e; margin-bottom:8px;">{{ $b['title'] }}</h3>
+                        <h3 style="font-size:1rem; font-weight:700; color:#09090B; margin-bottom:8px;">{{ $b['title'] }}</h3>
                         <p style="font-size:0.87rem; color:#8888aa; line-height:1.65; margin:0;">{{ $b['desc'] }}</p>
                     </div>
                 </div>

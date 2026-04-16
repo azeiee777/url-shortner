@@ -146,7 +146,7 @@
 
     /* Stats Bar */
     .footer-stats-bar {
-        background: linear-gradient(135deg, #6C63FF, #a855f7);
+        background: linear-gradient(135deg, #4F46E5, #7C3AED);
         padding: 28px 0;
     }
     .stat-block {
@@ -185,7 +185,7 @@
     }
     .footer-logo-icon {
         width: 38px; height: 38px;
-        background: linear-gradient(135deg, #6C63FF, #a855f7);
+        background: linear-gradient(135deg, #4F46E5, #7C3AED);
         border-radius: 10px;
         display: flex; align-items: center; justify-content: center;
         color: white;

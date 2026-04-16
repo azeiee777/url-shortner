@@ -28,11 +28,11 @@
 
 @section('styles')
 <style>
-    body { background: #f8f8ff; }
+    /* body bg inherited from master — cream + dot grid */
 
     /* Hero */
     .contact-hero {
-        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        background: linear-gradient(135deg, #4F46E5, #7C3AED);
         padding: 80px 0;
         position: relative;
         overflow: hidden;
@@ -69,7 +69,7 @@
         display: flex; align-items: center; gap: 8px;
         list-style: none; margin: 0; padding: 0; font-size: 0.85rem;
     }
-    .breadcrumb-nav li a { color: #6C63FF; text-decoration: none; font-weight: 600; }
+    .breadcrumb-nav li a { color: #4F46E5; text-decoration: none; font-weight: 600; }
     .breadcrumb-nav li a:hover { text-decoration: underline; }
     .breadcrumb-nav .sep { color: #ccc; }
     .breadcrumb-nav .current { color: #8888aa; }
@@ -78,7 +78,7 @@
     .contact-section { padding: 80px 0; }
     .section-label {
         display: inline-block;
-        background: rgba(108,99,255,0.1); color: #6C63FF;
+        background: rgba(108,99,255,0.1); color: #4F46E5;
         border: 1px solid rgba(108,99,255,0.2);
         border-radius: 50px; padding: 6px 16px;
         font-size: 0.8rem; font-weight: 700;
@@ -86,11 +86,11 @@
     }
     .section-title {
         font-size: clamp(1.6rem, 3vw, 2.2rem);
-        font-weight: 800; color: #1a1a2e; margin-bottom: 14px;
+        font-weight: 800; color: #09090B; margin-bottom: 14px;
     }
     .section-divider {
         width: 60px; height: 4px;
-        background: linear-gradient(135deg, #6C63FF, #a855f7);
+        background: linear-gradient(135deg, #4F46E5, #7C3AED);
         border-radius: 2px; margin: 16px 0 0;
     }
 
@@ -114,13 +114,13 @@
         display: flex; align-items: center; justify-content: center;
         font-size: 1.4rem; margin-bottom: 20px;
     }
-    .info-card-icon.purple { background: rgba(108,99,255,0.1); color: #6C63FF; }
+    .info-card-icon.purple { background: rgba(108,99,255,0.1); color: #4F46E5; }
     .info-card-icon.green  { background: rgba(16,185,129,0.1); color: #10b981; }
     .info-card-icon.orange { background: rgba(249,115,22,0.1); color: #f97316; }
-    .info-card-title { font-size: 1.05rem; font-weight: 700; color: #1a1a2e; margin-bottom: 8px; }
+    .info-card-title { font-size: 1.05rem; font-weight: 700; color: #09090B; margin-bottom: 8px; }
     .info-card-text { font-size: 0.87rem; color: #8888aa; line-height: 1.65; margin: 0; }
     .info-card-link {
-        color: #6C63FF; font-weight: 700; font-size: 0.9rem;
+        color: #4F46E5; font-weight: 700; font-size: 0.9rem;
         text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
     }
     .info-card-link:hover { text-decoration: underline; }
@@ -134,7 +134,7 @@
         box-shadow: 0 8px 40px rgba(108,99,255,0.1);
     }
     .contact-form-header {
-        background: linear-gradient(135deg, #6C63FF, #a855f7);
+        background: linear-gradient(135deg, #4F46E5, #7C3AED);
         padding: 24px 28px;
         display: flex; align-items: center; gap: 14px;
     }
@@ -153,7 +153,7 @@
     .form-group { margin-bottom: 18px; }
     .form-lbl {
         display: block; font-size: 0.85rem; font-weight: 700;
-        color: #1a1a2e; margin-bottom: 7px;
+        color: #09090B; margin-bottom: 7px;
     }
     .form-lbl span { color: #f43f5e; margin-left: 2px; }
     .form-inp, .form-ta {
@@ -163,13 +163,13 @@
         padding: 12px 16px;
         font-size: 0.95rem;
         font-family: 'Plus Jakarta Sans', sans-serif;
-        color: #1a1a2e;
+        color: #09090B;
         background: #fafafa;
         transition: all 0.25s ease;
         outline: none;
     }
     .form-inp:focus, .form-ta:focus {
-        border-color: #6C63FF;
+        border-color: #4F46E5;
         background: white;
         box-shadow: 0 0 0 4px rgba(108,99,255,0.1);
     }
@@ -178,7 +178,7 @@
 
     .btn-send {
         width: 100%;
-        background: linear-gradient(135deg, #6C63FF, #a855f7);
+        background: linear-gradient(135deg, #4F46E5, #7C3AED);
         color: white; border: none;
         border-radius: 12px; padding: 14px;
         font-size: 0.97rem; font-weight: 700;
@@ -205,7 +205,7 @@
     .form-note i { color: #f97316; margin-top: 1px; flex-shrink: 0; }
 
     /* FAQ */
-    .faq-section { padding: 80px 0; background: white; }
+    .faq-section { padding: 80px 0; background-color: #FFFFFF; background-image: radial-gradient(rgba(79,70,229,0.04) 1px, transparent 1px); background-size: 22px 22px; }
     .faq-item {
         border: 1px solid #ededfc; border-radius: 14px;
         margin-bottom: 12px; overflow: hidden; transition: all 0.2s ease;
@@ -217,18 +217,18 @@
         display: flex; justify-content: space-between; align-items: center;
         cursor: pointer;
         font-family: 'Plus Jakarta Sans', sans-serif;
-        font-size: 0.95rem; font-weight: 700; color: #1a1a2e;
+        font-size: 0.95rem; font-weight: 700; color: #09090B;
         text-align: left; transition: color 0.2s ease;
     }
-    .faq-question:hover { color: #6C63FF; }
+    .faq-question:hover { color: #4F46E5; }
     .faq-icon {
         width: 28px; height: 28px; border-radius: 50%;
-        background: rgba(108,99,255,0.1); color: #6C63FF;
+        background: rgba(108,99,255,0.1); color: #4F46E5;
         display: flex; align-items: center; justify-content: center;
         font-size: 0.75rem; transition: all 0.3s ease; flex-shrink: 0;
     }
     .faq-question[aria-expanded="true"] .faq-icon {
-        background: linear-gradient(135deg, #6C63FF, #a855f7);
+        background: linear-gradient(135deg, #4F46E5, #7C3AED);
         color: white; transform: rotate(45deg);
     }
     .faq-answer {
@@ -244,7 +244,7 @@
         padding: 24px;
         text-align: center;
     }
-    .promise-num { font-size: 1.6rem; font-weight: 800; color: #6C63FF; display: block; }
+    .promise-num { font-size: 1.6rem; font-weight: 800; color: #4F46E5; display: block; }
     .promise-lbl { font-size: 0.78rem; color: #8888aa; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
 </style>
 @endsection
@@ -308,7 +308,7 @@
                             <i class="fas fa-clock"></i>
                         </div>
                         <h3 class="info-card-title">Support Hours</h3>
-                        <p class="info-card-text">Monday – Friday<br><strong style="color:#1a1a2e;">9:00 AM – 6:00 PM IST</strong></p>
+                        <p class="info-card-text">Monday – Friday<br><strong style="color:#09090B;">9:00 AM – 6:00 PM IST</strong></p>
                         <p class="info-card-text mt-2">Weekends &amp; holidays may have delayed responses.</p>
                     </div>
                 </div>
@@ -319,7 +319,7 @@
                         </div>
                         <h3 class="info-card-title">Location</h3>
                         <p class="info-card-text">TinyUrls.in is proudly built and operated from:</p>
-                        <p class="info-card-text"><strong style="color:#1a1a2e;">Noida, Uttar Pradesh<br>India</strong></p>
+                        <p class="info-card-text"><strong style="color:#09090B;">Noida, Uttar Pradesh<br>India</strong></p>
                     </div>
                 </div>
             </div>
@@ -369,9 +369,9 @@
 
                     <div class="mt-4 p-4" style="background:rgba(108,99,255,0.04); border:1px solid rgba(108,99,255,0.1); border-radius:14px;">
                         <p style="color:#4a4a6a; font-size:0.9rem; margin:0; line-height:1.7;">
-                            <strong style="color:#6C63FF;">Still have questions?</strong>
+                            <strong style="color:#4F46E5;">Still have questions?</strong>
                             If your question isn't answered above, email us directly at
-                            <a href="mailto:help@abdulajij.in" style="color:#6C63FF; font-weight:600;">help@abdulajij.in</a>
+                            <a href="mailto:help@abdulajij.in" style="color:#4F46E5; font-weight:600;">help@abdulajij.in</a>
                             and we'll respond within 24–48 hours.
                         </p>
                     </div>

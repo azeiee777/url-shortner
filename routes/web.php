@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LinkController;
 use App\Http\Controllers\QrCodeController;
+use App\Http\Controllers\CelebrationController;
 
 /*
 |--------------------------------------------------------------------------
@@ -23,6 +24,13 @@ Route::post('/shorten', [LinkController::class, 'shorten']);
 Route::view('about', 'about')->name('about');
 Route::view('privacy-policy', 'privacy')->name('privacy');
 Route::view('contact', 'contact')->name('contact');
+
+// Celebration Pages — must be before the catch-all
+Route::prefix('celebration')->name('celebration.')->group(function () {
+    Route::get('/',        [CelebrationController::class, 'index'])->name('index');
+    Route::post('/',       [CelebrationController::class, 'store'])->name('store');
+    Route::get('/{slug}',  [CelebrationController::class, 'show'])->name('show');
+});
 
 // QR Code Generator — must be before the catch-all
 Route::prefix('tools')->name('tools.')->group(function () {

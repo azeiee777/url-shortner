@@ -540,6 +540,133 @@
 }
 .cta-btn:hover { transform: translateY(-2px); color: white; box-shadow: 0 10px 34px rgba(79,70,229,0.58); }
 
+/* ======= RESULT TABS ======= */
+.result-block {
+    margin-bottom: 18px;
+    border: 1px solid #BBF7D0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+.result-tabs {
+    display: flex;
+    border-bottom: 1px solid #E4E4E7;
+    background: #FAFAFA;
+}
+.result-tab {
+    flex: 1; padding: 11px 14px;
+    border: none; background: none; cursor: pointer;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.82rem; font-weight: 700; color: #71717A;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    border-bottom: 2.5px solid transparent;
+    transition: all 0.18s ease;
+    position: relative;
+}
+.result-tab:hover { color: #4F46E5; background: rgba(79,70,229,0.04); }
+.result-tab.active {
+    color: #4F46E5;
+    border-bottom-color: #4F46E5;
+    background: white;
+}
+.result-tab-badge {
+    background: linear-gradient(135deg, #4F46E5, #7C3AED);
+    color: white; font-size: 0.6rem; font-weight: 800;
+    padding: 1px 6px; border-radius: 50px;
+    letter-spacing: 0.3px;
+    animation: pulse-glow 2s infinite;
+}
+.result-panel { display: block; }
+.result-panel[hidden] { display: none; }
+
+/* QR inline panel */
+.qr-result-area {
+    padding: 20px 18px;
+    display: flex; align-items: center; gap: 18px;
+    background: #F0FDF4;
+    flex-wrap: wrap;
+}
+.qr-inline-preview {
+    flex-shrink: 0;
+    background: white; padding: 10px;
+    border: 1px solid #BBF7D0; border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+}
+#inline-qr-canvas canvas { display: block; border-radius: 6px; }
+.qr-inline-actions {
+    flex: 1; min-width: 160px;
+    display: flex; flex-direction: column; gap: 8px;
+}
+.qr-inline-url {
+    font-size: 0.78rem; color: #166534; font-weight: 700;
+    word-break: break-all; margin: 0 0 4px;
+}
+.btn-qr-dl {
+    background: linear-gradient(135deg, #4F46E5, #7C3AED);
+    color: white; border: none; border-radius: 9px;
+    padding: 10px 16px; font-size: 0.82rem; font-weight: 700;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    cursor: pointer; display: flex; align-items: center; gap: 6px;
+    transition: all 0.2s ease; justify-content: center;
+}
+.btn-qr-dl:hover { opacity: 0.88; transform: translateY(-1px); }
+.btn-qr-full {
+    background: transparent; border: 1.5px solid rgba(79,70,229,0.3);
+    border-radius: 9px; padding: 8px 14px;
+    font-size: 0.78rem; font-weight: 700; color: #4F46E5;
+    text-decoration: none;
+    display: flex; align-items: center; gap: 6px; justify-content: center;
+    transition: all 0.2s ease;
+}
+.btn-qr-full:hover { border-color: #4F46E5; background: rgba(79,70,229,0.06); color: #4F46E5; }
+
+/* ======= QR PROMO BANNER ======= */
+.qr-promo-banner {
+    background: white;
+    border: 1.5px solid rgba(79,70,229,0.15);
+    border-radius: 20px;
+    padding: 24px 28px;
+    display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+    box-shadow: 0 4px 20px rgba(79,70,229,0.08);
+    transition: all 0.3s ease;
+    margin-top: 20px;
+}
+.qr-promo-banner:hover { box-shadow: 0 8px 32px rgba(79,70,229,0.15); transform: translateY(-2px); }
+.qr-promo-icon-wrap {
+    width: 58px; height: 58px; flex-shrink: 0;
+    background: linear-gradient(135deg, #4F46E5, #7C3AED);
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 1.5rem;
+    box-shadow: 0 6px 20px rgba(79,70,229,0.35);
+    animation: pulse-glow 2.5s infinite;
+}
+.qr-promo-text { flex: 1; min-width: 200px; }
+.qr-promo-text .badge-new {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: linear-gradient(135deg, #4F46E5, #7C3AED);
+    color: white; font-size: 0.65rem; font-weight: 800;
+    padding: 2px 9px; border-radius: 50px;
+    letter-spacing: 0.4px; margin-bottom: 6px;
+    text-transform: uppercase;
+}
+.qr-promo-text h3 {
+    font-size: 1.02rem; font-weight: 800; color: #09090B; margin: 0 0 4px;
+}
+.qr-promo-text p {
+    font-size: 0.83rem; color: #71717A; margin: 0; line-height: 1.5;
+}
+.btn-qr-promo {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: linear-gradient(135deg, #4F46E5, #7C3AED);
+    color: white; border: none; border-radius: 50px;
+    padding: 11px 22px; font-size: 0.875rem; font-weight: 700;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    text-decoration: none; cursor: pointer; white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(79,70,229,0.32);
+    transition: all 0.25s ease;
+}
+.btn-qr-promo:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(79,70,229,0.5); color: white; }
+
 /* ======= TOAST ======= */
 .copy-toast {
     position: fixed; bottom: 28px; left: 50%;
@@ -638,17 +765,52 @@
                         @endif
 
                         @if (session('shortened'))
-                            <div class="alert-success-custom" role="alert">
-                                <div class="alert-title"><i class="fas fa-check-circle me-2" aria-hidden="true"></i>Your short link is ready!</div>
-                                <div class="alert-body">
-                                    <div class="url-result">
-                                        <a href="{{ session('shortened') }}" target="_blank" rel="noopener noreferrer" id="shortened-url">{{ session('shortened') }}</a>
-                                        <button class="btn-copy" id="copy-btn" aria-label="Copy short URL">
-                                            <i class="fas fa-copy" aria-hidden="true"></i> Copy
-                                        </button>
+                        <div class="result-block" role="region" aria-label="Shortened URL result">
+                            {{-- Tab bar --}}
+                            <div class="result-tabs" role="tablist" aria-label="Result type">
+                                <button class="result-tab active" id="tab-link" role="tab" aria-selected="true" aria-controls="panel-link" data-tab="link">
+                                    <i class="fas fa-link" aria-hidden="true"></i> Short Link
+                                </button>
+                                <button class="result-tab" id="tab-qr" role="tab" aria-selected="false" aria-controls="panel-qr" data-tab="qr">
+                                    <i class="fas fa-qrcode" aria-hidden="true"></i> QR Code
+                                    <span class="result-tab-badge">NEW</span>
+                                </button>
+                            </div>
+
+                            {{-- Panel: Short Link --}}
+                            <div id="panel-link" class="result-panel" role="tabpanel" aria-labelledby="tab-link">
+                                <div class="alert-success-custom" style="margin-bottom:0; border-radius:0 0 10px 10px;">
+                                    <div class="alert-title"><i class="fas fa-check-circle me-2" aria-hidden="true"></i>Your short link is ready!</div>
+                                    <div class="alert-body">
+                                        <div class="url-result">
+                                            <a href="{{ session('shortened') }}" target="_blank" rel="noopener noreferrer" id="shortened-url">{{ session('shortened') }}</a>
+                                            <button class="btn-copy" id="copy-btn" aria-label="Copy short URL">
+                                                <i class="fas fa-copy" aria-hidden="true"></i> Copy
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
+
+                            {{-- Panel: QR Code --}}
+                            <div id="panel-qr" class="result-panel" role="tabpanel" aria-labelledby="tab-qr" hidden>
+                                <div class="qr-result-area">
+                                    <div class="qr-inline-preview">
+                                        <div id="inline-qr-canvas"></div>
+                                    </div>
+                                    <div class="qr-inline-actions">
+                                        <p class="qr-inline-url">{{ session('shortened') }}</p>
+                                        <button class="btn-qr-dl" id="inline-download-btn" aria-label="Download QR code as PNG">
+                                            <i class="fas fa-download" aria-hidden="true"></i> Download PNG
+                                        </button>
+                                        <a href="{{ route('tools.qr-code') }}?url={{ urlencode(session('shortened')) }}"
+                                           class="btn-qr-full" target="_blank" rel="noopener">
+                                            <i class="fas fa-expand-alt" aria-hidden="true"></i> Open Full QR Tool
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                         @endif
 
                         @if (session('error'))
@@ -712,6 +874,27 @@
 
 <div class="copy-toast" id="copyToast" role="status" aria-live="polite" aria-atomic="true">
     <i class="fas fa-check-circle" aria-hidden="true"></i> Copied to clipboard!
+</div>
+
+{{-- ===== QR PROMO BANNER ===== --}}
+<div class="container" style="position:relative; z-index:5; margin-top:32px; margin-bottom:8px;">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+            <a href="{{ route('tools.qr-code') }}" class="qr-promo-banner" aria-label="Try the free QR code generator">
+                <div class="qr-promo-icon-wrap" aria-hidden="true">
+                    <i class="fas fa-qrcode"></i>
+                </div>
+                <div class="qr-promo-text">
+                    <span class="badge-new"><i class="fas fa-bolt"></i> New Feature</span>
+                    <h3>Free QR Code Generator — Also Available!</h3>
+                    <p>Turn any short link or URL into a scannable QR code. Download as PNG instantly — no sign-up, no cost.</p>
+                </div>
+                <span class="btn-qr-promo">
+                    <i class="fas fa-qrcode" aria-hidden="true"></i> Try QR Generator
+                </span>
+            </a>
+        </div>
+    </div>
 </div>
 
 {{-- ===== HOW IT WORKS ===== --}}
@@ -1051,8 +1234,66 @@
 @endsection
 
 @section('scripts')
+@if (session('shortened'))
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+@endif
 <script>
 $(document).ready(function () {
+
+    /* ── Result Tabs ── */
+    var qrInitialized = false;
+
+    $('.result-tab').on('click', function () {
+        var tab = $(this).data('tab');
+        $('.result-tab').removeClass('active').attr('aria-selected', 'false');
+        $(this).addClass('active').attr('aria-selected', 'true');
+
+        if (tab === 'link') {
+            $('#panel-link').removeAttr('hidden');
+            $('#panel-qr').attr('hidden', true);
+        } else {
+            $('#panel-link').attr('hidden', true);
+            $('#panel-qr').removeAttr('hidden');
+            if (!qrInitialized) {
+                qrInitialized = true;
+                initInlineQr();
+            }
+        }
+    });
+
+    function initInlineQr() {
+        @if (session('shortened'))
+        var url = '{{ session('shortened') }}';
+        try {
+            new QRCode(document.getElementById('inline-qr-canvas'), {
+                text:         url,
+                width:        180,
+                height:       180,
+                colorDark:    '#09090B',
+                colorLight:   '#FFFFFF',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        } catch(e) { /* QRCode.js unavailable */ }
+        @endif
+    }
+
+    /* ── Inline QR Download ── */
+    $('#inline-download-btn').on('click', function () {
+        var canvas = document.querySelector('#inline-qr-canvas canvas');
+        if (!canvas) return;
+        var pad  = 16;
+        var out  = document.createElement('canvas');
+        out.width  = canvas.width  + pad * 2;
+        out.height = canvas.height + pad * 2;
+        var ctx    = out.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, out.width, out.height);
+        ctx.drawImage(canvas, pad, pad);
+        var link      = document.createElement('a');
+        link.download = 'tinyurls-qr.png';
+        link.href     = out.toDataURL('image/png');
+        link.click();
+    });
 
     /* Custom Alias Toggle */
     $('#customButton').on('click', function () {

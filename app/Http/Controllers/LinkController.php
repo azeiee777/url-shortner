@@ -26,15 +26,20 @@ class LinkController extends Controller
 
     public function shorten(Request $request)
     {
+        $isApi = $request->expectsJson();
+
         try {
             $request->validate([
                 'url' => 'required|url|active_url',
             ]);
 
-            $url = $request->input('url');
+            $url    = $request->input('url');
             $safety = SafeUrl::check($url);
 
             if (!$safety['safe']) {
+                if ($isApi) {
+                    return response()->json(['success' => false, 'error' => $safety['reason']], 422);
+                }
                 return back()->with('error', ['url' => $safety['reason']]);
             }
 
@@ -46,18 +51,28 @@ class LinkController extends Controller
             } else {
                 $shortened = $request->customLink;
                 if (Link::where('shortened_url', $shortened)->exists()) {
+                    if ($isApi) {
+                        return response()->json(['success' => false, 'error' => 'Alias already taken.'], 422);
+                    }
                     return back()->with('error', 'Shortened URL already taken. Please choose a different one.');
                 }
             }
 
-            $link = Link::create([
-                'url' => $url,
+            Link::create([
+                'url'           => $url,
                 'shortened_url' => $shortened,
             ]);
 
+            if ($isApi) {
+                return response()->json(['success' => true, 'shortened' => url($shortened)]);
+            }
             return back()->with('shortened', url($shortened));
+
         } catch (\Exception $e) {
             \Log::error('Error in URL shortening', ['error' => $e->getMessage()]);
+            if ($isApi) {
+                return response()->json(['success' => false, 'error' => 'Something went wrong. Please try again.'], 500);
+            }
             return back()->with('error', 'Something went wrong. Please try again later.');
         }
     }

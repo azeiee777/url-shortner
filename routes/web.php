@@ -2,7 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LinkController;
-use App\Models\Link;
+use App\Http\Controllers\QrCodeController;
+
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -22,6 +23,12 @@ Route::post('/shorten', [LinkController::class, 'shorten']);
 Route::view('about', 'about')->name('about');
 Route::view('privacy-policy', 'privacy')->name('privacy');
 Route::view('contact', 'contact')->name('contact');
+
+// QR Code Generator — must be before the catch-all
+Route::prefix('tools')->name('tools.')->group(function () {
+    Route::get('/qr-code', [QrCodeController::class, 'index'])->name('qr-code');
+    Route::post('/qr-code/generate', [QrCodeController::class, 'generate'])->name('qr-code.generate');
+});
 
 // This catch-all route should be LAST
 Route::get('{shortened_url}', [LinkController::class, 'redirect']);

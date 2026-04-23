@@ -31,7 +31,7 @@ class SafeUrl
 
         // Step 2: Skip check if API not configured
         if (empty($apiKey)) {
-            Log::warning('Google Safe Browsing API key missing.');
+            Log::debug('Google Safe Browsing key not configured — skipping external check.');
             return [
                 'safe' => true,
                 'reason' => 'API key missing, skipped external safety check'

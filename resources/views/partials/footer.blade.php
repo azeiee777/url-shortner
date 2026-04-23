@@ -79,6 +79,7 @@
                         <h6 class="footer-heading">Features</h6>
                         <ul class="footer-links" role="list">
                             <li><a href="{{ route('home') }}">Shorten URL</a></li>
+                            <li><a href="{{ route('tools.qr-code') }}">QR Code Generator</a></li>
                             <li><a href="{{ route('home') }}">Custom Alias</a></li>
                             <li><a href="{{ route('home') }}">Safe URL Check</a></li>
                             <li><a href="{{ route('about') }}">Link Analytics</a></li>

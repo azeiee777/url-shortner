@@ -620,6 +620,42 @@
 {{-- Hidden raw QR container (qrcode.js renders here before we process the canvas) --}}
 <div id="qr-raw-container" style="position:absolute; left:-9999px; top:-9999px; visibility:hidden;" aria-hidden="true"></div>
 
+{{-- Guest save-nudge --}}
+@guest
+<div style="background:linear-gradient(135deg,#EEF2FF,#F5F3FF); border-top:1px solid rgba(79,70,229,0.12); border-bottom:1px solid rgba(79,70,229,0.12); padding:24px 0;">
+    <div class="container">
+        <div style="background:#fff; border:1.5px solid rgba(79,70,229,0.18); border-radius:18px; padding:22px 28px; display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
+            <div style="width:46px;height:46px;background:linear-gradient(135deg,#4F46E5,#7C3AED);border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.1rem;flex-shrink:0;">
+                <i class="fas fa-bookmark"></i>
+            </div>
+            <div style="flex:1; min-width:200px;">
+                <div style="font-weight:700; font-size:0.95rem; color:#09090B;">Save your QR code history</div>
+                <div style="font-size:0.83rem; color:#71717A; margin-top:3px;">Sign in free to see every QR you generate, re-download anytime, and manage from your dashboard.</div>
+            </div>
+            <div style="display:flex; gap:10px; flex-shrink:0; flex-wrap:wrap;">
+                <a href="{{ route('login') }}" style="border:1.5px solid rgba(79,70,229,0.35);color:#4F46E5;border-radius:50px;padding:8px 18px;font-size:0.85rem;font-weight:700;text-decoration:none;transition:all 0.2s;" onmouseover="this.style.background='rgba(79,70,229,0.07)'" onmouseout="this.style.background='transparent'">Sign In</a>
+                <a href="{{ route('register') }}" style="background:linear-gradient(135deg,#4F46E5,#7C3AED);color:#fff;border-radius:50px;padding:8px 20px;font-size:0.85rem;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(79,70,229,0.35);transition:all 0.2s;" onmouseover="this.style.transform='translateY(-1px)'" onmouseout="this.style.transform='none'">
+                    <i class="fas fa-user-plus me-1"></i> Sign Up Free
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+@endguest
+
+@auth
+<div style="background:#f0fdf4; border-top:1px solid #86efac; border-bottom:1px solid #86efac; padding:16px 0;">
+    <div class="container">
+        <div style="display:flex; align-items:center; gap:10px; font-size:0.88rem; color:#166534; font-weight:600; flex-wrap:wrap;">
+            <i class="fas fa-check-circle" style="font-size:1rem;"></i>
+            QR codes you generate are saved to your
+            <a href="{{ route('dashboard', ['tab' => 'qr']) }}" style="color:#059669; text-decoration:underline; font-weight:700;">QR history</a>
+            — view, re-download, or delete them anytime.
+        </div>
+    </div>
+</div>
+@endauth
+
 {{-- Features --}}
 <section class="qr-features" aria-labelledby="qr-feat-title">
     <div class="container">
@@ -1233,9 +1269,14 @@
     ════════════════════════════════════════════════════ */
     var params = new URLSearchParams(window.location.search);
     if (params.get('url')) {
-        var paramUrl = params.get('url');
+        var paramUrl    = params.get('url');
+        var paramPreset = params.get('preset');
         urlInput.value = paramUrl;
         urlInput.dispatchEvent(new Event('input'));
+        if (paramPreset && ['sm','md','lg'].includes(paramPreset)) {
+            var presetBtn = document.querySelector('[data-preset="' + paramPreset + '"]');
+            if (presetBtn) presetBtn.click();
+        }
         if (isValidUrl(paramUrl)) {
             state.url = paramUrl;
             scheduleRender(400);

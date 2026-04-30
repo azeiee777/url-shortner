@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\QrCodeRequest;
+use App\Models\QrCode;
 use App\Services\QrCodeService;
+use Illuminate\Support\Facades\Auth;
 
 class QrCodeController extends Controller
 {
@@ -14,9 +16,6 @@ class QrCodeController extends Controller
         $this->qrCodeService = $qrCodeService;
     }
 
-    /**
-     * Display the standalone QR code generator page.
-     */
     public function index()
     {
         $sizePresets = $this->qrCodeService->getSizePresets();
@@ -24,15 +23,17 @@ class QrCodeController extends Controller
         return view('tools.qr-code', compact('sizePresets'));
     }
 
-    /**
-     * Validate the URL and return the client-side QR config via JSON.
-     * Generation itself happens in the browser — keeps the server stateless and fast.
-     */
     public function generate(QrCodeRequest $request)
     {
         $validated = $request->validated();
         $url       = $validated['url'];
         $preset    = $validated['preset'] ?? 'md';
+
+        QrCode::create([
+            'user_id' => Auth::id(),
+            'url'     => $url,
+            'preset'  => $preset,
+        ]);
 
         return response()->json([
             'success'  => true,

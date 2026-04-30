@@ -4,21 +4,41 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LinkController;
 use App\Http\Controllers\QrCodeController;
 use App\Http\Controllers\CelebrationController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\ResetPasswordController;
 
 /*
 |--------------------------------------------------------------------------
 | Web Routes
 |--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
-|
 */
 
+// ── Auth ──
+Route::get('/login',    [LoginController::class,  'show'])->name('login');
+Route::post('/login',   [LoginController::class,  'store']);
+Route::post('/logout',  [LoginController::class,  'logout'])->name('logout');
 
+Route::get('/register', [RegisterController::class, 'show'])->name('register');
+Route::post('/register',[RegisterController::class, 'store']);
+
+Route::get('/forgot-password',  [ForgotPasswordController::class, 'show'])->name('password.request');
+Route::post('/forgot-password', [ForgotPasswordController::class, 'store'])->name('password.email');
+Route::get('/reset-password/{token}',  [ResetPasswordController::class, 'show'])->name('password.reset');
+Route::post('/reset-password', [ResetPasswordController::class, 'store'])->name('password.update');
+
+// ── Dashboard (auth required) ──
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::delete('/dashboard/links/{id}', [DashboardController::class, 'deleteLink'])->name('dashboard.link.delete');
+    Route::delete('/dashboard/qr/{id}', [DashboardController::class, 'deleteQr'])->name('dashboard.qr.delete');
+});
+
+// ── Public ──
 Route::get('/', [LinkController::class, 'index'])->name('home');
-Route::post('/shorten', [LinkController::class, 'shorten']);
+Route::post('/shorten', [LinkController::class, 'shorten'])->name('shorten');
 
 // Put these named routes BEFORE the catch-all route
 Route::view('about', 'about')->name('about');

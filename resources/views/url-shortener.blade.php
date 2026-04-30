@@ -353,6 +353,72 @@
 }
 .form-trust-item i { color: #22C55E; }
 
+/* ── Guest Save Nudge ── */
+.guest-save-nudge {
+    background: linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 100%);
+    border: 1.5px solid rgba(79,70,229,0.25);
+    border-radius: 14px; padding: 16px 20px; margin-bottom: 16px;
+}
+.nudge-icon {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(135deg, #4F46E5, #7C3AED);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 0.95rem; flex-shrink: 0;
+}
+.nudge-title { font-weight: 700; font-size: 0.9rem; color: #09090B; }
+.nudge-sub   { font-size: 0.8rem; color: #71717A; margin-top: 2px; }
+.nudge-btn-ghost {
+    border: 1.5px solid rgba(79,70,229,0.35); color: #4F46E5;
+    border-radius: 50px; padding: 7px 16px; font-size: 0.82rem; font-weight: 700;
+    text-decoration: none; transition: all 0.2s; white-space: nowrap;
+}
+.nudge-btn-ghost:hover { background: rgba(79,70,229,0.07); color: #4F46E5; }
+.nudge-btn-primary {
+    background: linear-gradient(135deg, #4F46E5, #7C3AED); color: #fff;
+    border: none; border-radius: 50px; padding: 7px 16px; font-size: 0.82rem; font-weight: 700;
+    text-decoration: none; transition: all 0.2s; white-space: nowrap;
+    box-shadow: 0 3px 12px rgba(79,70,229,0.35);
+}
+.nudge-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 5px 18px rgba(79,70,229,0.5); color: #fff; }
+
+.auth-save-confirm {
+    background: #f0fdf4; border: 1.5px solid #86efac; color: #166534;
+    border-radius: 12px; padding: 12px 16px; margin-bottom: 16px;
+    font-size: 0.88rem; font-weight: 600; display: flex; align-items: center;
+}
+
+/* ── Login Inspiration Section ── */
+.login-inspire {
+    padding: 80px 0;
+    background: linear-gradient(135deg, #07070F 0%, #1a1040 100%);
+    position: relative; overflow: hidden;
+}
+.login-inspire::before {
+    content: ''; position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(79,70,229,0.12) 1px, transparent 1px);
+    background-size: 28px 28px;
+}
+.inspire-orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.18; }
+.inspire-orb-1 { width: 280px; height: 280px; background: #4F46E5; top: -80px; right: 5%; }
+.inspire-orb-2 { width: 200px; height: 200px; background: #7C3AED; bottom: -60px; left: 8%; }
+.inspire-title { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; color: #fff; }
+.inspire-sub   { color: rgba(255,255,255,0.55); font-size: 0.95rem; }
+.inspire-perk {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 18px; background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 16px;
+    transition: all 0.2s ease;
+}
+.inspire-perk:hover { background: rgba(255,255,255,0.09); transform: translateY(-2px); }
+.inspire-perk-icon {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(135deg, #4F46E5, #7C3AED);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 1rem; flex-shrink: 0;
+}
+.inspire-perk-title { font-weight: 700; color: #fff; font-size: 0.9rem; }
+.inspire-perk-desc  { color: rgba(255,255,255,0.5); font-size: 0.8rem; margin-top: 3px; }
+
 /* ======= HOW IT WORKS ======= */
 .how-section {
     padding: 96px 0;
@@ -765,6 +831,27 @@
                         @endif
 
                         @if (session('shortened'))
+                        @guest
+                        <div class="guest-save-nudge" role="alert">
+                            <div class="d-flex align-items-center gap-3 flex-wrap">
+                                <div class="nudge-icon"><i class="fas fa-bookmark"></i></div>
+                                <div class="flex-grow-1">
+                                    <div class="nudge-title">Save & manage this link</div>
+                                    <div class="nudge-sub">Sign in free to see your full link history and delete links anytime.</div>
+                                </div>
+                                <div class="d-flex gap-2 flex-shrink-0">
+                                    <a href="{{ route('login') }}" class="nudge-btn-ghost">Sign In</a>
+                                    <a href="{{ route('register') }}" class="nudge-btn-primary">Sign Up Free</a>
+                                </div>
+                            </div>
+                        </div>
+                        @endguest
+                        @auth
+                        <div class="auth-save-confirm" role="status">
+                            <i class="fas fa-check-circle me-2"></i>
+                            Link saved to your <a href="{{ route('dashboard') }}" style="color:#059669; font-weight:700; text-decoration:underline;">dashboard</a> — view &amp; manage it anytime.
+                        </div>
+                        @endauth
                         <div class="result-block" role="region" aria-label="Shortened URL result">
                             {{-- Tab bar --}}
                             <div class="result-tabs" role="tablist" aria-label="Result type">
@@ -1218,8 +1305,95 @@
 </section>
 
 {{-- ===== BOTTOM CTA ===== --}}
+@guest
+<section class="login-inspire" aria-labelledby="inspire-title">
+    <div class="inspire-orb inspire-orb-1"></div>
+    <div class="inspire-orb inspire-orb-2"></div>
+    <div class="container" style="position:relative; z-index:1;">
+        <div class="row align-items-center g-5">
+            <div class="col-12 col-lg-5">
+                <div class="section-label mb-3">
+                    <i class="fas fa-user-circle"></i> Free Account
+                </div>
+                <h2 class="inspire-title" id="inspire-title">
+                    Track every link you<br>ever shorten
+                </h2>
+                <p class="inspire-sub mt-3 mb-4">
+                    Sign up for free in 30 seconds — no credit card, no spam, no limits.
+                    Every URL you shorten gets saved to your personal dashboard.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{{ route('register') }}" class="btn-brand" style="font-size:0.95rem; padding:12px 28px;">
+                        <i class="fas fa-user-plus me-2"></i> Create Free Account
+                    </a>
+                    <a href="{{ route('login') }}" class="btn-outline-brand" style="font-size:0.95rem; padding:10px 24px; color:#fff !important; border-color:rgba(255,255,255,0.3);">
+                        Sign In
+                    </a>
+                </div>
+            </div>
+            <div class="col-12 col-lg-7">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="inspire-perk">
+                            <div class="inspire-perk-icon"><i class="fas fa-history"></i></div>
+                            <div>
+                                <div class="inspire-perk-title">Full Link History</div>
+                                <div class="inspire-perk-desc">See every URL you've ever shortened, in one place</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="inspire-perk">
+                            <div class="inspire-perk-icon"><i class="fas fa-trash-alt"></i></div>
+                            <div>
+                                <div class="inspire-perk-title">Delete Anytime</div>
+                                <div class="inspire-perk-desc">Remove links you no longer need from your dashboard</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="inspire-perk">
+                            <div class="inspire-perk-icon"><i class="fas fa-copy"></i></div>
+                            <div>
+                                <div class="inspire-perk-title">One-click Copy</div>
+                                <div class="inspire-perk-desc">Copy any saved link instantly without re-shortening</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="inspire-perk">
+                            <div class="inspire-perk-icon"><i class="fas fa-infinity"></i></div>
+                            <div>
+                                <div class="inspire-perk-title">Free Forever</div>
+                                <div class="inspire-perk-desc">No limits, no plans, no credit card required ever</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+@endguest
+
 <section class="cta-section" aria-labelledby="cta-title">
     <div class="container" style="position:relative; z-index:1;">
+        @auth
+        <h2 class="cta-title" id="cta-title">
+            Ready to Shorten Your <span class="cta-highlight">Next Link?</span>
+        </h2>
+        <p class="cta-subtitle">All your links are saved to your dashboard — shorten as many as you like.</p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a href="#shorten-form" class="cta-btn">
+                <i class="fas fa-magic" aria-hidden="true"></i>
+                Shorten Another URL
+            </a>
+            <a href="{{ route('dashboard') }}" class="cta-btn" style="background:rgba(255,255,255,0.12); box-shadow:none; border:1.5px solid rgba(255,255,255,0.25);">
+                <i class="fas fa-th-large" aria-hidden="true"></i>
+                My Dashboard
+            </a>
+        </div>
+        @else
         <h2 class="cta-title" id="cta-title">
             Ready to Shorten Your <span class="cta-highlight">First Link?</span>
         </h2>
@@ -1228,6 +1402,7 @@
             <i class="fas fa-magic" aria-hidden="true"></i>
             Start Shortening — It's Free
         </a>
+        @endauth
     </div>
 </section>
 

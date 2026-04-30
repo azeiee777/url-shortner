@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Link;
 use App\Models\Visit;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use App\Helpers\SafeUrl;
 
@@ -61,6 +62,7 @@ class LinkController extends Controller
             Link::create([
                 'url'           => $url,
                 'shortened_url' => $shortened,
+                'user_id'       => Auth::id(),
             ]);
 
             if ($isApi) {

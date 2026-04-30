@@ -270,24 +270,12 @@
         text-decoration: none;
         font-size: 0.9rem;
         font-weight: 500;
-        transition: color 0.2s ease;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-    }
-    .footer-links a::before {
-        content: '→';
-        font-size: 0.75rem;
-        opacity: 0;
-        transform: translateX(-4px);
-        transition: all 0.2s ease;
+        transition: color 0.2s ease, padding-left 0.2s ease;
+        display: block;
     }
     .footer-links a:hover {
         color: #a78bfa;
-    }
-    .footer-links a:hover::before {
-        opacity: 1;
-        transform: translateX(0);
+        padding-left: 6px;
     }
 
     /* Contact items */

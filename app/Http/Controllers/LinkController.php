@@ -8,6 +8,9 @@ use App\Models\Visit;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use App\Helpers\SafeUrl;
+use App\Models\LinkClick;
+use Jenssegers\Agent\Agent;
+use Stevebauman\Location\Facades\Location;
 
 class LinkController extends Controller
 {
@@ -86,6 +89,44 @@ class LinkController extends Controller
 
             if (!$link) {
                 return redirect('/')->with('error', 'This link does not exist.');
+            }
+
+            // --- Tracking Logic ---
+            try {
+                $agent = new Agent();
+                $ip = request()->ip();
+                
+                // IP Geolocation (will return false on localhost, which is fine)
+                $position = Location::get($ip);
+                
+                // Determine device type
+                $deviceType = 'desktop';
+                if ($agent->isTablet()) {
+                    $deviceType = 'tablet';
+                } elseif ($agent->isMobile()) {
+                    $deviceType = 'mobile';
+                } elseif ($agent->isRobot()) {
+                    $deviceType = 'bot';
+                }
+
+                LinkClick::create([
+                    'link_id'    => $link->id,
+                    'ip_address' => $ip,
+                    'user_agent' => request()->userAgent(),
+                    'referrer'   => request()->headers->get('referer'),
+                    'country'    => $position ? $position->countryName : null,
+                    'city'       => $position ? $position->cityName : null,
+                    'os'         => $agent->platform() ?: null,
+                    'browser'    => $agent->browser() ?: null,
+                    'device'     => $deviceType,
+                ]);
+
+                // Increment total click count directly
+                $link->increment('click_count');
+
+            } catch (\Exception $trackingException) {
+                \Log::error('Error tracking click', ['error' => $trackingException->getMessage()]);
+                // We swallow tracking errors so the user is still redirected successfully
             }
 
             return redirect($link->url);

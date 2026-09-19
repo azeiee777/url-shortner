@@ -314,6 +314,10 @@
                         <i class="fas fa-qrcode"></i> QR Codes
                         <span class="tab-count">{{ $qrCodes->total() }}</span>
                     </a>
+                    <a href="{{ route('dashboard.analytics') }}"
+                       class="dash-tab" style="color:#8b5cf6;">
+                        <i class="fas fa-chart-pie"></i> Analytics
+                    </a>
                 </div>
 
                 <!-- ── Links Tab ── -->
@@ -369,10 +373,14 @@
                                         </td>
                                         <td data-label="Actions">
                                             <div class="d-flex gap-2">
-                                                <button class="btn-copy"
-                                                    onclick="copyText('{{ url($link->shortened_url) }}', this)">
-                                                    <i class="fas fa-copy me-1"></i> Copy
-                                                </button>
+                                                <div class="link-actions">
+                                                    <a href="{{ route('dashboard.link.analytics', $link->id) }}" class="btn-icon" title="View Analytics" style="color:#8b5cf6;">
+                                                        <i class="fas fa-chart-pie"></i>
+                                                    </a>
+                                                    <button onclick="copyText('{{ url($link->shortened_url) }}', this)" class="btn-icon" title="Copy">
+                                                        <i class="far fa-copy"></i>
+                                                    </button>
+                                                </div>
                                                 <form method="POST" action="{{ route('dashboard.link.delete', $link->id) }}"
                                                     onsubmit="return confirm('Delete this link?')">
                                                     @csrf @method('DELETE')

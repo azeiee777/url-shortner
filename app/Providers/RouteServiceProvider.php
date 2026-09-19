@@ -59,5 +59,26 @@ class RouteServiceProvider extends ServiceProvider
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by(optional($request->user())->id ?: $request->ip());
         });
+
+        // URL shortening: 10 requests per minute per user/IP
+        RateLimiter::for('shorten', function (Request $request) {
+            return Limit::perMinute(10)->by(optional($request->user())->id ?: $request->ip())
+                ->response(function () {
+                    return back()->with('error', 'Too many requests. Please wait a moment before shortening another URL.');
+                });
+        });
+
+        // Celebration page creation: 5 per minute per IP
+        RateLimiter::for('celebration', function (Request $request) {
+            return Limit::perMinute(5)->by($request->ip())
+                ->response(function () {
+                    return back()->with('error', 'Too many celebration pages created. Please wait a moment.');
+                });
+        });
+
+        // QR code generation: 15 per minute per user/IP
+        RateLimiter::for('qr-code', function (Request $request) {
+            return Limit::perMinute(15)->by(optional($request->user())->id ?: $request->ip());
+        });
     }
 }

@@ -32,8 +32,8 @@
 
     /* Hero */
     .contact-hero {
-        background: linear-gradient(135deg, #4F46E5, #7C3AED);
-        padding: 80px 0;
+        background: linear-gradient(135deg, #07070F 0%, #17103D 58%, #301561 100%);
+        padding: 96px 0 88px;
         position: relative;
         overflow: hidden;
     }
@@ -41,22 +41,22 @@
         content: '';
         position: absolute;
         width: 400px; height: 400px; border-radius: 50%;
-        background: radial-gradient(circle, rgba(108,99,255,0.2), transparent 70%);
+        background: radial-gradient(circle, rgba(124,58,237,.6), transparent 68%);
         top: -100px; right: -80px; pointer-events: none;
     }
     .contact-hero-badge {
         display: inline-flex; align-items: center; gap: 6px;
-        background: rgba(167,139,250,0.15); color: #a78bfa;
-        border: 1px solid rgba(167,139,250,0.25);
+        background: rgba(255,255,255,.07); color: #C4B5FD;
+        border: 1px solid rgba(255,255,255,.15);
         border-radius: 50px; padding: 6px 16px;
         font-size: 0.82rem; font-weight: 600; margin-bottom: 20px;
     }
     .contact-hero-title {
-        font-size: clamp(2rem, 4vw, 2.8rem);
+        font-size: clamp(2.2rem, 4vw, 3.2rem);
         font-weight: 800; color: white; margin-bottom: 18px; line-height: 1.2;
     }
     .contact-hero-sub {
-        color: rgba(255,255,255,0.7); font-size: 1.05rem;
+        color: rgba(255,255,255,.64); font-size: 1.05rem;
         line-height: 1.75; max-width: 560px;
     }
 

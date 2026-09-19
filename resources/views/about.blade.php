@@ -32,35 +32,35 @@
 
     /* Hero */
     .about-hero {
-        background: linear-gradient(135deg, #4F46E5, #7C3AED);
-        padding: 80px 0;
+        background: linear-gradient(135deg, #07070F 0%, #17103D 58%, #301561 100%);
+        padding: 96px 0 88px;
         position: relative;
         overflow: hidden;
     }
     .about-hero::before {
         content: '';
         position: absolute;
-        width: 500px; height: 500px;
+        width: 520px; height: 520px;
         border-radius: 50%;
-        background: radial-gradient(circle, rgba(108,99,255,0.2) 0%, transparent 70%);
+        background: radial-gradient(circle, rgba(124,58,237,.6) 0%, transparent 68%);
         top: -150px; right: -100px;
         pointer-events: none;
     }
     .about-hero-badge {
         display: inline-flex; align-items: center; gap: 6px;
-        background: rgba(167,139,250,0.15); color: #a78bfa;
-        border: 1px solid rgba(167,139,250,0.25);
+        background: rgba(255,255,255,.07); color: #C4B5FD;
+        border: 1px solid rgba(255,255,255,.15);
         border-radius: 50px; padding: 6px 16px;
         font-size: 0.82rem; font-weight: 600;
         margin-bottom: 20px;
     }
     .about-hero-title {
-        font-size: clamp(2rem, 4vw, 3rem);
+        font-size: clamp(2.2rem, 4vw, 3.35rem);
         font-weight: 800; color: white;
         line-height: 1.2; margin-bottom: 18px;
     }
     .about-hero-subtitle {
-        font-size: 1.1rem; color: rgba(255,255,255,0.7);
+        font-size: 1.08rem; color: rgba(255,255,255,0.64);
         line-height: 1.75; max-width: 600px;
     }
 
@@ -103,13 +103,13 @@
     }
     .section-divider {
         width: 60px; height: 4px;
-        background: linear-gradient(135deg, #4F46E5, #7C3AED);
+        background: linear-gradient(90deg, #4F46E5, #7C3AED, #A855F7);
         border-radius: 2px; margin: 16px 0 0;
     }
 
     /* Stats row */
     .stats-row {
-        background: linear-gradient(135deg, #4F46E5, #7C3AED);
+        background: linear-gradient(90deg, #4F46E5, #7C3AED, #A855F7);
         padding: 48px 0;
     }
     .stat-item-about {
@@ -239,18 +239,18 @@
     .about-cta-sub { color: rgba(255,255,255,0.65); font-size: 1rem; margin-bottom: 28px; position: relative; }
     .btn-about-cta {
         display: inline-flex; align-items: center; gap: 8px;
-        background: linear-gradient(135deg, #4F46E5, #7C3AED);
-        color: white; border: none; border-radius: 50px;
+        background: #fff;
+        color: #4F46E5; border: none; border-radius: 50px;
         padding: 14px 32px; font-size: 1rem; font-weight: 700;
         font-family: 'Plus Jakarta Sans', sans-serif;
         text-decoration: none; cursor: pointer;
-        box-shadow: 0 4px 20px rgba(108,99,255,0.4);
+        box-shadow: 0 8px 24px rgba(0,0,0,.2);
         transition: all 0.3s ease; position: relative;
     }
     .btn-about-cta:hover {
         transform: translateY(-2px);
-        box-shadow: 0 8px 30px rgba(108,99,255,0.55);
-        color: white;
+        box-shadow: 0 12px 32px rgba(0,0,0,.28);
+        color: #4338CA;
     }
 </style>
 @endsection

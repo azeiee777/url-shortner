@@ -1,20 +1,20 @@
 <style>
     /* Analytics Dashboard Styles */
     .analytics-dashboard {
-        --primary: #6366f1;
-        --primary-light: #e0e7ff;
-        --secondary: #ec4899;
-        --secondary-light: #fce7f3;
-        --success: #10b981;
-        --success-light: #d1fae5;
-        --text-dark: #111827;
-        --text-muted: #6b7280;
+        --primary: #4F46E5;
+        --primary-light: rgba(79,70,229,.10);
+        --secondary: #7C3AED;
+        --secondary-light: rgba(124,58,237,.10);
+        --success: #059669;
+        --success-light: rgba(5,150,105,.10);
+        --text-dark: #09090B;
+        --text-muted: #71717A;
         --bg-card: #ffffff;
-        --border-light: #f3f4f6;
-        --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
-        --shadow-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        --border-light: rgba(79,70,229,.12);
+        --shadow-soft: 0 1px 3px rgba(0,0,0,.04), 0 14px 40px rgba(79,70,229,.09);
+        --shadow-hover: 0 5px 12px rgba(0,0,0,.06), 0 20px 48px rgba(79,70,229,.16);
         
-        font-family: 'Inter', sans-serif;
+        font-family: 'Plus Jakarta Sans', sans-serif;
     }
 
     .analytics-dashboard * {
@@ -25,19 +25,19 @@
     .stats-header-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-        gap: 24px;
-        margin-bottom: 32px;
+        gap: 18px;
+        margin-bottom: 20px;
     }
 
     .stat-box {
         background: var(--bg-card);
-        border-radius: 16px;
-        padding: 24px;
+        border-radius: 20px;
+        padding: 22px;
         box-shadow: var(--shadow-soft);
         border: 1px solid var(--border-light);
         display: flex;
         align-items: center;
-        gap: 20px;
+        gap: 16px;
         transition: transform 0.3s ease, box-shadow 0.3s ease;
         position: relative;
         overflow: hidden;
@@ -53,16 +53,16 @@
         position: absolute;
         top: 0; left: 0; width: 4px; height: 100%;
         background: var(--primary);
-        border-radius: 4px 0 0 4px;
+        border-radius: 20px 0 0 20px;
     }
 
     .stat-box:nth-child(2)::before { background: var(--secondary); }
     .stat-box:nth-child(3)::before { background: var(--success); }
 
     .stat-icon {
-        width: 56px;
-        height: 56px;
-        border-radius: 14px;
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -89,7 +89,7 @@
     }
 
     .stat-value {
-        font-size: 1.8rem;
+        font-size: 1.65rem;
         font-weight: 800;
         color: var(--text-dark);
         line-height: 1.2;
@@ -115,18 +115,18 @@
     /* Chart Cards */
     .chart-container {
         background: var(--bg-card);
-        border-radius: 20px;
-        padding: 30px;
+        border-radius: 24px;
+        padding: 28px;
         box-shadow: var(--shadow-soft);
         border: 1px solid var(--border-light);
-        margin-bottom: 32px;
+        margin-bottom: 20px;
     }
 
     .card-title {
-        font-size: 1.25rem;
+        font-size: 1.1rem;
         font-weight: 700;
         color: var(--text-dark);
-        margin-bottom: 24px;
+        margin-bottom: 22px;
         display: flex;
         align-items: center;
         gap: 10px;
@@ -140,13 +140,13 @@
     .breakdown-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-        gap: 24px;
+        gap: 18px;
     }
 
     .breakdown-card {
         background: var(--bg-card);
         border-radius: 20px;
-        padding: 30px;
+        padding: 26px;
         box-shadow: var(--shadow-soft);
         border: 1px solid var(--border-light);
         display: flex;
@@ -169,13 +169,14 @@
         align-items: center;
         justify-content: space-between;
         padding: 12px 16px;
-        background: #f9fafb;
+        background: #FAFAFC;
+        border: 1px solid rgba(79,70,229,.06);
         border-radius: 12px;
         transition: background 0.2s;
     }
 
     .data-item:hover {
-        background: #f3f4f6;
+        background: rgba(79,70,229,.06);
     }
 
     .item-label {
@@ -227,7 +228,7 @@
         color: var(--text-muted);
         font-weight: 500;
         font-size: 0.95rem;
-        background: #f9fafb;
+        background: #FAFAFC;
         border-radius: 12px;
         border: 1px dashed #d1d5db;
     }

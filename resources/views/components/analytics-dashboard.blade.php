@@ -24,7 +24,7 @@
     /* Top Stats Grid */
     .stats-header-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
         gap: 18px;
         margin-bottom: 20px;
     }
@@ -139,7 +139,7 @@
     /* Breakdown Grid */
     .breakdown-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
         gap: 18px;
     }
 
@@ -251,7 +251,7 @@
             <div class="stat-content">
                 <div class="stat-title">Total Clicks</div>
                 <div class="stat-value">{{ number_format($data['totalClicks']) }}</div>
-                <div class="stat-subtitle positive"><i class="fas fa-arrow-up"></i> Last 30 days</div>
+                <div class="stat-subtitle"><i class="far fa-calendar"></i> Last {{ $data['rangeDays'] ?? 30 }} days</div>
             </div>
         </div>
         
@@ -284,10 +284,11 @@
     <div class="chart-container">
         <h3 class="card-title"><i class="fas fa-chart-area"></i> Clicks Over Time</h3>
         <div style="position: relative; height: 350px; width: 100%;">
-            <canvas id="clicksChart"></canvas>
+            <canvas id="clicksChart" role="img" aria-label="Clicks over the selected reporting window"></canvas>
         </div>
     </div>
 
+    <details class="mb-4"><summary class="small ui-muted">View chart data as a table</summary><div class="table-responsive mt-3"><table class="table table-sm"><thead><tr><th scope="col">Period starting</th><th scope="col">Clicks</th></tr></thead><tbody>@foreach($data['chartDates'] ?? [] as $index => $date)<tr><td>{{ $date }}</td><td>{{ $data['chartClicks'][$index] ?? 0 }}</td></tr>@endforeach</tbody></table></div></details>
     <!-- Breakdown Grid -->
     <div class="breakdown-grid">
         
@@ -349,8 +350,8 @@
                         <div class="item-label">
                             <i class="fas fa-external-link-alt item-icon" style="color:var(--success)"></i>
                             <span class="text">
-                                @if($ref->referrer && $ref->referrer !== 'Direct')
-                                    <a href="{{ $ref->referrer }}" target="_blank" title="{{ $ref->referrer }}">{{ str_replace(['http://', 'https://', 'www.'], '', $ref->referrer) }}</a>
+                                @if(in_array(strtolower((string) parse_url($ref->referrer, PHP_URL_SCHEME)), ['http', 'https'], true))
+                                    <a href="{{ $ref->referrer }}" target="_blank" rel="noopener noreferrer" title="{{ $ref->referrer }}">{{ str_replace(['http://', 'https://', 'www.'], '', $ref->referrer) }}</a>
                                 @else
                                     Direct / Unknown
                                 @endif
@@ -368,7 +369,7 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // Elegant Colors
@@ -381,7 +382,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const modernPalette2 = ['#3b82f6', '#f59e0b', '#ef4444', '#10b981', '#8b5cf6', '#14b8a6'];
 
     // Common Chart Options
-    Chart.defaults.font.family = "'Inter', sans-serif";
+    if (typeof Chart === 'undefined') return;
+    Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
     Chart.defaults.color = '#6b7280';
     
     // Ensure canvas exists before initializing
@@ -397,10 +399,10 @@ document.addEventListener('DOMContentLoaded', function() {
         new Chart(ctx, {
             type: 'line',
             data: {
-                labels: {!! json_encode($data['chartDates'] ?? []) !!},
+                labels: @json($data['chartDates'] ?? []),
                 datasets: [{
                     label: 'Clicks',
-                    data: {!! json_encode($data['chartClicks'] ?? []) !!},
+                    data: @json($data['chartClicks'] ?? []),
                     borderColor: primaryColor,
                     backgroundColor: gradient,
                     borderWidth: 3,
@@ -459,9 +461,9 @@ document.addEventListener('DOMContentLoaded', function() {
         new Chart(deviceCanvas.getContext('2d'), {
             type: 'doughnut',
             data: {
-                labels: {!! json_encode(collect($data['devices'] ?? [])->pluck('device')) !!}.map(d => d.charAt(0).toUpperCase() + d.slice(1)),
+                labels: @json(collect($data['devices'] ?? [])->pluck('device')).map(d => d.charAt(0).toUpperCase() + d.slice(1)),
                 datasets: [{
-                    data: {!! json_encode(collect($data['devices'] ?? [])->pluck('count')) !!},
+                    data: @json(collect($data['devices'] ?? [])->pluck('count')),
                     backgroundColor: modernPalette,
                     borderWidth: 0,
                     hoverOffset: 4
@@ -491,9 +493,9 @@ document.addEventListener('DOMContentLoaded', function() {
         new Chart(browserCanvas.getContext('2d'), {
             type: 'doughnut',
             data: {
-                labels: {!! json_encode(collect($data['browsers'] ?? [])->pluck('browser')) !!},
+                labels: @json(collect($data['browsers'] ?? [])->pluck('browser')),
                 datasets: [{
-                    data: {!! json_encode(collect($data['browsers'] ?? [])->pluck('count')) !!},
+                    data: @json(collect($data['browsers'] ?? [])->pluck('count')),
                     backgroundColor: modernPalette2,
                     borderWidth: 0,
                     hoverOffset: 4

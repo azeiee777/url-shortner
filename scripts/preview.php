@@ -1,0 +1,63 @@
+<?php
+
+// Local-only visual QA. Never reads or migrates the application's configured DB.
+if (!in_array(PHP_SAPI, ['cli', 'cli-server'], true)) {
+    http_response_code(404); exit;
+}
+if (PHP_SAPI === 'cli-server' && !in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)) {
+    http_response_code(403); exit;
+}
+$root = dirname(__DIR__);
+if (PHP_SAPI === 'cli-server') {
+    $path = realpath($root . '/public/' . rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH)));
+    if ($path && str_starts_with($path, realpath($root . '/public') . DIRECTORY_SEPARATOR) && is_file($path) && pathinfo($path, PATHINFO_EXTENSION) !== 'php') {
+        return false;
+    }
+}
+require $root . '/vendor/autoload.php';
+$app = require $root . '/bootstrap/app.php';
+$app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+$previewDirectory = $root . '/storage/framework/testing';
+\Illuminate\Support\Facades\File::ensureDirectoryExists($previewDirectory);
+$previewDatabase = $previewDirectory . '/tinyurls-preview.sqlite';
+config([
+    'app.env' => 'local', 'app.debug' => true, 'app.url' => 'http://127.0.0.1:8098',
+    'app.key' => 'base64:' . base64_encode(str_repeat('p', 32)),
+    'database.default' => 'sqlite', 'database.connections.sqlite.database' => $previewDatabase,
+    'database.connections.sqlite.url' => null, 'session.driver' => 'file', 'session.cookie' => 'tinyurls_preview',
+    'session.domain' => null, 'session.secure' => false, 'cache.default' => 'array', 'mail.default' => 'log',
+    'services.google.safe_browsing_key' => null, 'services.google_analytics.id' => null,
+    'services.dodo.api_key' => null, 'services.dodo.webhook_key' => null, 'ads.enabled' => false,
+]);
+$app['db']->purge('sqlite');
+if (PHP_SAPI === 'cli') {
+    if (($argv[1] ?? null) !== 'seed') { echo "Usage: php scripts/preview.php seed\nServe: php -S 127.0.0.1:8098 -t public scripts/preview.php\n"; exit(1); }
+    if (!file_exists($previewDatabase)) { touch($previewDatabase); }
+    \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+    \Illuminate\Support\Facades\DB::beginTransaction();
+    foreach (['free', 'creator', 'growth'] as $plan) {
+        $user = \App\Models\User::firstOrCreate(['email' => $plan . '@preview.test'], ['name' => 'Alex Morgan', 'password' => \Illuminate\Support\Facades\Hash::make('preview-only-password')]);
+        if ($plan !== 'free') {
+            \App\Models\Subscription::updateOrCreate(['user_id' => $user->id, 'provider_subscription_id' => 'preview_' . $plan], ['plan' => $plan, 'status' => 'active', 'current_period_ends_at' => now()->addMonth(), 'billing_interval' => 'monthly']);
+        }
+        foreach (['summer-launch', 'newsletter', 'product-guide', 'instagram-bio'] as $index => $alias) {
+            $link = \App\Models\Link::firstOrCreate(['shortened_url' => $plan . '-' . $alias], ['user_id' => $user->id, 'url' => 'https://example.com/' . $alias, 'campaign' => $index < 2 ? 'Summer launch' : 'Always on']);
+            if (!\App\Models\LinkClick::where('link_id', $link->id)->exists()) {
+                for ($day = 29; $day >= 0; $day--) {
+                    for ($click = 0; $click < 2 + (($day * 7 + $index * 3) % 13); $click++) {
+                        \Illuminate\Support\Facades\DB::table('link_clicks')->insert(['link_id' => $link->id, 'country' => ['India', 'United States', 'United Kingdom'][$click % 3], 'device' => $click % 3 ? 'mobile' : 'desktop', 'browser' => $click % 2 ? 'Chrome' : 'Safari', 'os' => $click % 2 ? 'Android' : 'iOS', 'referrer' => $click % 2 ? 'https://example.com/newsletter' : null, 'created_at' => now()->subDays($day)->subHours(2)]);
+                    }
+                }
+                $link->forceFill(['click_count' => \App\Models\LinkClick::where('link_id', $link->id)->count()])->save();
+            }
+        }
+    }
+    \Illuminate\Support\Facades\DB::commit();
+    echo "Isolated preview prepared. Accounts: free@preview.test, creator@preview.test, growth@preview.test. Password: preview-only-password\n";
+    exit;
+}
+if (!file_exists($previewDatabase)) { http_response_code(503); echo 'Run php scripts/preview.php seed first.'; exit; }
+$kernel = $app->make(\Illuminate\Contracts\Http\Kernel::class);
+$response = $kernel->handle($request = \Illuminate\Http\Request::capture());
+$response->send();
+$kernel->terminate($request, $response);

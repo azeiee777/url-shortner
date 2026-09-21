@@ -21,7 +21,9 @@ class AddDetailedTrackingToLinkClicksTable extends Migration
             $table->string('browser')->nullable()->after('os');
             $table->string('device')->nullable()->after('browser'); // Desktop, Mobile, Tablet, Bot
         });
-        DB::statement('ALTER TABLE link_clicks MODIFY country VARCHAR(255) NULL');
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement('ALTER TABLE link_clicks MODIFY country VARCHAR(255) NULL');
+        }
     }
 
     /**
@@ -35,6 +37,6 @@ class AddDetailedTrackingToLinkClicksTable extends Migration
             $table->dropColumn(['city', 'os', 'browser', 'device']);
         });
         
-        DB::statement('ALTER TABLE link_clicks MODIFY country VARCHAR(2) NULL');
+        // Do not truncate existing country names during rollback.
     }
 }

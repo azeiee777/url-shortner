@@ -1,96 +1,97 @@
-name: Deploy to Hostinger
+name: Verify and deploy
 
-# ─────────────────────────────────────────────────────────────
-# Triggers on every push to master branch only.
-# ─────────────────────────────────────────────────────────────
 on:
   push:
-    branches:
-      - master
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy the tested revision to production
+        type: boolean
+        default: false
+      backup_verified:
+        description: Staging passed and a restorable production backup is verified
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tinyurls-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  deploy:
-    name: Build & Deploy
+  verify:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-
+    env:
+      APP_ENV: testing
+      APP_DEBUG: false
+      APP_KEY: base64:dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHQ=
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ":memory:"
+      CACHE_DRIVER: array
+      SESSION_DRIVER: array
+      MAIL_MAILER: array
     steps:
-      # ── 1. Checkout code (needed to read composer.json for caching) ──
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      # ── 2. Setup PHP matching your Hostinger server version ──
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
         with:
-          php-version: '7.4'
-          extensions: mbstring, bcmath, pdo, pdo_mysql, openssl, tokenizer, xml, ctype, json, curl
+          php-version: '8.3'
+          extensions: mbstring, bcmath, pdo_mysql, pdo_sqlite, openssl, tokenizer, xml, ctype, curl, intl
           coverage: none
+      - run: composer validate --strict
+      - run: composer install --no-interaction --prefer-dist --optimize-autoloader
+      - run: composer audit
+      - run: php vendor/bin/phpunit
+      - run: php artisan view:cache
+      - run: php artisan route:cache
 
-      # ── 3. Cache Composer dependencies ──
-      - name: Cache Composer packages
-        id: composer-cache
-        uses: actions/cache@v4
-        with:
-          path: vendor
-          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-composer-
-
-      # ── 4. Install Composer dependencies (production only) ──
-      - name: Install Composer dependencies
-        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
-
-      # ── 5. SSH into Hostinger and deploy ──
-      - name: Deploy via SSH
+  deploy:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy && inputs.backup_verified && github.ref == 'refs/heads/master'
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Deploy approved revision
         uses: appleboy/ssh-action@v1.0.3
+        env:
+          RELEASE_SHA: ${{ github.sha }}
+          RELEASE_PATH: ${{ secrets.DEPLOY_PATH }}
         with:
-          host:     ${{ secrets.SSH_HOST }}
+          host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
-          key:      ${{ secrets.SSH_PRIVATE_KEY }}
-          port:     ${{ secrets.SSH_PORT }}
-          # ── Script runs on the Hostinger server ──
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SSH_PORT }}
+          envs: RELEASE_SHA,RELEASE_PATH
           script: |
-            set -e
-
-            cd "${{ secrets.DEPLOY_PATH }}"
-
-            echo "==> [1/7] Enabling maintenance mode..."
-            php artisan down --retry=30 --refresh=10 2>/dev/null || true
-
-            # Ensure artisan up runs even if a step fails
-            trap 'echo "==> ERROR: Bringing site back online..."; php artisan up' ERR
-
-            echo "==> [2/7] Pulling latest code from master..."
+            set -eu
+            test -n "$RELEASE_PATH"
+            test -n "$RELEASE_SHA"
+            cd "$RELEASE_PATH"
+            test -f artisan
+            test -f .env
+            php -r 'exit(PHP_VERSION_ID >= 80300 ? 0 : 1);'
+            test -z "$(git status --porcelain)"
             git fetch origin master
-            git reset --hard origin/master
-
-            echo "==> [3/7] Installing Composer dependencies..."
+            git cat-file -e "$RELEASE_SHA^{commit}"
+            git merge-base --is-ancestor HEAD "$RELEASE_SHA"
+            php artisan down --retry=30 --refresh=10
+            # On failure, keep maintenance mode until an operator restores a coherent release.
+            git merge --ff-only "$RELEASE_SHA"
             composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
-
-            echo "==> [4/7] Running database migrations..."
-            php artisan migrate --force
-
-            echo "==> [5/7] Clearing and rebuilding caches..."
+            composer check-platform-reqs --no-dev
             php artisan config:clear
-            php artisan route:clear
-            php artisan view:clear
+            php artisan saas:check --preflight --billing --verify-products
+            php artisan migrate --force
             php artisan config:cache
             php artisan route:cache
             php artisan view:cache
-
-            echo "==> [6/7] Setting permissions..."
-            chmod -R 775 storage bootstrap/cache
-            chown -R $USER:$USER storage bootstrap/cache 2>/dev/null || true
-
-            echo "==> [7/7] Bringing site back online..."
+            php artisan saas:check --billing --verify-products
             php artisan up
-
-            echo "✓ Deployment complete."
-
-      # ── 6. Notify on failure ──
-      - name: Notify on failure
+      - name: Failure guidance
         if: failure()
-        run: |
-          echo "::error::Deployment failed. Check the logs above."
-          echo "If the site is stuck in maintenance mode, SSH in and run: php artisan up"
+        run: echo "::error::Inspect deployment logs. Restore the previous coherent code/vendor release if necessary before artisan up. Do not roll back additive migrations or regenerate APP_KEY."

@@ -2,137 +2,129 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Link;
-use App\Models\Visit;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
-use App\Helpers\SafeUrl;
 use App\Models\LinkClick;
+use App\Models\Visit;
+use App\Services\LinkManagementService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 use Jenssegers\Agent\Agent;
 use Stevebauman\Location\Facades\Location;
 
 class LinkController extends Controller
 {
-    // Display the form for submitting a URL
     public function index()
     {
-        $ipAddress = request()->ip();
-        $existingVisit = Visit::where('ip_address', $ipAddress)->first();
+        Visit::firstOrCreate(['ip_address' => request()->ip()]);
 
-        // If the IP doesn't exist, count this as a new visit
-        if (!$existingVisit) {
-            // Store the IP address in the 'visits' table
-            Visit::create(['ip_address' => $ipAddress]);
-        }
         return view('url-shortener');
     }
 
-    public function shorten(Request $request)
+    public function shorten(Request $request, LinkManagementService $manager)
     {
-        $isApi = $request->expectsJson();
-
         try {
-            $request->validate([
-                'url' => 'required|url|active_url',
-            ]);
-
-            $url    = $request->input('url');
-            $safety = SafeUrl::check($url);
-
-            if (!$safety['safe']) {
-                if ($isApi) {
-                    return response()->json(['success' => false, 'error' => $safety['reason']], 422);
-                }
-                return back()->with('error', ['url' => $safety['reason']]);
+            $link = $manager->create([
+                'url' => $request->input('url'),
+                'alias' => $request->input('customLink'),
+            ], $request->user());
+        } catch (ValidationException $exception) {
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'error' => collect($exception->errors())->flatten()->first(), 'errors' => $exception->errors()], 422);
             }
 
-            if ($request->customLink == null) {
-                $shortened = Str::random(6);
-                while (Link::where('shortened_url', $shortened)->exists()) {
-                    $shortened = Str::random(6);
-                }
-            } else {
-                $shortened = $request->customLink;
-                if (Link::where('shortened_url', $shortened)->exists()) {
-                    if ($isApi) {
-                        return response()->json(['success' => false, 'error' => 'Alias already taken.'], 422);
-                    }
-                    return back()->with('error', 'Shortened URL already taken. Please choose a different one.');
-                }
+            return back()->withInput($request->only('url', 'customLink'))->withErrors($exception->errors())->with('error', collect($exception->errors())->flatten()->first());
+        } catch (\Throwable $exception) {
+            Log::error('URL shortening failed', ['exception' => get_class($exception)]);
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'error' => 'Unable to create this link. Please try again.'], 500);
             }
 
-            Link::create([
-                'url'           => $url,
-                'shortened_url' => $shortened,
-                'user_id'       => Auth::id(),
-            ]);
-
-            if ($isApi) {
-                return response()->json(['success' => true, 'shortened' => url($shortened)]);
-            }
-            return back()->with('shortened', url($shortened));
-
-        } catch (\Exception $e) {
-            \Log::error('Error in URL shortening', ['error' => $e->getMessage()]);
-            if ($isApi) {
-                return response()->json(['success' => false, 'error' => 'Something went wrong. Please try again.'], 500);
-            }
-            return back()->with('error', 'Something went wrong. Please try again later.');
+            return back()->with('error', 'Unable to create this link. Please try again.');
         }
+
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true, 'shortened' => url($link->shortened_url)]);
+        }
+
+        return back()->with('shortened', url($link->shortened_url));
     }
 
-    public function redirect($shortened_url)
+    public function redirect(Request $request, $shortened_url)
     {
-        try {
-            $link = Link::where('shortened_url', $shortened_url)->first();
-
-            if (!$link) {
-                return redirect('/')->with('error', 'This link does not exist.');
-            }
-
-            // --- Tracking Logic ---
-            try {
-                $agent = new Agent();
-                $ip = request()->ip();
-                
-                // IP Geolocation (will return false on localhost, which is fine)
-                $position = Location::get($ip);
-                
-                // Determine device type
-                $deviceType = 'desktop';
-                if ($agent->isTablet()) {
-                    $deviceType = 'tablet';
-                } elseif ($agent->isMobile()) {
-                    $deviceType = 'mobile';
-                } elseif ($agent->isRobot()) {
-                    $deviceType = 'bot';
-                }
-
-                LinkClick::create([
-                    'link_id'    => $link->id,
-                    'ip_address' => $ip,
-                    'user_agent' => request()->userAgent(),
-                    'referrer'   => request()->headers->get('referer'),
-                    'country'    => $position ? $position->countryName : null,
-                    'city'       => $position ? $position->cityName : null,
-                    'os'         => $agent->platform() ?: null,
-                    'browser'    => $agent->browser() ?: null,
-                    'device'     => $deviceType,
-                ]);
-
-                // Increment total click count directly
-                $link->increment('click_count');
-
-            } catch (\Exception $trackingException) {
-                \Log::error('Error tracking click', ['error' => $trackingException->getMessage()]);
-                // We swallow tracking errors so the user is still redirected successfully
-            }
-
-            return redirect($link->url);
-        } catch (\Exception $e) {
-            \Log::error('Error in redirect', ['error' => $e->getMessage()]);
-            return redirect('/')->with('error', 'Unable to redirect at the moment.');
+        $link = Link::where('shortened_url', $shortened_url)->first();
+        if (!$link) {
+            return $this->privateResponse(response()->view('errors.link-not-found', [], 404));
         }
+        if ($link->expires_at && $link->expires_at->isPast()) {
+            return $this->privateResponse(response()->view('links.expired', compact('link'), 410));
+        }
+        if ($link->password_hash && !hash_equals($this->unlockFingerprint($link), (string) $request->session()->get('unlocked_links.' . $link->id, ''))) {
+            return $this->privateResponse(response()->view('links.unlock', compact('link')));
+        }
+
+        // Tracking must never prevent an otherwise-valid destination redirect.
+        try {
+            $agent = new Agent();
+            $ip = $request->ip();
+            $position = false;
+            if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+                $position = Cache::remember('geo:' . hash_hmac('sha256', $ip, config('app.key')), 3600, function () use ($ip) {
+                    return Location::get($ip) ?: false;
+                });
+            }
+            $device = $agent->isRobot() ? 'bot' : ($agent->isTablet() ? 'tablet' : ($agent->isMobile() ? 'mobile' : 'desktop'));
+            LinkClick::create([
+                'link_id' => $link->id,
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'referrer' => $request->headers->get('referer'),
+                'country' => $position ? $position->countryName : null,
+                'city' => $position ? $position->cityName : null,
+                'os' => $agent->platform() ?: null,
+                'browser' => $agent->browser() ?: null,
+                'device' => $device,
+            ]);
+            $link->increment('click_count');
+        } catch (\Throwable $exception) {
+            Log::error('Click tracking failed', ['link_id' => $link->id, 'exception' => get_class($exception)]);
+        }
+
+        return $this->privateResponse(redirect()->away($link->url));
+    }
+
+    public function unlock(Request $request, $shortened_url)
+    {
+        $link = Link::where('shortened_url', $shortened_url)->firstOrFail();
+        if ($link->expires_at && $link->expires_at->isPast()) {
+            return $this->privateResponse(response()->view('links.expired', compact('link'), 410));
+        }
+        if (!$link->password_hash) {
+            return $this->privateResponse(redirect()->to(url($link->shortened_url)));
+        }
+        $request->validate(['password' => ['required', 'string', 'max:100']]);
+        if (!Hash::check($request->input('password'), $link->password_hash)) {
+            return $this->privateResponse(back()->withErrors(['password' => 'That password is not correct. Please try again.']));
+        }
+        // A password change invalidates previous unlocks without retaining secrets.
+        $request->session()->put('unlocked_links.' . $link->id, $this->unlockFingerprint($link));
+
+        return $this->privateResponse(redirect()->to(url($link->shortened_url)));
+    }
+
+    private function unlockFingerprint(Link $link): string
+    {
+        return hash_hmac('sha256', $link->id . '|' . $link->password_hash, config('app.key'));
+    }
+
+    private function privateResponse($response)
+    {
+        $response->headers->set('Cache-Control', 'private, no-store, max-age=0');
+        $response->headers->set('Referrer-Policy', 'no-referrer');
+        $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+
+        return $response;
     }
 }

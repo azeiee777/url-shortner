@@ -35,7 +35,8 @@ class RegisterController extends Controller
         ]);
 
         Auth::login($user);
+        $request->session()->regenerate();
 
-        return redirect()->route('dashboard')->with('success', 'Welcome to TinyUrls! Your account has been created.');
+        return redirect()->intended(route('dashboard'))->with('success', 'Welcome to TinyUrls! Your account has been created.');
     }
 }

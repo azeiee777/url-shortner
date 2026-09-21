@@ -27,12 +27,12 @@
         <span class="analytics-eyebrow"><i class="fas fa-chart-line"></i> Link performance</span>
         <h1>Link analytics</h1>
         <p>Detailed activity and audience insights for this short link.</p>
-        <a class="analytics-link-chip" href="{{ $data['link']->url }}" target="_blank" rel="noopener"><i class="fas fa-link"></i><span>{{ url($data['link']->shortened_url) }}</span><i class="fas fa-arrow-up-right-from-square"></i></a>
+        <a class="analytics-link-chip" href="{{ url($data['link']->shortened_url) }}" target="_blank" rel="noopener"><i class="fas fa-link"></i><span>{{ url($data['link']->shortened_url) }}</span><i class="fas fa-arrow-up-right-from-square"></i></a>
     </div>
 </section>
 <section class="analytics-page">
     <div class="container">
-        <div class="mb-4"><a href="{{ route('dashboard') }}" class="analytics-back"><i class="fas fa-arrow-left"></i> Back to dashboard</a></div>
+        @include('dashboard.partials.analytics-filters')
         @include('components.analytics-dashboard', ['data' => $data])
     </div>
 </section>

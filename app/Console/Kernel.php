@@ -15,7 +15,9 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
+        $schedule->command('billing:reconcile')->everyTenMinutes()->withoutOverlapping(120)
+            ->when(fn () => (bool) config('services.dodo.api_key'))
+            ->onFailure(fn () => \Illuminate\Support\Facades\Log::error('Scheduled billing reconciliation needs attention.'));
     }
 
     /**

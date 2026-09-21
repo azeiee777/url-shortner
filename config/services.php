@@ -32,4 +32,19 @@ return [
     'google' => [
         'safe_browsing_key' => env('GOOGLE_SAFE_BROWSING_KEY'),
     ],
+
+    'dodo' => [
+        'api_key' => env('DODO_PAYMENTS_API_KEY'),
+        'webhook_key' => env('DODO_PAYMENTS_WEBHOOK_KEY'),
+        'base_url' => env('DODO_PAYMENTS_BASE_URL', 'https://test.dodopayments.com'),
+        'creator_product_id' => env('DODO_CREATOR_PRODUCT_ID'),
+        'growth_product_id' => env('DODO_GROWTH_PRODUCT_ID'),
+        'agency_product_id' => env('DODO_AGENCY_PRODUCT_ID'),
+        'weekly_product_id' => env('DODO_WEEKLY_PRODUCT_ID'),
+        'annual_product_id' => env('DODO_ANNUAL_PRODUCT_ID'),
+        'creator_monthly_product_id' => env('DODO_CREATOR_MONTHLY_PRODUCT_ID'),
+        'creator_yearly_product_id' => env('DODO_CREATOR_YEARLY_PRODUCT_ID'),
+        'growth_monthly_product_id' => env('DODO_GROWTH_MONTHLY_PRODUCT_ID'),
+        'growth_yearly_product_id' => env('DODO_GROWTH_YEARLY_PRODUCT_ID'),
+    ],
 ];

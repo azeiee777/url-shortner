@@ -3,6 +3,9 @@
 use Illuminate\Support\Str;
 
 return [
+    // Preserve the existing session format during the framework upgrade.
+    // Changing this to JSON would sign every existing user out.
+    'serialization' => 'php',
 
     /*
     |--------------------------------------------------------------------------

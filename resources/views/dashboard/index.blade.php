@@ -43,6 +43,15 @@
 
 /* ── Body ── */
 .dash-body { padding: 36px 0 80px; }
+.dashboard-tools { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:24px; }
+.dashboard-tools a { display:inline-flex; gap:8px; align-items:center; padding:10px 16px; border:1px solid #e4e4ed; border-radius:12px; background:#fff; color:#4F46E5; font-size:.85rem; font-weight:700; text-decoration:none; }
+.dashboard-search { display:flex; gap:10px; flex-wrap:wrap; padding:20px 24px; border-bottom:1px solid #eee; }
+.dashboard-search input { flex:1; min-width:160px; }
+.dashboard-search select,.dashboard-search input { padding:9px 12px; border:1px solid #ddddeb; border-radius:10px; font-size:.85rem; max-width:100%; }
+.dashboard-search button { padding:9px 16px; background:#4F46E5; color:#fff; border:0; border-radius:10px; font-weight:700; }
+.link-actions { display:flex; gap:6px; }
+.btn-icon { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border:1px solid #e1e1ef; background:#f7f7fc; border-radius:8px; color:#4F46E5; text-decoration:none; }
+.link-state { display:inline-block; margin-top:5px; padding:2px 7px; border-radius:5px; background:#f1efff; font-size:.7rem; color:#5147a3; }
 
 /* ── Flash ── */
 .flash-success {
@@ -229,7 +238,7 @@
     .link-original { max-width: 140px; }
     .qr-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; padding: 16px; }
     .dash-tabs { width: 100%; }
-    .dash-tab  { flex: 1; justify-content: center; }
+    .dash-tab  { flex: 1; justify-content: center; padding:9px 10px; font-size:.8rem; }
 }
 </style>
 @endsection
@@ -285,6 +294,15 @@
 <!-- Body -->
 <div class="dash-body">
     <div class="container">
+        <nav class="dashboard-tools" aria-label="Workspace tools">
+            <a href="{{ route('dashboard') }}"><i class="fas fa-link" aria-hidden="true"></i> My links</a>
+            <a href="{{ route('dashboard.analytics') }}"><i class="fas fa-chart-line" aria-hidden="true"></i> Analytics</a>
+            @if($user->hasFeature('bulk_links'))
+                <a href="{{ route('dashboard.bulk') }}"><i class="fas fa-layer-group" aria-hidden="true"></i> Bulk create</a>
+            @endif
+            <a href="{{ route('dashboard.api') }}"><i class="fas fa-code" aria-hidden="true"></i> API access</a>
+            <a href="{{ route('billing.manage') }}"><i class="fas fa-credit-card" aria-hidden="true"></i> Plan &amp; billing</a>
+        </nav>
 
         @if (session('success'))
             <div class="flash-success mb-4">
@@ -336,11 +354,23 @@
                         </a>
                     </div>
 
+                    <form method="GET" action="{{ route('dashboard') }}" class="dashboard-search" role="search">
+                        <input type="hidden" name="tab" value="links">
+                        <label for="link-search" class="sr-only">Search links</label>
+                        <input id="link-search" type="search" name="q" value="{{ request('q') }}" maxlength="200" placeholder="Search a short link or destination">
+                        @if($user->hasFeature('campaigns'))
+                            <label for="campaign-filter" class="sr-only">Campaign</label>
+                            <select id="campaign-filter" name="campaign"><option value="">All campaigns</option>
+                                @foreach($campaigns as $campaign)<option value="{{ $campaign }}" {{ request('campaign') === $campaign ? 'selected' : '' }}>{{ $campaign }}</option>@endforeach
+                            </select>
+                        @endif
+                        <button type="submit">Find links</button>
+                    </form>
                     @if ($links->isEmpty())
                         <div class="empty-state">
                             <div class="empty-icon"><i class="fas fa-link"></i></div>
-                            <div class="empty-title">No links yet</div>
-                            <p class="empty-sub">Shorten your first URL and it'll appear here.</p>
+                            <div class="empty-title">{{ request()->filled('q') || request()->filled('campaign') ? 'No matching links' : 'Your first link starts here' }}</div>
+                            <p class="empty-sub">{{ request()->filled('q') || request()->filled('campaign') ? 'Try another search or clear the filters.' : 'Create a short link, share it, and watch the clicks arrive.' }}</p>
                             <a href="{{ route('home') }}#shorten-form" class="btn-brand mt-3" style="font-size:0.88rem; padding:10px 26px;">
                                 <i class="fas fa-magic me-2"></i> Shorten a URL
                             </a>
@@ -364,6 +394,11 @@
                                                 <i class="fas fa-external-link-alt" style="font-size:0.7rem;"></i>
                                                 {{ parse_url(url('/'), PHP_URL_HOST) }}/{{ $link->shortened_url }}
                                             </a>
+                                            <div>
+                                                @if($link->password_hash)<span class="link-state"><i class="fas fa-lock" aria-hidden="true"></i> Protected</span>@endif
+                                                @if($link->expires_at)<span class="link-state">{{ $link->expires_at->isPast() ? 'Expired' : 'Expires ' . $link->expires_at->format('d M') }}</span>@endif
+                                                @if($link->campaign)<span class="link-state">{{ $link->campaign }}</span>@endif
+                                            </div>
                                         </td>
                                         <td data-label="Original URL">
                                             <span class="link-original" title="{{ $link->url }}">{{ $link->url }}</span>
@@ -374,10 +409,13 @@
                                         <td data-label="Actions">
                                             <div class="d-flex gap-2">
                                                 <div class="link-actions">
+                                                    @if($user->hasFeature('link_controls') || $link->password_hash || $link->expires_at)
+                                                        <a href="{{ route('dashboard.link.edit', $link->id) }}" class="btn-icon" title="Edit link controls" aria-label="Edit link controls"><i class="fas fa-sliders" aria-hidden="true"></i></a>
+                                                    @endif
                                                     <a href="{{ route('dashboard.link.analytics', $link->id) }}" class="btn-icon" title="View Analytics" style="color:#8b5cf6;">
                                                         <i class="fas fa-chart-pie"></i>
                                                     </a>
-                                                    <button onclick="copyText('{{ url($link->shortened_url) }}', this)" class="btn-icon" title="Copy">
+                                                    <button data-copy="{{ url($link->shortened_url) }}" onclick="copyText(this.dataset.copy, this)" class="btn-icon" title="Copy" aria-label="Copy short link">
                                                         <i class="far fa-copy"></i>
                                                     </button>
                                                 </div>
@@ -446,7 +484,7 @@
                                     </div>
                                     <div class="qr-actions">
                                         <button class="btn-action-sm btn-copy"
-                                            onclick="copyText('{{ $qr->url }}', this)"
+                                            data-copy="{{ $qr->url }}" onclick="copyText(this.dataset.copy, this)"
                                             style="background:rgba(79,70,229,0.08);color:#4F46E5;border:1px solid rgba(79,70,229,0.2);">
                                             <i class="fas fa-copy"></i> Copy URL
                                         </button>
@@ -482,6 +520,22 @@
             <!-- Sidebar -->
             <div class="col-12 col-lg-4">
 
+                <!-- Plan / upgrade -->
+                <div class="side-card mb-4" style="background:{{ $user->isPro() ? 'linear-gradient(135deg,#17103D,#4F46E5)' : '#fff' }}; color:{{ $user->isPro() ? '#fff' : '#09090B' }};">
+                    <div class="section-label mb-3" style="font-size:0.72rem; {{ $user->isPro() ? 'background:rgba(255,255,255,.12);color:#EDE9FE;border-color:rgba(255,255,255,.2);' : '' }}">
+                        <i class="fas {{ $user->isPro() ? 'fa-star' : 'fa-rocket' }}"></i> {{ config('plans.tiers.' . $user->plan() . '.name') }} plan
+                    </div>
+                    @if($user->isPro())
+                        <div style="font-weight:800; font-size:1rem;">Your workspace is ad-free.</div>
+                        <p style="color:rgba(255,255,255,.72); font-size:.82rem; line-height:1.65; margin:7px 0 15px;">Edit destinations, protect links, and explore up to {{ $user->analyticsRetentionDays() }} days of available analytics.</p>
+                        <a href="{{ route('billing.manage') }}" style="color:#fff; font-size:.82rem; font-weight:800; text-decoration:none;">Manage plan <i class="fas fa-arrow-right ms-1"></i></a>
+                    @else
+                        <div style="font-weight:800; font-size:1rem;">Turn clicks into decisions.</div>
+                        <p style="color:#71717A; font-size:.82rem; line-height:1.65; margin:7px 0 15px;">Edit shared destinations, add passwords and expiry dates, and work ad-free from ${{ config('plans.tiers.creator.monthly') }}/month.</p>
+                        <a href="{{ route('pricing') }}" style="color:#4F46E5; font-size:.82rem; font-weight:800; text-decoration:none;">Compare plans <i class="fas fa-arrow-right ms-1"></i></a>
+                    @endif
+                </div>
+
                 <!-- Quick Shorten -->
                 <div class="side-card mb-4">
                     <div class="section-label mb-3" style="font-size:0.72rem;">
@@ -490,7 +544,8 @@
                     <form method="POST" action="{{ route('shorten') }}">
                         @csrf
                         <div class="mb-3">
-                            <input type="url" name="url" class="quick-input" placeholder="https://your-long-url.com" required>
+                            <label for="quick-url" class="sr-only">Destination URL</label>
+                            <input id="quick-url" type="url" name="url" class="quick-input" placeholder="https://your-long-url.com" required>
                         </div>
                         @if(session('shortened'))
                             <div class="flash-success mb-3" style="font-size:0.83rem; flex-wrap:wrap; gap:6px;">
@@ -498,7 +553,7 @@
                                 <div>
                                     <strong>Done!</strong>
                                     <a href="{{ session('shortened') }}" target="_blank" class="ms-1" style="color:#059669; font-size:0.8rem; word-break:break-all;">{{ session('shortened') }}</a>
-                                    <button type="button" class="btn-copy ms-1" onclick="copyText('{{ session('shortened') }}', this)" style="padding:2px 7px; font-size:0.72rem;">Copy</button>
+                                    <button type="button" class="btn-copy ms-1" data-copy="{{ session('shortened') }}" onclick="copyText(this.dataset.copy, this)" style="padding:2px 7px; font-size:0.72rem;">Copy</button>
                                 </div>
                             </div>
                         @endif

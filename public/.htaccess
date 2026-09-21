@@ -5,6 +5,12 @@
 
     RewriteEngine On
 
+    # Keep staging out of search engines, including static resources.
+    RewriteCond %{HTTP_HOST} ^staging\.tinyurls\.in(?::[0-9]+)?$ [NC]
+    RewriteRule ^ - [E=TINYURLS_STAGING:1]
+    RewriteCond %{HTTP_HOST} ^staging\.tinyurls\.in(?::[0-9]+)?$ [NC]
+    RewriteRule ^robots\.txt$ robots-staging.txt [L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
@@ -18,4 +24,8 @@
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Robots-Tag "noindex, nofollow" env=TINYURLS_STAGING
 </IfModule>

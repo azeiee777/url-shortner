@@ -9,7 +9,11 @@ class Link extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['url', 'shortened_url', 'user_id'];
+    protected $fillable = ['url', 'shortened_url', 'user_id', 'expires_at', 'password_hash', 'campaign'];
+
+    protected $hidden = ['password_hash'];
+
+    protected $casts = ['expires_at' => 'datetime'];
 
     public function user()
     {

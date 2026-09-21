@@ -1,64 +1,51 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400"></a></p>
+# TinyUrls
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+URL shortening, QR tools and plan-aware link management built with Laravel 13 and PHP 8.3+.
 
-## About Laravel
+## Plans
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| Plan | Monthly | Yearly | Included |
+| --- | --- | --- | --- |
+| Free | $0 | $0 | Unlimited manual links, aliases, QR codes, 30-day analytics; ad-supported |
+| Creator | $5 | $49 | Ad-free while signed in, destination edits, passwords, expiry, UTM builder, 365-day analytics, CSV |
+| Growth | $12 | $119 | Creator features, campaigns, 100-link batches, scoped API keys, 1,000 API creations/month, 730-day analytics |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Prices are USD; applicable checkout taxes may apply. The authoritative catalog is `config/plans.php`. Existing links and accounts are preserved; upgrades are optional. Revenue is not guaranteed.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Development and verification
 
-## Learning Laravel
+Requirements: PHP 8.3+, Composer 2, SQLite for tests, and the PHP extensions required by Composer. Production database compatibility must be verified on staging.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+```sh
+composer install
+php vendor/bin/phpunit
+composer audit
+php artisan view:cache
+php artisan view:clear
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 1500 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Tests force an in-memory SQLite database, regardless of the local environment database.
 
-## Laravel Sponsors
+For visual QA without touching your configured database:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+```sh
+php scripts/preview.php seed
+php -S 127.0.0.1:8098 -t public scripts/preview.php
+```
 
-### Premium Partners
+Open http://127.0.0.1:8098. Synthetic accounts: `free@preview.test`, `creator@preview.test`, `growth@preview.test`; password: `preview-only-password`. The preview uses its own SQLite file, disables payments and external ads, and must never be used as a production server.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+## Payments, advertising and release
 
-## Contributing
+Read [the launch checklist](docs/LAUNCH.md) before deployment and [the isolated Hostinger staging guide](docs/STAGING.md) for staging.tinyurls.in. Checkout remains unavailable until explicit Dodo product mappings and keys are configured. A verified webhook or account-bound provider reconciliation, never a success-page visit, grants paid access.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+TinyUrls is a product of **Zehn Technology**, Sector 132, Noida, Uttar Pradesh, India. Public support: zehntechnology@gmail.com. Brand details are centralized in `config/brand.php`. See [the SEO audit and search launch checklist](docs/SEO.md); rankings are not guaranteed.
 
-## Code of Conduct
+Free users receive one contextual inline home placement, and approved ads can appear after workspace/tool content. About, Contact and the navbar/hero area have no ads. House promotions appear only on the home and public tool pages until real units are configured. Paid signed-in users receive no ad inventory or ad-provider script.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+CI runs tests and a dependency audit. Production deployment requires a manual workflow dispatch, backup confirmation and the GitHub production environment approval. Do not bypass staging for the framework upgrade.
 
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Billing recovery uses `php artisan billing:reconcile` (scheduled every ten minutes)
+and a customer-facing refresh action. Configure the Laravel scheduler in hosting
+cron. Production releases require `saas:check --billing --verify-products`;
+staging uses `saas:check --staging` and sandbox-only billing.

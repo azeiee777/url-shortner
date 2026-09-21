@@ -1,0 +1,52 @@
+@php
+    $seoTitle = trim(strip_tags(html_entity_decode($__env->yieldContent('title', 'Free URL Shortener & Custom Short Links | TinyUrls'), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+    $seoDescription = trim(strip_tags(html_entity_decode($__env->yieldContent('meta_description', 'Create custom short links and QR codes for free. Track link clicks, or upgrade for editable destinations, protected links and campaign tools.'), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+    $seoCanonical = \App\Support\Seo::canonical();
+    $seoBase = \App\Support\Seo::baseUrl();
+@endphp
+<title>{{ $seoTitle }}</title>
+<meta name="description" content="{{ $seoDescription }}">
+<meta name="author" content="{{ config('brand.company') }}">
+<meta name="robots" content="{{ \App\Support\Seo::indexable() ? 'index, follow, max-image-preview:large' : 'noindex, nofollow' }}">
+@if(\App\Support\Seo::publicPage())<link rel="canonical" href="{{ $seoCanonical }}">@endif
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ $seoTitle }}">
+<meta property="og:description" content="{{ $seoDescription }}">
+<meta property="og:url" content="{{ \App\Support\Seo::publicPage() ? $seoCanonical : $seoBase . '/' }}">
+<meta property="og:site_name" content="{{ config('brand.product') }}">
+<meta property="og:locale" content="en_IN">
+<meta property="og:image" content="{{ $seoBase }}/images/tinyurls-social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TinyUrls — Free short links and QR codes. A product of Zehn Technology.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ $seoTitle }}">
+<meta name="twitter:description" content="{{ $seoDescription }}">
+<meta name="twitter:image" content="{{ $seoBase }}/images/tinyurls-social.png">
+<meta name="twitter:image:alt" content="TinyUrls — Free short links and QR codes. A product of Zehn Technology.">
+<link rel="icon" type="image/svg+xml" href="{{ asset('images/tinyurls-mark.svg') }}">
+<link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/apple-touch-icon.png') }}">
+<meta name="theme-color" content="#6844db">
+@if(\App\Support\Seo::publicPage())
+@php
+    $organizationId = $seoBase . '/#organization';
+    $websiteId = $seoBase . '/#website';
+    $schemaNodes = [
+        ['@type' => 'Organization', '@id' => $organizationId, 'name' => config('brand.company'),
+            'email' => config('brand.support_email'),
+            'address' => ['@type' => 'PostalAddress', 'streetAddress' => config('brand.street'), 'addressLocality' => config('brand.city'), 'addressRegion' => config('brand.region'), 'addressCountry' => config('brand.country')],
+            'contactPoint' => ['@type' => 'ContactPoint', 'email' => config('brand.support_email'), 'contactType' => 'customer support', 'availableLanguage' => 'English']],
+        ['@type' => 'WebSite', '@id' => $websiteId, 'name' => 'TinyUrls', 'url' => $seoBase . '/', 'publisher' => ['@id' => $organizationId], 'inLanguage' => 'en'],
+        ['@type' => request()->routeIs('about') ? 'AboutPage' : (request()->routeIs('contact') ? 'ContactPage' : 'WebPage'),
+            '@id' => $seoCanonical . '#webpage', 'url' => $seoCanonical, 'name' => $seoTitle, 'description' => $seoDescription,
+            'isPartOf' => ['@id' => $websiteId], 'publisher' => ['@id' => $organizationId], 'inLanguage' => 'en'],
+    ];
+    if (request()->routeIs('home')) {
+        $schemaNodes[] = ['@type' => 'WebApplication', '@id' => $seoBase . '/#application', 'name' => 'TinyUrls',
+            'url' => $seoBase . '/', 'applicationCategory' => 'UtilitiesApplication', 'operatingSystem' => 'Any with a web browser',
+            'description' => $seoDescription, 'publisher' => ['@id' => $organizationId],
+            'offers' => ['@type' => 'Offer', 'name' => 'Free plan', 'price' => '0', 'priceCurrency' => 'USD', 'url' => $seoBase . '/pricing']];
+    }
+@endphp
+<script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@graph' => $schemaNodes], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+@endif

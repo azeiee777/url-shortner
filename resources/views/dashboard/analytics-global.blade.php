@@ -23,13 +23,13 @@
 <section class="analytics-hero">
     <div class="container analytics-hero-content">
         <span class="analytics-eyebrow"><i class="fas fa-chart-pie"></i> Performance centre</span>
-        <h1>Global analytics</h1>
+        <h1>Your links, in focus.</h1>
         <p>See how every one of your links is performing in one clear view.</p>
     </div>
 </section>
 <section class="analytics-page">
     <div class="container">
-        <div class="mb-4"><a href="{{ route('dashboard') }}" class="analytics-back"><i class="fas fa-arrow-left"></i> Back to dashboard</a></div>
+        @include('dashboard.partials.analytics-filters')
         @include('components.analytics-dashboard', ['data' => $data])
     </div>
 </section>

@@ -2,9 +2,7 @@
 
 namespace App\Providers;
 
-use App\Models\Visit;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\View;
 
 class SharedComposerServiceProvider extends ServiceProvider
 {
@@ -25,10 +23,6 @@ class SharedComposerServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        // Share visit count with all views that need it
-        View::composer(['partials.footer', 'layouts.master', 'url-shortener', 'about'], function ($view) {
-            $totalUserVisited = Visit::count() + 1000;
-            $view->with('totalUserVisited', $totalUserVisited);
-        });
+        // Marketing pages deliberately do not manufacture visitor statistics.
     }
 }

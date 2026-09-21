@@ -249,7 +249,7 @@
                         </li>
                         <li>
                             <div class="perk-icon"><i class="fas fa-infinity"></i></div>
-                            <div><strong>Free forever</strong> — no limits, no premium plan needed</div>
+                            <div><strong>Free forever</strong> — free essentials, with optional paid upgrades</div>
                         </li>
                     </ul>
                 </div>

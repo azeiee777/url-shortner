@@ -7,53 +7,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <!-- Primary SEO Meta Tags -->
-    <title>@yield('title', 'Free URL Shortener — Create Custom Short Links | TinyUrls.in')</title>
-    <meta name="description" content="@yield('meta_description', 'TinyUrls.in is a free, fast, and secure URL shortener. Create custom short links, track click analytics, and share clean URLs anywhere — no sign-up required.')">
-    <meta name="keywords" content="@yield('meta_keywords', 'url shortener, free url shortener, link shortener, short link, custom url, tinyurl, shorten url, url shortener india, tiny urls, link shortener free, bitly alternative, bitly free alternative, tinyurl alternative, url shortener without sign up, url shortener no login, shorten url online free, best url shortener, url shortener for instagram, url shortener for whatsapp, url shortener for social media, custom short link, branded url shortener, free link shortener, short url generator, url compressor, url shortener india free, link shortener india, bit.ly alternative, short.io alternative, rebrandly alternative, ow.ly alternative, cutt.ly alternative, is.gd alternative, goo.gl alternative, url shortener api, url shortener for business, url shortener permanent, url shortener free forever, custom url alias, url shortener no account, shorten long url, tiny url maker, make short url, create short link, short url free, url cutter, link cutter, url minimizer, link minimizer, url reducer, url shrink, link shrink, url shortener tool, best free url shortener 2024, best free url shortener 2025, url shortener chrome extension, url shortener for youtube, url shortener for twitter, url shortener for facebook, url shortener for email marketing, bulk url shortener, qr code generator, url shortener with analytics, url shortener with custom domain, url shortener with statistics, safe url shortener, secure url shortener, url shortener https, url shortener ssl, url shortener mobile')">
-    <meta name="author" content="TinyUrls.in">
-    <meta name="robots" content="@yield('robots', 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1')">
-    <link rel="canonical" href="@yield('canonical', url()->current())">
-    <meta name="rating" content="general">
-    <meta name="revisit-after" content="3 days">
-    <meta name="language" content="English">
-    <meta name="geo.region" content="IN">
-    <meta name="geo.placename" content="India">
-    <link rel="alternate" hreflang="en-in" href="https://tinyurls.in/">
-    <link rel="alternate" hreflang="en" href="https://tinyurls.in/">
-    <link rel="sitemap" type="application/xml" title="Sitemap" href="https://tinyurls.in/sitemap.xml">
-
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="@yield('og_type', 'website')">
-    <meta property="og:title" content="@yield('og_title', 'Free URL Shortener — Create Custom Short Links | TinyUrls.in')">
-    <meta property="og:description" content="@yield('og_description', 'Shorten long URLs instantly. Create custom branded short links, share anywhere, and track clicks — 100% free at TinyUrls.in')">
-    <meta property="og:url" content="@yield('og_url', url()->current())">
-    <meta property="og:image" content="@yield('og_image', asset('images/tiny-urls-og-image.jpg'))">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="TinyUrls.in — Free URL Shortener">
-    <meta property="og:site_name" content="TinyUrls.in">
-    <meta property="og:locale" content="en_IN">
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="@yield('twitter_title', 'Free URL Shortener — TinyUrls.in')">
-    <meta name="twitter:description" content="@yield('twitter_description', 'Shorten long URLs instantly. Create custom short links, free and secure.')">
-    <meta name="twitter:image" content="@yield('twitter_image', asset('images/tiny-urls-twitter-card.jpg'))">
-    <meta name="twitter:image:alt" content="TinyUrls.in">
-    <meta name="twitter:site" content="@tinyurlsin">
-    <meta name="twitter:creator" content="@tinyurlsin">
-
-    <!-- Favicon & PWA Icons -->
-    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('images/favicon-16x16.png') }}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon-32x32.png') }}">
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/apple-touch-icon.png') }}">
-    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('images/android-chrome-192x192.png') }}">
-    <link rel="icon" type="image/png" sizes="512x512" href="{{ asset('images/android-chrome-512x512.png') }}">
-    <link rel="manifest" href="{{ asset('site.webmanifest') }}">
-    <meta name="theme-color" content="#4F46E5">
-    <meta name="msapplication-TileColor" content="#4F46E5">
+    @include('partials.seo')
 
     <!-- Performance: Preconnect -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -67,8 +21,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 
     <!-- Bootstrap 5 -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet"
-          integrity="sha384-GLhlTQ8iRABdZLl6O3oVMWSktQOp6b7In1Zl3/Jr59b6EGGoI1aFkw7cmDA6j6gD" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
 
     <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
@@ -143,7 +97,7 @@
             clip: rect(0,0,0,0); white-space: nowrap; border: 0;
         }
         .skip-link {
-            position: absolute; top: -40px; left: 6px;
+            position: absolute; top: -100px; left: 6px;
             background: var(--primary); color: white;
             padding: 8px 16px; text-decoration: none;
             border-radius: 6px; z-index: 10000;
@@ -277,102 +231,18 @@
     </style>
 
     @yield('styles')
-
-    <!-- WebSite + Organization + SoftwareApplication Schema -->
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@graph": [
-            {
-                "@type": "WebSite",
-                "@id": "https://tinyurls.in/#website",
-                "name": "TinyUrls.in — Free URL Shortener",
-                "alternateName": ["TinyUrls", "Tiny URLs India", "TinyUrls.in URL Shortener"],
-                "description": "Free URL shortener service — create custom short links, track clicks, share anywhere. Best Bitly alternative, free forever, no sign-up required.",
-                "url": "https://tinyurls.in/",
-                "inLanguage": "en-IN",
-                "keywords": "free url shortener, bitly alternative, tinyurl alternative, custom short link, url shortener india",
-                "potentialAction": {
-                    "@type": "SearchAction",
-                    "target": {
-                        "@type": "EntryPoint",
-                        "urlTemplate": "https://tinyurls.in/?q={search_term_string}"
-                    },
-                    "query-input": "required name=search_term_string"
-                }
-            },
-            {
-                "@type": "Organization",
-                "@id": "https://tinyurls.in/#organization",
-                "name": "TinyUrls.in",
-                "url": "https://tinyurls.in/",
-                "logo": {
-                    "@type": "ImageObject",
-                    "url": "https://tinyurls.in/images/logo.png",
-                    "width": 512,
-                    "height": 512
-                },
-                "sameAs": [
-                    "https://tinyurls.in/"
-                ],
-                "description": "TinyUrls.in is India's free URL shortener — the best Bitly alternative. Create custom short links instantly, no sign-up required.",
-                "contactPoint": {
-                    "@type": "ContactPoint",
-                    "email": "help@abdulajij.in",
-                    "contactType": "customer support",
-                    "areaServed": "IN",
-                    "availableLanguage": "English"
-                },
-                "address": {
-                    "@type": "PostalAddress",
-                    "addressLocality": "Noida",
-                    "addressRegion": "Uttar Pradesh",
-                    "addressCountry": "IN"
-                }
-            },
-            {
-                "@type": "SoftwareApplication",
-                "@id": "https://tinyurls.in/#app",
-                "name": "TinyUrls.in — Free URL Shortener",
-                "applicationCategory": "UtilitiesApplication",
-                "applicationSubCategory": "URL Shortener",
-                "operatingSystem": "Web, Android, iOS",
-                "url": "https://tinyurls.in/",
-                "description": "TinyUrls.in is the best free URL shortener online — a Bitly alternative that offers custom aliases, safe browsing check, and permanent short links with no sign-up.",
-                "featureList": [
-                    "Free URL shortening",
-                    "Custom URL aliases",
-                    "Google Safe Browsing integration",
-                    "Permanent short links",
-                    "Click analytics",
-                    "No sign-up required",
-                    "HTTPS secure redirects",
-                    "Mobile optimized"
-                ],
-                "offers": {
-                    "@type": "Offer",
-                    "price": "0",
-                    "priceCurrency": "INR"
-                },
-                "aggregateRating": {
-                    "@type": "AggregateRating",
-                    "ratingValue": "4.8",
-                    "reviewCount": "124",
-                    "bestRating": "5",
-                    "worstRating": "1"
-                }
-            }
-        ]
-    }
-    </script>
+    <link rel="stylesheet" href="{{ asset('css/product.css') }}?v=20260920-2">
+    <link rel="stylesheet" href="{{ asset('css/navigation.css') }}?v=20260920-3">
 
     @yield('schema')
 
-    <!-- Google AdSense -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2098203324258204"
+    <!-- Google AdSense: paid accounts receive an ad-free product experience. -->
+    @if(\App\Support\Advertising::eligible((bool) ($suppressAds ?? false)) && \App\Support\Advertising::providerEnabled())
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ config('ads.client') }}"
             crossorigin="anonymous"></script>
+    @endif
 
-    @if(config('services.google_analytics.id'))
+    @if(config('app.env') !== 'staging' && config('services.google_analytics.id'))
     <script async src="https://www.googletagmanager.com/gtag/js?id={{ config('services.google_analytics.id') }}"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -386,14 +256,18 @@
 </head>
 
 <body class="@yield('body_class')">
+    @if(config('app.env') === 'staging')
+        <div class="text-center py-2 px-3 small" style="background:#e8defb;color:#302145" role="note">Staging preview · Test accounts and sandbox payments only · Not the live TinyUrls service</div>
+    @endif
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
-    <header role="banner">
+    <header role="banner" class="site-header">
         @include('partials.header')
     </header>
 
     <main id="main-content" role="main">
         @yield('content')
+        @include('components.ad-slot', ['placement' => 'bottom'])
     </main>
 
     <footer role="contentinfo">
@@ -405,8 +279,8 @@
             integrity="sha256-2Pmvv0kuTBOenSvLm6bvfBSSHrUJ+3A7x6P5Ebd07/g="
             crossorigin="anonymous"></script>
     <!-- Bootstrap Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"
-            integrity="sha384-w76AqPfDkMBDXo30jS1Sgez6pr3x5MlQ1ZAGC+nuZB+EYdgRZgiwxhTBTkF7CXvN"
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
             crossorigin="anonymous"></script>
 
     @yield('scripts')

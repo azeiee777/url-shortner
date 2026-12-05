@@ -7,10 +7,12 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable, \App\Models\Concerns\RecoverableDeletion;
 
     /**
      * The attributes that are mass assignable.
@@ -33,9 +35,25 @@ class User extends Authenticatable
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'verification_due_at' => 'datetime',
+        'verification_reminded_at' => 'datetime',
         'is_admin'          => 'boolean',
         'is_banned'         => 'boolean',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (User $user) {
+            if (!$user->email_verified_at && !$user->verification_due_at) {
+                $user->verification_due_at = now()->addMonthNoOverflow();
+            }
+        });
+    }
+
+    public function sendEmailVerificationNotification()
+    {
+        $this->notify(new \App\Notifications\VerifyAccountEmail());
+    }
 
     public function isAdmin(): bool
     {
@@ -71,7 +89,13 @@ class User extends Authenticatable
     {
         return $this->hasOne(Subscription::class)
             ->whereIn('status', ['active', 'cancelled'])
-            ->where('current_period_ends_at', '>', now())
+            ->where(function ($query) {
+                $query->where('current_period_ends_at', '>', now())
+                    ->orWhere(function ($lifetime) {
+                        $lifetime->where('billing_interval', 'lifetime')
+                            ->whereNull('current_period_ends_at');
+                    });
+            })
             ->latest('id');
     }
 

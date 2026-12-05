@@ -27,9 +27,9 @@ class ResetPasswordController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'token'    => 'required',
-            'email'    => 'required|email',
-            'password' => 'required|min:8|confirmed',
+            'token'    => 'required|string|max:255',
+            'email'    => 'required|string|email|max:255',
+            'password' => 'required|string|min:8|max:4096|confirmed',
         ]);
 
         $status = Password::reset(

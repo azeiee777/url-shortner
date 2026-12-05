@@ -34,11 +34,14 @@ composer_binary=${STAGING_COMPOSER_BIN:-$(command -v composer2 || command -v com
 "$php_binary" artisan saas:check --preflight "${checks[@]}"
 "$php_binary" artisan package:discover
 "$php_binary" artisan down --retry=30 --refresh=10
+session_profile=$(mktemp /tmp/tinyurls-staging-session.XXXXXX)
+"$php_binary" scripts/session-deploy-guard.php capture "$session_profile"
 # On failure, remain in maintenance; never run destructive rollback commands.
 "$php_binary" artisan migrate --force
 "$php_binary" artisan config:cache
 "$php_binary" artisan route:cache
 "$php_binary" artisan view:cache
 "$php_binary" artisan saas:check "${checks[@]}"
+"$php_binary" scripts/session-deploy-guard.php verify "$session_profile"
 "$php_binary" artisan up
 echo 'Staging app checks passed. Verify HTTPS, document root, cron, and browser flows before accepting the release.'

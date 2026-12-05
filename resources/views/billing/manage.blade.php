@@ -26,21 +26,27 @@
         @foreach(['success' => 'success', 'error' => 'danger'] as $key => $type)
             @if(session($key))<div class="alert alert-{{ $type }}" role="alert">{{ session($key) }}</div>@endif
         @endforeach
+        @if(!$hasPaidAccess)
+            <div class="founder-billing-banner">
+                <div><strong>Founding Pro offers</strong><p>${{ config('plans.tiers.pro.monthly') }}/month for the first 100 monthly customers · ${{ config('plans.tiers.pro.lifetime') }} lifetime for the first 50. Pricing will be revised after these spots fill.</p>@if(($offerStatus['monthly']['known'] ?? false) && ($offerStatus['lifetime']['known'] ?? false))<p>{{ $offerStatus['monthly']['remaining'] }} monthly spots remaining · {{ $offerStatus['lifetime']['remaining'] }} lifetime spots remaining, based on confirmed purchases. Active checkouts may reserve some.</p>@endif</div>
+                <a class="ui-btn ui-btn-primary" href="{{ route('pricing') }}">Check live availability <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
+        @endif
         <div class="row g-4">
             <div class="col-lg-8">
                 <article class="ui-card">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
                         <div><p class="ui-eyebrow mb-2">Current access</p><h2 class="h3 mb-0">{{ $tier['name'] }} plan</h2></div>
-                        <span class="ui-badge {{ $hasPaidAccess ? 'ui-badge-success' : '' }}">{{ $hasPaidAccess ? 'Paid features enabled' : 'Free forever' }}</span>
+                        <span class="ui-badge {{ $hasPaidAccess ? 'ui-badge-success' : '' }}">{{ $hasPaidAccess ? 'Pro features enabled' : 'Free forever' }}</span>
                     </div>
                     <p class="mt-3">{{ $tier['description'] }}</p>
                     @if($subscription)
                         <dl class="billing-facts">
                             <div><dt>Subscription status</dt><dd>{{ $statusLabels[$subscription->status] ?? ucfirst(str_replace('_', ' ', $subscription->status)) }}</dd></div>
-                            <div><dt>Billing frequency</dt><dd>{{ $subscription->billing_interval ? ucfirst($subscription->billing_interval) : 'See billing portal' }}</dd></div>
+                            <div><dt>Billing type</dt><dd>{{ $subscription->provider === 'manual' ? ($subscription->billing_interval === 'lifetime' ? 'Complimentary lifetime Pro' : 'Complimentary test access') : ($subscription->billing_interval === 'lifetime' ? 'Lifetime access' : ($subscription->billing_interval ? ucfirst($subscription->billing_interval) : 'See billing portal')) }}</dd></div>
                             <div>
-                                <dt>{{ $subscription->cancel_at_period_end || $subscription->status === 'cancelled' ? 'Paid period ends' : 'Current period ends' }}</dt>
-                                <dd>{{ $subscription->current_period_ends_at?->format('j M Y') ?? 'Awaiting confirmation' }}</dd>
+                                <dt>{{ $subscription->billing_interval === 'lifetime' ? 'Access duration' : ($subscription->provider === 'manual' ? 'Test access ends' : ($subscription->cancel_at_period_end || $subscription->status === 'cancelled' ? 'Paid period ends' : 'Current period ends')) }}</dt>
+                                <dd>{{ $subscription->billing_interval === 'lifetime' ? 'Lifetime access' : ($subscription->current_period_ends_at?->format('j M Y') ?? 'Awaiting confirmation') }}</dd>
                             </div>
                         </dl>
                         @if($subscription->cancel_at_period_end && $hasPaidAccess)
@@ -68,7 +74,7 @@
                         @endif
                         <a class="ui-btn ui-btn-secondary" href="{{ route('pricing') }}">{{ $hasPaidAccess ? 'Compare plans' : 'Explore upgrades' }}</a>
                     </div>
-                    @if($subscription)
+                    @if($subscription && $subscription->provider === 'dodo')
                         <p class="small ui-muted mt-3 mb-0">The payment portal shows receipts, payment details, and available subscription options. Contact us if the portal is unavailable or you need help changing your plan.</p>
                     @endif
                 </article>
@@ -85,7 +91,7 @@
             </div>
         </div>
         <div class="row g-4 mt-2">
-            <div class="col-md-6"><article class="ui-card"><h2>You're in control</h2><p>Cancel renewal from the billing portal. Existing links stay in your account when a subscription ends; passwords and expiry dates you configured still apply.</p><a href="{{ route('refunds') }}">Cancellation &amp; refunds</a></article></div>
+            <div class="col-md-6"><article class="ui-card"><h2>You're in control</h2><p>Monthly Pro can be cancelled from the billing portal. Lifetime Pro does not renew. Existing links stay in your account if paid access ends; passwords and expiry dates you configured still apply.</p><a href="{{ route('refunds') }}">Cancellation &amp; refunds</a></article></div>
             <div class="col-md-6"><article class="ui-card"><h2>Need help with a payment?</h2><p>Contact us with your account email and the receipt or payment ID. Please do not send card numbers, passwords, or API tokens.</p><a href="{{ route('contact') }}">Get billing help</a></article></div>
         </div>
     </div>

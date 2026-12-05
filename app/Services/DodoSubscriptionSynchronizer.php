@@ -19,6 +19,13 @@ class DodoSubscriptionSynchronizer
         if ($data === null) {
             return false;
         }
+        if ($checkout->billing_interval === 'lifetime') {
+            $this->process('checkout_recovery_' . bin2hex(random_bytes(16)), [
+                'type' => 'payment.succeeded', 'timestamp' => $startedAt->toISOString(), 'data' => $data,
+            ], $dodo);
+
+            return true;
+        }
         $this->process('checkout_recovery_' . bin2hex(random_bytes(16)), [
             'type' => 'subscription.updated', 'timestamp' => $startedAt->toISOString(), 'data' => $data,
         ], $dodo);
@@ -64,6 +71,7 @@ class DodoSubscriptionSynchronizer
             }
 
             $types = [
+                'payment.succeeded', 'refund.succeeded',
                 'subscription.active', 'subscription.updated', 'subscription.renewed',
                 'subscription.plan_changed', 'subscription.on_hold', 'subscription.cancelled',
                 'subscription.failed', 'subscription.expired', 'subscription.paused', 'subscription.past_due',
@@ -74,6 +82,26 @@ class DodoSubscriptionSynchronizer
             }
 
             $data = $payload['data'];
+            if ($payload['type'] === 'payment.succeeded') {
+                $this->processLifetimePayment($event, $data, $payload['timestamp'] ?? null, $dodo);
+                return;
+            }
+            if ($payload['type'] === 'refund.succeeded') {
+                $paymentId = $this->identifier($data['payment_id'] ?? null);
+                $subscription = $paymentId ? Subscription::where('provider', 'dodo')
+                    ->where('provider_subscription_id', $paymentId)
+                    ->where('billing_interval', 'lifetime')->lockForUpdate()->first() : null;
+                if ($subscription) {
+                    $subscription->update([
+                        'status' => 'expired',
+                        'cancelled_at' => now(),
+                        'current_period_ends_at' => now(),
+                        'last_event_at' => $this->date($payload['timestamp'] ?? null) ?? now(),
+                    ]);
+                }
+                $event->update(['processed_at' => now(), 'processing_result' => $subscription ? 'lifetime_refund_expired' : 'ignored_unknown_lifetime_payment']);
+                return;
+            }
             $subscriptionId = $this->identifier($data['subscription_id'] ?? null);
             $productId = $this->identifier($data['product_id'] ?? null);
             $customerId = $this->identifier(data_get($data, 'customer.customer_id'));
@@ -149,11 +177,69 @@ class DodoSubscriptionSynchronizer
                 'cancel_at_period_end' => ($data['cancel_at_next_billing_date'] ?? false) === true,
                 'last_event_at' => $eventTime,
             ])->save();
+            if ($status === 'active') {
+                app(FoundingOffers::class)->recordPurchase($subscription);
+            }
             if ($checkout) {
                 $checkout->update(['provider_subscription_id' => $subscriptionId]);
             }
             $event->update(['processed_at' => now(), 'processing_result' => 'subscription_synced']);
         }, 3);
+    }
+
+    private function processLifetimePayment(PaymentWebhookEvent $event, array $data, ?string $timestamp, DodoPaymentsService $dodo): void
+    {
+        $paymentId = $this->identifier($data['payment_id'] ?? null);
+        $customerId = $this->identifier(data_get($data, 'customer.customer_id'));
+        $eventTime = $this->date($timestamp);
+        $productId = collect($data['product_cart'] ?? [])->pluck('product_id')->filter()->first();
+        $product = $dodo->planForProduct(is_string($productId) ? $productId : null);
+        if (!$paymentId || !$customerId || !$eventTime || $eventTime->greaterThan(now()->addMinutes(5))
+            || ($data['status'] ?? null) !== 'succeeded' || !empty($data['refund_status'])
+            || !$product || $product['interval'] !== 'lifetime') {
+            throw new RuntimeException('Invalid lifetime payment event.');
+        }
+
+        $token = data_get($data, 'metadata.checkout_token');
+        $metadataUserId = data_get($data, 'metadata.user_id');
+        $checkout = is_string($token) ? BillingCheckout::where('token', $token)->lockForUpdate()->first() : null;
+        if (!$checkout || (string) $checkout->user_id !== (string) $metadataUserId
+            || $checkout->provider_product_id !== $productId
+            || $checkout->billing_interval !== 'lifetime'
+            || ($checkout->provider_session_id && ($data['checkout_session_id'] ?? null) !== $checkout->provider_session_id)
+            || ($checkout->provider_subscription_id && $checkout->provider_subscription_id !== $paymentId)) {
+            throw new RuntimeException('Lifetime payment was not created by a matching account checkout.');
+        }
+
+        $subscription = Subscription::where('provider', 'dodo')
+            ->where('provider_subscription_id', $paymentId)->lockForUpdate()->first();
+        if ($subscription && $subscription->last_event_at && $eventTime->lessThanOrEqualTo($subscription->last_event_at)) {
+            $event->update(['processed_at' => now(), 'processing_result' => 'ignored_stale_event']);
+            return;
+        }
+
+        $subscription ??= new Subscription([
+            'user_id' => $checkout->user_id, 'provider' => 'dodo',
+            'provider_subscription_id' => $paymentId,
+        ]);
+        if ((string) $subscription->user_id !== (string) $checkout->user_id) {
+            throw new RuntimeException('Lifetime payment owner mismatch.');
+        }
+
+        $subscription->fill([
+            'provider_customer_id' => $customerId,
+            'provider_product_id' => $productId,
+            'plan' => $product['plan'],
+            'billing_interval' => 'lifetime',
+            'status' => 'active',
+            'current_period_ends_at' => null,
+            'cancelled_at' => null,
+            'cancel_at_period_end' => false,
+            'last_event_at' => $eventTime,
+        ])->save();
+        app(FoundingOffers::class)->recordPurchase($subscription);
+        $checkout->update(['provider_subscription_id' => $paymentId]);
+        $event->update(['processed_at' => now(), 'processing_result' => 'lifetime_payment_synced']);
     }
 
     private function identifier($value): ?string
@@ -179,6 +265,7 @@ class DodoSubscriptionSynchronizer
         return [
             'type' => $payload['type'], 'timestamp' => $payload['timestamp'] ?? null,
             'subscription_id' => data_get($payload, 'data.subscription_id'),
+            'payment_id' => data_get($payload, 'data.payment_id'),
             'product_id' => data_get($payload, 'data.product_id'),
             'status' => data_get($payload, 'data.status'),
         ];

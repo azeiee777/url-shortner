@@ -18,7 +18,7 @@ class ApiTokenController extends Controller
 
     public function store(Request $request)
     {
-        abort_unless($request->user()->hasFeature('api_access'), 403, 'API access is included with Growth.');
+        abort_unless($request->user()->hasFeature('api_access'), 403, 'API access is included with Pro.');
         $request->validate(['name' => ['required', 'string', 'max:60'], 'access' => ['required', 'in:read,write']]);
         $token = DB::transaction(function () use ($request) {
             $request->user()->newQuery()->whereKey($request->user()->id)->lockForUpdate()->first();

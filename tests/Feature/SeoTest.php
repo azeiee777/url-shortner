@@ -24,7 +24,7 @@ class SeoTest extends TestCase
         config(['app.env' => 'production', 'app.url' => 'https://tinyurls.in']);
         $sitemap = simplexml_load_file(public_path('sitemap.xml'));
         $titles = $descriptions = [];
-        $this->assertCount(9, $sitemap->url);
+        $this->assertCount(11, $sitemap->url);
         foreach ($sitemap->url as $entry) {
             $canonical = (string) $entry->loc;
             $path = parse_url($canonical, PHP_URL_PATH);
@@ -46,6 +46,7 @@ class SeoTest extends TestCase
             $schemas = $dom->query('//script[@type="application/ld+json"]');
             $this->assertSame(1, $schemas->length);
             $schema = json_decode($schemas->item(0)->textContent, true, 512, JSON_THROW_ON_ERROR);
+            $this->assertSame('https://schema.org', $schema['@context']);
             $this->assertSame('Zehn Technology', $schema['@graph'][0]['name']);
             $this->assertSame('Sector 132', $schema['@graph'][0]['address']['streetAddress']);
             $titles[] = $title;
@@ -56,7 +57,7 @@ class SeoTest extends TestCase
     public function test_query_variants_share_a_canonical_and_private_pages_are_not_indexable(): void
     {
         config(['app.env' => 'production', 'app.url' => 'https://tinyurls.in']);
-        $dom = $this->document($this->get('/pricing?interval=yearly&utm_source=test')->assertOk()->getContent());
+        $dom = $this->document($this->get('/pricing?interval=lifetime&utm_source=test')->assertOk()->getContent());
         $this->assertSame('https://tinyurls.in/pricing', $dom->evaluate('string(//link[@rel="canonical"]/@href)'));
         foreach (['/login', '/register', '/forgot-password', '/dashboard', '/billing/manage'] as $path) {
             $this->get($path)->assertHeader('X-Robots-Tag', 'noindex, nofollow');

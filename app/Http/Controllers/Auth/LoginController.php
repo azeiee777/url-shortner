@@ -21,15 +21,26 @@ class LoginController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'email'    => 'required|email',
-            'password' => 'required|string',
+            'email'    => 'required|string|email|max:255',
+            'password' => 'required|string|max:4096',
         ]);
 
         $credentials = $request->only('email', 'password');
-        $remember    = $request->boolean('remember');
-
-        if (Auth::attempt($credentials, $remember)) {
+        // Preserve logins through persistent sessions, not permanent recaller cookies.
+        if (Auth::attempt($credentials, false)) {
+            if (Auth::user()->is_banned) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                return back()->withErrors(['email' => 'These credentials do not match our records.'])->onlyInput('email');
+            }
             $request->session()->regenerate();
+            \App\Support\SessionPolicy::initialize($request->session());
+            $request->session()->put('password_hash_web', Auth::guard()->hashPasswordForCookie(Auth::user()->getAuthPassword()));
+            if (config('account_security.enforce_verified') && !Auth::user()->hasVerifiedEmail()) {
+                app(\App\Services\AccountVerification::class)->send(Auth::user());
+                return redirect()->route('verification.notice');
+            }
             return redirect()->intended(route('dashboard'))->with('success', 'Welcome back!');
         }
 

@@ -26,7 +26,7 @@ function requestPage($curl, string $path, ?array $data = null): array {
 }
 $run = bin2hex(random_bytes(8));
 try {
-foreach (['free', 'creator', 'growth'] as $plan) {
+foreach (['free', 'pro'] as $plan) {
     $user = null;
     $curl = curl_init();
     curl_setopt($curl, CURLOPT_COOKIEFILE, '');
@@ -57,9 +57,9 @@ foreach (['free', 'creator', 'growth'] as $plan) {
         [$status] = requestPage($curl, '/dashboard/analytics/export');
         verify($status === ($plan === 'free' ? 302 : 200), "$plan CSV entitlement failed");
         [$status] = requestPage($curl, '/dashboard/bulk');
-        verify($status === ($plan === 'growth' ? 200 : 302), "$plan bulk entitlement failed (HTTP $status)");
+        verify($status === ($plan === 'pro' ? 200 : 302), "$plan bulk entitlement failed (HTTP $status)");
         verify($user->plan() === $plan, "$plan resolved incorrectly");
-        verify($user->analyticsRetentionDays() === ['free'=>30,'creator'=>365,'growth'=>730][$plan], "$plan analytics window incorrect");
+        verify($user->analyticsRetentionDays() === ['free'=>30,'pro'=>730][$plan], "$plan analytics window incorrect");
         echo strtoupper($plan).": HTTPS login, dashboard, billing, analytics, CSV/bulk gates and paid ad suppression PASS\n";
     } finally {
         curl_close($curl);

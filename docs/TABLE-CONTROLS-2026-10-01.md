@@ -1,0 +1,9 @@
+# Compact actions and table pagination — 1 October 2026
+
+Removed remaining visible Delete text from admin link row actions. Shared progressive enhancement reduces admin toolbar actions, analytics toolbars and secondary workspace tool actions to icons with native hover titles and accessible names. Existing row controls retain their sizes. Navigation, field labels, primary public/workspace creation actions and destructive confirmation buttons retain text for clarity.
+
+The shared server pager now appears for nonempty single-page lists too, with disabled previous/next controls where appropriate, accessible hover labels and icon-only arrows. Existing users, links, moderation, user links and workspace link/QR lists retain server-side pagination and query filters.
+
+Admin dashboard recent links, top links and blocked attempts now have independent server page parameters (`recent_page`, `top_page`, `blocked_page`) instead of fixed top-N limits. Blocked summary excludes previously approved attempts. Dynamic report tables (daily analytics, user country explorer, bulk results, API keys) use ten-row client pagination; existing admin country/source explorers retain their searchable pagers. Short static API documentation tables also receive controls. Pricing comparison and non-table technology summaries remain fully visible.
+
+Verified 96 automated tests (1231 assertions), including independent dashboard pages, query preservation, single-page pager visibility and unlabeled delete icons. Browser verified compact links/users controls and daily-report Next advancing from rows 1–10 to 11–20. Ten live admin/user routes returned HTTP 200 and loaded the shared script. No database migrations, account edits or payment changes. Backups: `.deploy/table-controls-before-20261001.tar.gz` locally and privately on Hostinger; release `.deploy/table-controls-release-20261001.tar.gz`.

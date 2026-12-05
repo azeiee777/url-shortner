@@ -5,6 +5,7 @@
 @section('robots', 'noindex, nofollow')
 
 @section('styles')
+<link rel="stylesheet" href="{{ asset('css/workspace-guide.css') }}?v=20261013-2">
 <style>
 /* ── Hero ── */
 .dash-hero {
@@ -185,7 +186,7 @@
 .btn-delete:hover { background: #E11D48; color: #fff; border-color: #E11D48; }
 
 .btn-action-sm {
-    flex: 1; border-radius: 8px; padding: 6px 8px; font-size: 0.78rem; font-weight: 600;
+    flex: 0 0 36px; width:36px; height:36px; border-radius: 8px; padding: 6px 8px; font-size: 0.78rem; font-weight: 600;
     border: none; cursor: pointer; transition: all 0.2s; text-align: center; text-decoration: none;
     display: inline-flex; align-items: center; justify-content: center; gap: 4px;
 }
@@ -241,49 +242,54 @@
     .dash-tab  { flex: 1; justify-content: center; padding:9px 10px; font-size:.8rem; }
 }
 </style>
+<link rel="stylesheet" href="{{ asset('css/workspace-dashboard.css') }}?v=20261003-2">
 @endsection
 
 @section('content')
 
 <!-- Hero -->
-<div class="dash-hero">
+<div class="dash-hero workspace-hero">
     <div class="dash-orb dash-orb-1"></div>
     <div class="dash-orb dash-orb-2"></div>
     <div class="container" style="position:relative;">
-        <div class="d-flex align-items-center gap-3 mb-4">
+        <div class="workspace-heading">
+        <div class="d-flex align-items-center gap-3">
             <div class="dash-avatar">{{ strtoupper(substr($user->name, 0, 1)) }}</div>
             <div>
-                <div class="dash-welcome">Hi, {{ explode(' ', $user->name)[0] }} 👋</div>
-                <div class="dash-sub">{{ $user->email }}</div>
+                <div class="workspace-eyebrow">YOUR WORKSPACE · {{ config('plans.tiers.' . $user->plan() . '.name') }}</div>
+                <h1 class="dash-welcome">Hi, {{ explode(' ', $user->name)[0] }}.</h1>
+                <div class="dash-sub">Small links. Everything you need to manage them.</div>
             </div>
+        </div>
+        <div class="workspace-header-actions"><a class="workspace-plan" href="{{ route('billing.manage') }}"><i class="fas {{ $user->isPro() ? 'fa-star' : 'fa-leaf' }}" aria-hidden="true"></i> {{ $user->isPro() ? 'Pro · Ad-free' : 'Free plan' }} <i class="fas fa-arrow-right" aria-hidden="true"></i></a><a class="workspace-create" href="#workspace-create"><i class="fas fa-plus" aria-hidden="true"></i> New link</a></div>
         </div>
 
         <div class="row g-3">
             <div class="col-6 col-md-3">
                 <div class="stat-card">
                     <div class="stat-icon"><i class="fas fa-link"></i></div>
-                    <div class="stat-num">{{ $user->links()->count() }}</div>
+                    <div class="stat-num">{{ $dashboardStats['links'] }}</div>
                     <div class="stat-label">Short Links</div>
                 </div>
             </div>
             <div class="col-6 col-md-3">
                 <div class="stat-card">
                     <div class="stat-icon"><i class="fas fa-qrcode"></i></div>
-                    <div class="stat-num">{{ $user->qrCodes()->count() }}</div>
+                    <div class="stat-num">{{ $dashboardStats['qr'] }}</div>
                     <div class="stat-label">QR Codes</div>
                 </div>
             </div>
             <div class="col-6 col-md-3">
                 <div class="stat-card">
                     <div class="stat-icon"><i class="fas fa-calendar-day"></i></div>
-                    <div class="stat-num">{{ $user->links()->whereDate('created_at', today())->count() + $user->qrCodes()->whereDate('created_at', today())->count() }}</div>
+                    <div class="stat-num">{{ $dashboardStats['today'] }}</div>
                     <div class="stat-label">Created Today</div>
                 </div>
             </div>
             <div class="col-6 col-md-3">
                 <div class="stat-card">
                     <div class="stat-icon"><i class="fas fa-calendar-week"></i></div>
-                    <div class="stat-num">{{ $user->links()->where('created_at', '>=', now()->subDays(7))->count() + $user->qrCodes()->where('created_at', '>=', now()->subDays(7))->count() }}</div>
+                    <div class="stat-num">{{ $dashboardStats['week'] }}</div>
                     <div class="stat-label">This Week</div>
                 </div>
             </div>
@@ -292,17 +298,17 @@
 </div>
 
 <!-- Body -->
-<div class="dash-body">
+<div class="dash-body workspace-body">
     <div class="container">
         <nav class="dashboard-tools" aria-label="Workspace tools">
-            <a href="{{ route('dashboard') }}"><i class="fas fa-link" aria-hidden="true"></i> My links</a>
-            <a href="{{ route('dashboard.analytics') }}"><i class="fas fa-chart-line" aria-hidden="true"></i> Analytics</a>
+            <a href="{{ route('dashboard.analytics') }}"><span class="workspace-tool-icon"><i class="fas fa-chart-line" aria-hidden="true"></i></span><span class="workspace-tool-copy"><strong>Analytics</strong><small>Understand your clicks</small></span><i class="fas fa-arrow-right workspace-tool-arrow" aria-hidden="true"></i></a>
             @if($user->hasFeature('bulk_links'))
-                <a href="{{ route('dashboard.bulk') }}"><i class="fas fa-layer-group" aria-hidden="true"></i> Bulk create</a>
+                <a href="{{ route('dashboard.bulk') }}"><span class="workspace-tool-icon"><i class="fas fa-layer-group" aria-hidden="true"></i></span><span class="workspace-tool-copy"><strong>Bulk create</strong><small>Shorten links together</small></span><i class="fas fa-arrow-right workspace-tool-arrow" aria-hidden="true"></i></a>
             @endif
-            <a href="{{ route('dashboard.api') }}"><i class="fas fa-code" aria-hidden="true"></i> API access</a>
-            <a href="{{ route('billing.manage') }}"><i class="fas fa-credit-card" aria-hidden="true"></i> Plan &amp; billing</a>
+            <a href="{{ route('dashboard.api') }}"><span class="workspace-tool-icon"><i class="fas fa-code" aria-hidden="true"></i></span><span class="workspace-tool-copy"><strong>API access</strong><small>Connect your workflows</small></span><i class="fas fa-arrow-right workspace-tool-arrow" aria-hidden="true"></i></a>
+            <a href="{{ route('billing.manage') }}"><span class="workspace-tool-icon"><i class="fas fa-credit-card" aria-hidden="true"></i></span><span class="workspace-tool-copy"><strong>Plan &amp; billing</strong><small>Manage your membership</small></span><i class="fas fa-arrow-right workspace-tool-arrow" aria-hidden="true"></i></a>
         </nav>
+        @include('dashboard.partials.onboarding')
 
         @if (session('success'))
             <div class="flash-success mb-4">
@@ -315,26 +321,24 @@
             </div>
         @endif
 
+        @include('dashboard.partials.workspace-create')
+        <details class="workspace-filters" @if(request('period', 'all') !== 'all') open @endif><summary><span><i class="fas fa-sliders" aria-hidden="true"></i> Date filters <span class="workspace-range">{{ $dateRange['label'] }}</span></span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>@include('partials.dashboard-date-filter')</details>
         <div class="row g-4">
 
             <!-- Main panel -->
-            <div class="col-12 col-lg-8">
+            <div class="col-12">
 
                 <!-- Tab bar -->
                 <div class="dash-tabs">
-                    <a href="{{ route('dashboard', ['tab' => 'links']) }}"
+                    <a href="{{ route('dashboard', array_merge(request()->only(['period', 'start_date', 'end_date', 'q', 'campaign']), ['tab' => 'links'])) }}"
                        class="dash-tab {{ $tab === 'links' ? 'active' : '' }}">
                         <i class="fas fa-link"></i> Links
                         <span class="tab-count">{{ $links->total() }}</span>
                     </a>
-                    <a href="{{ route('dashboard', ['tab' => 'qr']) }}"
+                    <a href="{{ route('dashboard', array_merge(request()->only(['period', 'start_date', 'end_date', 'q', 'campaign']), ['tab' => 'qr'])) }}"
                        class="dash-tab {{ $tab === 'qr' ? 'active' : '' }}">
                         <i class="fas fa-qrcode"></i> QR Codes
                         <span class="tab-count">{{ $qrCodes->total() }}</span>
-                    </a>
-                    <a href="{{ route('dashboard.analytics') }}"
-                       class="dash-tab" style="color:#8b5cf6;">
-                        <i class="fas fa-chart-pie"></i> Analytics
                     </a>
                 </div>
 
@@ -348,7 +352,7 @@
                             </div>
                             <div class="panel-card-sub">{{ $links->total() }} link{{ $links->total() !== 1 ? 's' : '' }} total</div>
                         </div>
-                        <a href="{{ route('home') }}#shorten-form"
+                        <a href="#workspace-create"
                            style="background:linear-gradient(135deg,#4F46E5,#7C3AED); color:#fff; border-radius:50px; padding:8px 18px; font-size:0.83rem; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
                             <i class="fas fa-plus"></i> New Link
                         </a>
@@ -356,6 +360,9 @@
 
                     <form method="GET" action="{{ route('dashboard') }}" class="dashboard-search" role="search">
                         <input type="hidden" name="tab" value="links">
+                        @foreach(request()->only(['period', 'start_date', 'end_date']) as $key => $value)
+                            @if(is_string($value))<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endif
+                        @endforeach
                         <label for="link-search" class="sr-only">Search links</label>
                         <input id="link-search" type="search" name="q" value="{{ request('q') }}" maxlength="200" placeholder="Search a short link or destination">
                         @if($user->hasFeature('campaigns'))
@@ -409,10 +416,11 @@
                                         <td data-label="Actions">
                                             <div class="d-flex gap-2">
                                                 <div class="link-actions">
+                                                    <a href="{{ route('link.preview', $link->shortened_url) }}" target="_blank" rel="noopener" class="btn-icon" title="Preview destination" aria-label="Preview destination"><i class="far fa-eye" aria-hidden="true"></i></a>
                                                     @if($user->hasFeature('link_controls') || $link->password_hash || $link->expires_at)
                                                         <a href="{{ route('dashboard.link.edit', $link->id) }}" class="btn-icon" title="Edit link controls" aria-label="Edit link controls"><i class="fas fa-sliders" aria-hidden="true"></i></a>
                                                     @endif
-                                                    <a href="{{ route('dashboard.link.analytics', $link->id) }}" class="btn-icon" title="View Analytics" style="color:#8b5cf6;">
+                                                    <a href="{{ route(auth()->user()->is_admin ? 'admin.link.analytics' : 'dashboard.link.analytics', $link->id) }}" class="btn-icon" title="View Analytics" aria-label="View analytics" style="color:#8b5cf6;">
                                                         <i class="fas fa-chart-pie"></i>
                                                     </a>
                                                     <button data-copy="{{ url($link->shortened_url) }}" onclick="copyText(this.dataset.copy, this)" class="btn-icon" title="Copy" aria-label="Copy short link">
@@ -422,7 +430,7 @@
                                                 <form method="POST" action="{{ route('dashboard.link.delete', $link->id) }}"
                                                     onsubmit="return confirm('Delete this link?')">
                                                     @csrf @method('DELETE')
-                                                    <button type="submit" class="btn-delete" title="Delete">
+                                                    <button type="submit" class="btn-delete" title="Delete link" aria-label="Delete link">
                                                         <i class="fas fa-trash-alt"></i>
                                                     </button>
                                                 </form>
@@ -433,7 +441,7 @@
                                 </tbody>
                             </table>
                         </div>
-                        @if ($links->hasPages())
+                        @if ($links->total() > 0)
                             <div class="d-flex justify-content-center py-4">
                                 {{ $links->appends(['tab' => 'links'])->links() }}
                             </div>
@@ -483,20 +491,20 @@
                                         {{ $qr->created_at->format('d M Y') }}
                                     </div>
                                     <div class="qr-actions">
-                                        <button class="btn-action-sm btn-copy"
+                                        <button class="btn-action-sm btn-copy" title="Copy destination URL" aria-label="Copy destination URL"
                                             data-copy="{{ $qr->url }}" onclick="copyText(this.dataset.copy, this)"
                                             style="background:rgba(79,70,229,0.08);color:#4F46E5;border:1px solid rgba(79,70,229,0.2);">
-                                            <i class="fas fa-copy"></i> Copy URL
+                                            <i class="fas fa-copy" aria-hidden="true"></i>
                                         </button>
                                         <a href="{{ route('tools.qr-code') }}?url={{ urlencode($qr->url) }}&preset={{ $qr->preset }}"
-                                           class="btn-action-sm btn-regen"
+                                           class="btn-action-sm btn-regen" title="Regenerate QR code" aria-label="Regenerate QR code"
                                            style="background:rgba(5,150,105,0.08);color:#059669;border:1px solid rgba(5,150,105,0.2);">
-                                            <i class="fas fa-redo"></i> Regen
+                                            <i class="fas fa-redo" aria-hidden="true"></i>
                                         </a>
                                         <form method="POST" action="{{ route('dashboard.qr.delete', $qr->id) }}"
                                             onsubmit="return confirm('Delete this QR code?')" style="display:contents;">
                                             @csrf @method('DELETE')
-                                            <button type="submit" class="btn-action-sm btn-delete"
+                                            <button type="submit" class="btn-action-sm btn-delete" title="Delete QR code" aria-label="Delete QR code"
                                                 style="flex:0; padding:6px 9px;">
                                                 <i class="fas fa-trash-alt"></i>
                                             </button>
@@ -506,7 +514,7 @@
                             </div>
                             @endforeach
                         </div>
-                        @if ($qrCodes->hasPages())
+                        @if ($qrCodes->total() > 0)
                             <div class="d-flex justify-content-center py-4">
                                 {{ $qrCodes->appends(['tab' => 'qr'])->links() }}
                             </div>
@@ -517,117 +525,24 @@
 
             </div>
 
-            <!-- Sidebar -->
-            <div class="col-12 col-lg-4">
-
-                <!-- Plan / upgrade -->
-                <div class="side-card mb-4" style="background:{{ $user->isPro() ? 'linear-gradient(135deg,#17103D,#4F46E5)' : '#fff' }}; color:{{ $user->isPro() ? '#fff' : '#09090B' }};">
-                    <div class="section-label mb-3" style="font-size:0.72rem; {{ $user->isPro() ? 'background:rgba(255,255,255,.12);color:#EDE9FE;border-color:rgba(255,255,255,.2);' : '' }}">
-                        <i class="fas {{ $user->isPro() ? 'fa-star' : 'fa-rocket' }}"></i> {{ config('plans.tiers.' . $user->plan() . '.name') }} plan
-                    </div>
-                    @if($user->isPro())
-                        <div style="font-weight:800; font-size:1rem;">Your workspace is ad-free.</div>
-                        <p style="color:rgba(255,255,255,.72); font-size:.82rem; line-height:1.65; margin:7px 0 15px;">Edit destinations, protect links, and explore up to {{ $user->analyticsRetentionDays() }} days of available analytics.</p>
-                        <a href="{{ route('billing.manage') }}" style="color:#fff; font-size:.82rem; font-weight:800; text-decoration:none;">Manage plan <i class="fas fa-arrow-right ms-1"></i></a>
-                    @else
-                        <div style="font-weight:800; font-size:1rem;">Turn clicks into decisions.</div>
-                        <p style="color:#71717A; font-size:.82rem; line-height:1.65; margin:7px 0 15px;">Edit shared destinations, add passwords and expiry dates, and work ad-free from ${{ config('plans.tiers.creator.monthly') }}/month.</p>
-                        <a href="{{ route('pricing') }}" style="color:#4F46E5; font-size:.82rem; font-weight:800; text-decoration:none;">Compare plans <i class="fas fa-arrow-right ms-1"></i></a>
-                    @endif
-                </div>
-
-                <!-- Quick Shorten -->
-                <div class="side-card mb-4">
-                    <div class="section-label mb-3" style="font-size:0.72rem;">
-                        <i class="fas fa-magic"></i> Quick Shorten
-                    </div>
-                    <form method="POST" action="{{ route('shorten') }}">
-                        @csrf
-                        <div class="mb-3">
-                            <label for="quick-url" class="sr-only">Destination URL</label>
-                            <input id="quick-url" type="url" name="url" class="quick-input" placeholder="https://your-long-url.com" required>
-                        </div>
-                        @if(session('shortened'))
-                            <div class="flash-success mb-3" style="font-size:0.83rem; flex-wrap:wrap; gap:6px;">
-                                <i class="fas fa-check-circle"></i>
-                                <div>
-                                    <strong>Done!</strong>
-                                    <a href="{{ session('shortened') }}" target="_blank" class="ms-1" style="color:#059669; font-size:0.8rem; word-break:break-all;">{{ session('shortened') }}</a>
-                                    <button type="button" class="btn-copy ms-1" data-copy="{{ session('shortened') }}" onclick="copyText(this.dataset.copy, this)" style="padding:2px 7px; font-size:0.72rem;">Copy</button>
-                                </div>
-                            </div>
-                        @endif
-                        <button type="submit" class="btn-quick">
-                            <i class="fas fa-bolt me-2"></i> Shorten URL
-                        </button>
-                    </form>
-                </div>
-
-                <!-- Quick QR -->
-                <div class="side-card mb-4">
-                    <div class="section-label mb-3" style="font-size:0.72rem; background:rgba(5,150,105,0.08); color:#059669; border-color:rgba(5,150,105,0.2);">
-                        <i class="fas fa-qrcode"></i> Quick QR
-                    </div>
-                    <a href="{{ route('tools.qr-code') }}"
-                       style="display:flex; align-items:center; gap:12px; padding:14px 16px; background:rgba(5,150,105,0.06); border:1.5px solid rgba(5,150,105,0.15); border-radius:14px; text-decoration:none; color:#09090B; transition:all 0.2s;"
-                       onmouseover="this.style.background='rgba(5,150,105,0.1)'" onmouseout="this.style.background='rgba(5,150,105,0.06)'">
-                        <div style="width:40px;height:40px;background:linear-gradient(135deg,#059669,#10B981);border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.1rem;flex-shrink:0;">
-                            <i class="fas fa-qrcode"></i>
-                        </div>
-                        <div>
-                            <div style="font-weight:700; font-size:0.88rem;">Open QR Generator</div>
-                            <div style="font-size:0.77rem; color:#A1A1AA; margin-top:2px;">Create a new QR code</div>
-                        </div>
-                        <i class="fas fa-arrow-right ms-auto" style="color:#A1A1AA; font-size:0.8rem;"></i>
-                    </a>
-                </div>
-
-                <!-- Account -->
-                <div class="side-card mb-4">
-                    <div class="section-label mb-3" style="font-size:0.72rem;">
-                        <i class="fas fa-user-circle"></i> Account
-                    </div>
-                    <div style="font-size:0.88rem; color:#52525B;">
-                        <div class="d-flex align-items-center gap-2 mb-2">
-                            <i class="fas fa-user" style="color:#4F46E5; width:15px;"></i>
-                            <span>{{ $user->name }}</span>
-                        </div>
-                        <div class="d-flex align-items-center gap-2 mb-2">
-                            <i class="fas fa-envelope" style="color:#4F46E5; width:15px;"></i>
-                            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ $user->email }}</span>
-                        </div>
-                        <div class="d-flex align-items-center gap-2 mb-4">
-                            <i class="fas fa-calendar" style="color:#4F46E5; width:15px;"></i>
-                            <span>Joined {{ $user->created_at->format('M Y') }}</span>
-                        </div>
-                    </div>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit"
-                            style="width:100%;background:rgba(225,29,72,0.07);color:#E11D48;border:1px solid rgba(225,29,72,0.2);border-radius:50px;padding:10px;font-weight:700;font-size:0.83rem;cursor:pointer;transition:all 0.2s;"
-                            onmouseover="this.style.background='#E11D48';this.style.color='#fff'"
-                            onmouseout="this.style.background='rgba(225,29,72,0.07)';this.style.color='#E11D48'">
-                            <i class="fas fa-sign-out-alt me-2"></i> Sign Out
-                        </button>
-                    </form>
-                </div>
-
-            </div>
         </div>
     </div>
 </div>
 @endsection
 
 @section('scripts')
+<script src="{{ asset('js/workspace-guide.js') }}?v=20261013-2" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 /* ── Copy helper ── */
 function copyText(text, btn) {
     navigator.clipboard.writeText(text).then(() => {
         const orig = btn.innerHTML;
-        btn.innerHTML = '<i class="fas fa-check me-1"></i> Copied!';
+        const originalTitle = btn.title;
+        btn.innerHTML = '<i class="fas fa-check" aria-hidden="true"></i>';
+        btn.title = 'Copied!';
         btn.classList.add('copied');
-        setTimeout(() => { btn.innerHTML = orig; btn.classList.remove('copied'); }, 2000);
+        setTimeout(() => { btn.innerHTML = orig; btn.title = originalTitle; btn.classList.remove('copied'); }, 2000);
     });
 }
 

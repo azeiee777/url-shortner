@@ -4,6 +4,7 @@
 @section('breadcrumb', 'Admin / Dashboard')
 
 @section('content')
+@include('partials.dashboard-date-filter')
 <!-- Stats Grid -->
 <div class="stats-grid">
     <div class="stat-card">
@@ -53,7 +54,7 @@
             <i class="fas fa-user-plus"></i>
         </div>
         <div class="stat-num">{{ $stats['users_this_week'] }}</div>
-        <div class="stat-label">New Users (7d)</div>
+        <div class="stat-label">New Users This Week</div>
     </div>
     <div class="stat-card">
         <div class="stat-icon-wrap" style="background:rgba(239,68,68,0.1); color:#ef4444;">
@@ -66,27 +67,31 @@
 
 <!-- Chart -->
 <div class="chart-card">
-    <h3><i class="fas fa-chart-area" style="color:#4F46E5; margin-right:8px;"></i> Links Created (Last 30 Days)</h3>
-    <canvas id="linksChart" height="80"></canvas>
+    <h3><i class="fas fa-chart-area" style="color:#4F46E5; margin-right:8px;"></i> Links Created ({{ $dateRange['label'] }})</h3>
+    <p class="admin-muted">{{ number_format($chartData->sum('count')) }} links in this range · {{ $chartIntervalDays === 1 ? 'Daily totals' : 'Totals per '.$chartIntervalDays.' days' }} · {{ config('app.timezone') }}</p>
+    @if($chartData->sum('count') === 0)<p role="status" class="admin-muted">No links were created in this date range.</p>@endif
+    <div style="height:280px;position:relative"><canvas id="linksChart" aria-label="Links created for {{ $dateRange['label'] }}" role="img"></canvas></div>
 </div>
 
-<div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+<div class="admin-dashboard-panels">
 
     <!-- Recent Links -->
     <div class="admin-table-card">
         <div class="admin-table-header">
             <div>
                 <div class="admin-table-title"><i class="fas fa-clock" style="color:#4F46E5;"></i> Recent Links</div>
-                <div class="admin-table-sub">Last 10 shortened URLs</div>
+                <div class="admin-table-sub">Shortened URLs in the selected period</div>
             </div>
             <a href="{{ route('admin.links') }}" class="btn-admin btn-admin-primary">View All <i class="fas fa-arrow-right"></i></a>
         </div>
-        <table class="admin-table">
+        <div class="admin-table-responsive">
+        <table class="admin-table" data-server-paged>
             <thead>
                 <tr>
                     <th>Short URL</th>
                     <th>Owner</th>
                     <th>Created</th>
+                    <th>Analytics</th>
                 </tr>
             </thead>
             <tbody>
@@ -107,12 +112,15 @@
                         @endif
                     </td>
                     <td style="font-size:0.8rem; color:#9ca3af;">{{ $link->created_at->diffForHumans() }}</td>
+                    <td>@include('admin.partials.link-analytics-action')</td>
                 </tr>
                 @empty
-                <tr><td colspan="3" style="text-align:center; color:#9ca3af; padding:24px;">No links yet</td></tr>
+                <tr><td colspan="4" style="text-align:center; color:#9ca3af; padding:24px;">No links yet</td></tr>
                 @endforelse
             </tbody>
         </table>
+        </div>
+        <div class="admin-pagination">{{ $recentLinks->links() }}</div>
     </div>
 
     <!-- Top Clicked -->
@@ -120,15 +128,17 @@
         <div class="admin-table-header">
             <div>
                 <div class="admin-table-title"><i class="fas fa-fire" style="color:#ef4444;"></i> Top Clicked Links</div>
-                <div class="admin-table-sub">Most popular short URLs</div>
+                <div class="admin-table-sub">Lifetime clicks for links created in the selected period</div>
             </div>
         </div>
-        <table class="admin-table">
+        <div class="admin-table-responsive">
+        <table class="admin-table" data-server-paged>
             <thead>
                 <tr>
                     <th>Short URL</th>
                     <th>Clicks</th>
                     <th>Original</th>
+                    <th>Analytics</th>
                 </tr>
             </thead>
             <tbody>
@@ -137,12 +147,15 @@
                     <td><a href="{{ url($link->shortened_url) }}" target="_blank" class="link-short">/{{ $link->shortened_url }}</a></td>
                     <td><span class="badge-clicks"><i class="fas fa-chart-line" style="font-size:0.7rem;"></i> {{ number_format($link->click_count ?? 0) }}</span></td>
                     <td><span class="link-original" title="{{ $link->url }}">{{ $link->url }}</span></td>
+                    <td>@include('admin.partials.link-analytics-action')</td>
                 </tr>
                 @empty
-                <tr><td colspan="3" style="text-align:center; color:#9ca3af; padding:24px;">No clicks recorded yet</td></tr>
+                <tr><td colspan="4" style="text-align:center; color:#9ca3af; padding:24px;">No clicks recorded yet</td></tr>
                 @endforelse
             </tbody>
         </table>
+        </div>
+        <div class="admin-pagination">{{ $topLinks->links() }}</div>
     </div>
 </div>
 
@@ -156,7 +169,8 @@
         </div>
         <a href="{{ route('admin.unsafe-urls') }}" class="btn-admin btn-admin-danger">View All <i class="fas fa-arrow-right"></i></a>
     </div>
-    <table class="admin-table">
+    <div class="admin-table-responsive">
+    <table class="admin-table" data-server-paged>
         <thead>
             <tr>
                 <th>URL</th>
@@ -178,6 +192,8 @@
             @endforeach
         </tbody>
     </table>
+    </div>
+        <div class="admin-pagination">{{ $recentUnsafe->links() }}</div>
 </div>
 @endif
 @endsection
@@ -191,28 +207,29 @@
     new Chart(ctx, {
         type: 'line',
         data: {
-            labels: chartData.map(d => d.date),
+            labels: chartData.map(d => d.label),
             datasets: [{
                 label: 'Links Created',
                 data: chartData.map(d => d.count),
                 borderColor: '#4F46E5',
                 backgroundColor: 'rgba(79,70,229,0.08)',
                 borderWidth: 2.5,
-                tension: 0.4,
+                tension: 0,
                 fill: true,
                 pointBackgroundColor: '#4F46E5',
-                pointRadius: 3,
+                pointRadius: chartData.length > 30 ? 0 : 3,
                 pointHoverRadius: 6,
             }]
         },
         options: {
             responsive: true,
+            maintainAspectRatio: false,
             plugins: {
                 legend: { display: false },
             },
             scales: {
                 y: { beginAtZero: true, ticks: { precision: 0 } },
-                x: { grid: { display: false } }
+                x: { grid: { display: false }, ticks: { maxTicksLimit: 8, maxRotation: 0 } }
             }
         }
     });

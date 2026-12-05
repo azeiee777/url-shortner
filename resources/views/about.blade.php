@@ -24,11 +24,11 @@
                 <div class="ui-cta">
                     <span class="ui-kicker mb-4">Our approach</span>
                     <h2 class="mb-3">Pay for tools you use.<br>Keep the basics free.</h2>
-                    <p>No complicated seat bundles. No upgrade needed just to share a link. Choose the features that help your work, with clear monthly or yearly pricing.</p>
+                    <p>No complicated seat bundles. No upgrade needed just to share a link. Founding Pro pricing is $2/month for the first 100 monthly customers or $10 one time for the first 50 lifetime customers. Pricing will be revised after those spots fill.</p>
                     <div class="d-flex flex-wrap gap-2 mt-4">
                         <span class="ui-kicker">Free forever</span>
-                        <span class="ui-kicker">Creator</span>
-                        <span class="ui-kicker">Growth</span>
+                        <span class="ui-kicker">$2/month · first 100</span>
+                        <span class="ui-kicker">$10 lifetime · first 50</span>
                     </div>
                 </div>
             </div>
@@ -41,7 +41,7 @@
         <h2 class="text-center mb-5">Less friction. More control.</h2>
         <div class="row g-4">
             <div class="col-md-4"><article class="ui-card"><span class="ui-icon"><i class="fas fa-hand-pointer" aria-hidden="true"></i></span><h3>Easy to begin</h3><p>Create a basic short link without an account. Sign in for saved links, ownership controls, and an analytics dashboard.</p></article></div>
-            <div class="col-md-4"><article class="ui-card"><span class="ui-icon"><i class="fas fa-sliders" aria-hidden="true"></i></span><h3>Control after sharing</h3><p>Creator and Growth let you change a destination while keeping the same short link and QR code. Your printed materials can keep working.</p></article></div>
+            <div class="col-md-4"><article class="ui-card"><span class="ui-icon"><i class="fas fa-sliders" aria-hidden="true"></i></span><h3>Control after sharing</h3><p>Pro lets you change a destination while keeping the same short link and QR code. Your printed materials can keep working.</p></article></div>
             <div class="col-md-4"><article class="ui-card"><span class="ui-icon"><i class="fas fa-magnifying-glass-chart" aria-hidden="true"></i></span><h3>Useful insight</h3><p>Understand your click activity by time, device, and source. Paid plans add longer reporting windows and CSV downloads for your own analysis.</p></article></div>
         </div>
     </div>

@@ -10,7 +10,7 @@
     <button class="ui-btn ui-btn-primary" type="submit">Apply filters</button>
     <div class="ms-sm-auto">
         @if($user->hasFeature('csv_export'))<a class="ui-btn ui-btn-secondary" href="{{ route('dashboard.analytics.export', array_filter(['days' => $data['rangeDays'], 'campaign' => request('campaign'), 'link_id' => $data['link']->id ?? null])) }}"><i class="fas fa-download" aria-hidden="true"></i> Export this report</a>
-        @else<a class="ui-btn ui-btn-secondary" href="{{ route('pricing') }}"><i class="fas fa-lock" aria-hidden="true"></i> CSV exports on Creator</a>@endif
+        @else<a class="ui-btn ui-btn-secondary" href="{{ route('pricing') }}"><i class="fas fa-lock" aria-hidden="true"></i> CSV exports on Pro</a>@endif
     </div>
 </form>
 <p class="analytics-period-note">{{ $data['chartInterval'] }} · UTC · Last {{ $data['rangeDays'] }} days, including today. Recorded clicks can include repeat visits and bots.</p>

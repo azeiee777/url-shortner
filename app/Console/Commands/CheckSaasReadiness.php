@@ -11,7 +11,7 @@ class CheckSaasReadiness extends Command
     protected $signature = 'saas:check {--billing : Require billing configuration for the target environment}
         {--staging : Require isolated staging settings instead of production}
         {--preflight : Check configuration before migrations; skip schema checks}
-        {--verify-products : Read all four provider products and verify published prices}';
+        {--verify-products : Read all configured provider products and verify published prices}';
     protected $description = 'Read-only launch checks; does not migrate, charge, or expose credentials';
 
     public function handle(DodoPaymentsService $dodo): int
@@ -38,7 +38,7 @@ class CheckSaasReadiness extends Command
             $checks['Third-party ads disabled'] = !config('ads.enabled');
         }
         if (!$this->option('preflight')) {
-            foreach (['users', 'links', 'link_clicks', 'subscriptions', 'billing_checkouts', 'payment_webhook_events', 'api_link_usage', 'personal_access_tokens'] as $table) {
+            foreach (['users', 'links', 'link_clicks', 'subscriptions', 'billing_checkouts', 'founding_offers', 'founding_offer_purchases', 'payment_webhook_events', 'api_link_usage', 'personal_access_tokens'] as $table) {
                 $checks['Table: ' . $table] = Schema::hasTable($table);
             }
             foreach (['campaign', 'expires_at', 'password_hash', 'click_count'] as $column) {
@@ -48,8 +48,8 @@ class CheckSaasReadiness extends Command
         }
         if ($this->option('billing') || $this->option('verify-products')) {
             $checks['Dodo environment'] = rtrim((string) config('services.dodo.base_url'), '/') === ($staging ? 'https://test.dodopayments.com' : 'https://live.dodopayments.com');
-            foreach (['creator', 'growth'] as $plan) {
-                foreach (['monthly', 'yearly'] as $interval) {
+            foreach (config('plans.sellable', []) as $plan) {
+                foreach (config('plans.billable_intervals', []) as $interval) {
                     $checks['Billing mapping: ' . $plan . ' / ' . $interval] = $dodo->checkoutAvailable($plan, $interval);
                     if ($this->option('verify-products')) {
                         try {

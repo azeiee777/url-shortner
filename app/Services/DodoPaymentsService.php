@@ -23,13 +23,15 @@ class DodoPaymentsService
     {
         $product = $this->productId($plan, $interval);
 
-        return $this->portalAvailable() && (bool) config('services.dodo.webhook_key')
+        return (bool) config('services.dodo.checkout_enabled', true)
+            && $this->portalAvailable() && (bool) config('services.dodo.webhook_key')
             && $product !== null && $this->planForProduct($product) === ['plan' => $plan, 'interval' => $interval];
     }
 
     public function productId(string $plan, string $interval): ?string
     {
-        if (!in_array($plan, ['creator', 'growth'], true) || !in_array($interval, ['monthly', 'yearly'], true)) {
+        if (!in_array($plan, config('plans.sellable', []), true)
+            || !in_array($interval, config('plans.billable_intervals', []), true)) {
             return null;
         }
 
@@ -46,17 +48,27 @@ class DodoPaymentsService
         }
 
         $matches = [];
-        foreach (['creator', 'growth'] as $plan) {
-            foreach (['monthly', 'yearly'] as $interval) {
+        foreach (config('plans.sellable', []) as $plan) {
+            foreach (config('plans.billable_intervals', []) as $interval) {
                 if ($this->productId($plan, $interval) === $productId) {
                     $matches[$plan . ':' . $interval] = compact('plan', 'interval');
                 }
             }
         }
+        if (config('services.dodo.pro_monthly_legacy_product_id') === $productId) {
+            $matches['pro:monthly:legacy'] = ['plan' => 'pro', 'interval' => 'monthly'];
+        }
         foreach (['creator', 'growth', 'agency', 'weekly', 'annual'] as $plan) {
             if (config("services.dodo.{$plan}_product_id") === $productId) {
                 $legacyInterval = $plan === 'weekly' ? 'weekly' : ($plan === 'annual' ? 'yearly' : 'monthly');
-                $matches[$plan . ':' . $legacyInterval] = ['plan' => $plan, 'interval' => $legacyInterval];
+                $matches[$plan . ':' . $legacyInterval] = ['plan' => config("plans.legacy.$plan", $plan), 'interval' => $legacyInterval];
+            }
+        }
+        foreach (['creator', 'growth'] as $legacyPlan) {
+            foreach (['monthly', 'yearly'] as $legacyInterval) {
+                if (config("services.dodo.{$legacyPlan}_{$legacyInterval}_product_id") === $productId) {
+                    $matches[$legacyPlan . ':' . $legacyInterval] = ['plan' => config("plans.legacy.$legacyPlan", $legacyPlan), 'interval' => $legacyInterval];
+                }
             }
         }
 
@@ -95,16 +107,18 @@ class DodoPaymentsService
             $checkout = BillingCheckout::where('user_id', $user->id)
                 ->where('plan', $plan)->where('billing_interval', $interval)
                 ->where('provider_product_id', $productId)->whereNull('provider_subscription_id')
-                ->where('expires_at', '>', now())->latest('id')->first();
+                ->where('created_at', '>', now()->subHours(24))->latest('id')->first();
 
             if ($checkout && $checkout->checkout_url) {
                 return $checkout->checkout_url;
             }
 
             if (BillingCheckout::where('user_id', $user->id)->whereNull('provider_subscription_id')
-                ->whereNotNull('checkout_url')->where('expires_at', '>', now())->exists()) {
-                throw new RuntimeException('You already opened a checkout for another plan. Complete that checkout, or wait 30 minutes before choosing a different plan.');
+                ->whereNotNull('checkout_url')->where('created_at', '>', now()->subHours(24))->exists()) {
+                throw new RuntimeException('You already opened a checkout for another plan. Complete that checkout, or wait for that 24-hour session to expire before choosing a different plan.');
             }
+
+            app(FoundingOffers::class)->assertCheckoutCapacity($interval);
 
             $checkout = BillingCheckout::create([
                 'user_id' => $user->id,
@@ -112,12 +126,12 @@ class DodoPaymentsService
                 'plan' => $plan,
                 'billing_interval' => $interval,
                 'provider_product_id' => $productId,
-                'expires_at' => now()->addMinutes(30),
+                'expires_at' => now()->addHours(24),
             ]);
             $customerId = $account->subscriptions()->where('provider', 'dodo')
                 ->whereNotNull('provider_customer_id')->value('provider_customer_id');
 
-            $response = $this->request('POST', '/checkouts', [
+            $checkoutOptions = [
                 'product_cart' => [['product_id' => $productId, 'quantity' => 1]],
                 'customer' => $customerId ? ['customer_id' => $customerId] : ['email' => $user->email, 'name' => $user->name],
                 'metadata' => [
@@ -126,11 +140,17 @@ class DodoPaymentsService
                     'plan' => $plan,
                     'billing_interval' => $interval,
                 ],
-                'billing_currency' => 'USD',
-                'feature_flags' => ['allow_customer_editing_email' => false, 'allow_currency_selection' => false],
+                'feature_flags' => ['allow_customer_editing_email' => false, 'allow_currency_selection' => $interval === 'lifetime'],
                 'return_url' => route('billing.success'),
                 'cancel_url' => route('pricing'),
-            ]);
+            ];
+            if ($interval === 'monthly') {
+                // INR recurring mandates can activate before the debit settles.
+                // Keep monthly on USD until fulfillment is gated on confirmed
+                // payment.succeeded events, including the delayed renewals.
+                $checkoutOptions['billing_currency'] = 'USD';
+            }
+            $response = $this->request('POST', '/checkouts', $checkoutOptions);
             $url = $response['checkout_url'] ?? null;
             if (!$this->validProviderUrl($url) || empty($response['session_id'])) {
                 throw new RuntimeException('We could not start checkout. Please try again in a moment.');
@@ -147,14 +167,23 @@ class DodoPaymentsService
         $product = $this->request('GET', '/products/' . rawurlencode($productId));
         $price = $product['price'] ?? [];
         $expected = (int) round((float) config("plans.tiers.{$plan}.{$interval}", 0) * 100);
-        if (($product['product_id'] ?? null) !== $productId
-            || ($product['is_recurring'] ?? false) !== true
-            || ($price['type'] ?? null) !== 'recurring_price'
-            || ($price['currency'] ?? null) !== 'USD'
-            || ($price['price'] ?? null) !== $expected || $expected <= 0
-            || ($price['payment_frequency_count'] ?? null) !== 1
-            || ($price['payment_frequency_interval'] ?? null) !== ($interval === 'yearly' ? 'Year' : 'Month')
-            || !empty($price['trial_period_days'])) {
+        $valid = ($product['product_id'] ?? null) === $productId
+            && ($price['currency'] ?? null) === 'USD'
+            && ($price['price'] ?? null) === $expected
+            && $expected > 0;
+
+        if ($interval === 'lifetime') {
+            $valid = $valid && ($product['is_recurring'] ?? true) === false
+                && ($price['type'] ?? null) === 'one_time_price';
+        } else {
+            $valid = $valid && ($product['is_recurring'] ?? false) === true
+                && ($price['type'] ?? null) === 'recurring_price'
+                && ($price['payment_frequency_count'] ?? null) === 1
+                && ($price['payment_frequency_interval'] ?? null) === 'Month'
+                && !empty($price['trial_period_days']) === false;
+        }
+
+        if (!$valid) {
             Log::error('Dodo product does not match the published price.', ['product_id' => $productId, 'plan' => $plan, 'interval' => $interval]);
             throw new RuntimeException('This plan is temporarily unavailable. Please contact support; you have not been charged.');
         }
@@ -237,8 +266,20 @@ class DodoPaymentsService
         $subscriptionId = $payment['subscription_id'] ?? null;
         if (($payment['payment_id'] ?? null) !== $paymentId || ($payment['status'] ?? null) !== 'succeeded'
             || ($payment['checkout_session_id'] ?? null) !== $checkout->provider_session_id
-            || !empty($payment['refund_status']) || !is_string($subscriptionId)
-            || $subscriptionId === '' || strlen($subscriptionId) > 255) {
+            || !empty($payment['refund_status'])) {
+            throw new RuntimeException('Checkout payment requires manual verification.');
+        }
+        if ($checkout->billing_interval === 'lifetime') {
+            $cart = collect($payment['product_cart'] ?? []);
+            if ($cart->where('product_id', $checkout->provider_product_id)->isEmpty()
+                || (string) data_get($payment, 'metadata.checkout_token') !== $checkout->token
+                || (string) data_get($payment, 'metadata.user_id') !== (string) $checkout->user_id) {
+                throw new RuntimeException('Checkout payment does not match the account.');
+            }
+
+            return $payment;
+        }
+        if (!is_string($subscriptionId) || $subscriptionId === '' || strlen($subscriptionId) > 255) {
             throw new RuntimeException('Checkout payment requires manual verification.');
         }
         $subscription = $this->retrieveSubscription($subscriptionId);
@@ -264,6 +305,16 @@ class DodoPaymentsService
             Log::warning('Dodo connection failed.', ['operation' => $method . ' ' . strtok($path, '?')]);
             throw new RuntimeException('The billing service is temporarily unavailable. Please try again shortly.');
         }
+        if ($response->status() === 401) {
+            Log::warning('Dodo credentials rejected.', ['status' => $response->status(), 'operation' => $method . ' ' . strtok($path, '?')]);
+            throw new RuntimeException('Billing credentials need to be updated. Please refresh and try again shortly.');
+        }
+
+        if ($response->status() === 403) {
+            Log::warning('Dodo checkout permission denied.', ['status' => $response->status(), 'operation' => $method . ' ' . strtok($path, '?')]);
+            throw new RuntimeException('Dodo is not allowing checkout creation yet. Please complete Dodo business verification or contact Dodo support, then try again.');
+        }
+
         if (!$response->successful() || !is_array($response->json())) {
             // Do not log response bodies: they can contain billing addresses and tokens.
             Log::warning('Dodo request failed.', ['status' => $response->status(), 'operation' => $method . ' ' . strtok($path, '?')]);

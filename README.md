@@ -4,11 +4,13 @@ URL shortening, QR tools and plan-aware link management built with Laravel 13 an
 
 ## Plans
 
-| Plan | Monthly | Yearly | Included |
-| --- | --- | --- | --- |
-| Free | $0 | $0 | Unlimited manual links, aliases, QR codes, 30-day analytics; ad-supported |
-| Creator | $5 | $49 | Ad-free while signed in, destination edits, passwords, expiry, UTM builder, 365-day analytics, CSV |
-| Growth | $12 | $119 | Creator features, campaigns, 100-link batches, scoped API keys, 1,000 API creations/month, 730-day analytics |
+| Plan | Price | Included |
+| --- | --- | --- |
+| Free | $0 forever | Unlimited manual links, aliases, QR codes, 30-day analytics; ad-supported |
+| Pro Monthly founding offer | $2/month for the first 100 confirmed monthly customers | Ad-free while signed in, editable destinations, passwords, expiry, UTM builder, campaigns, 100-link batches, API access, CSV, 730-day analytics |
+| Pro Lifetime founding offer | $10 one time for the first 50 confirmed lifetime customers | The same Pro features for the lifetime of the account, without renewal |
+
+Pricing will be revised after these founding spots are filled. No future price has been announced. Public remaining-spot counts come from verified provider purchases; in-progress checkout sessions reserve capacity separately and are never reported as completed purchases.
 
 Prices are USD; applicable checkout taxes may apply. The authoritative catalog is `config/plans.php`. Existing links and accounts are preserved; upgrades are optional. Revenue is not guaranteed.
 
@@ -33,7 +35,7 @@ php scripts/preview.php seed
 php -S 127.0.0.1:8098 -t public scripts/preview.php
 ```
 
-Open http://127.0.0.1:8098. Synthetic accounts: `free@preview.test`, `creator@preview.test`, `growth@preview.test`; password: `preview-only-password`. The preview uses its own SQLite file, disables payments and external ads, and must never be used as a production server.
+Open http://127.0.0.1:8098. Synthetic accounts: `free@preview.test`, `pro@preview.test`; password: `preview-only-password`. The preview uses its own SQLite file, disables payments and external ads, and must never be used as a production server.
 
 ## Payments, advertising and release
 

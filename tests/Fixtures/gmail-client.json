@@ -1,0 +1,1 @@
+{"web":{"client_id":"test-client","client_secret":"test-secret-not-real","redirect_uris":["https://tinyurls.test/admin/mail/google/callback"]}}

@@ -44,18 +44,20 @@ the existing live site's document root and PHP version/settings.
    Hostinger's default CLI PHP can differ from web PHP. On this account use
    `STAGING_PHP_BIN=/opt/alt/php83/usr/bin/php STAGING_COMPOSER_BIN=/usr/local/bin/composer2 bash scripts/deploy-staging.sh /home/u481666576/domains/staging.tinyurls.in/app`.
 
-6. When sandbox Dodo credentials/products are configured, rerun with `--billing`. That also checks all four prices through read-only provider requests. Blank payment configuration supports UI-only staging with checkout disabled, not payment sign-off.
+6. When sandbox Dodo credentials/products are configured, rerun with `--billing`. That also checks both Pro prices through read-only provider requests. Blank payment configuration supports UI-only staging with checkout disabled, not payment sign-off.
 
 ## Payments and recovery
 
-Create four sandbox recurring products: Creator USD 5/month and 49/year; Growth
-USD 12/month and 119/year. Use zero trial days. Configure a sandbox webhook at
-`https://staging.tinyurls.in/billing/webhook/dodo`. Never configure live keys or live
-webhook destinations on staging. The app blocks live provider requests in staging.
+Create two sandbox products: Pro USD 2/month as recurring and Pro USD 10
+lifetime as one-time. Use zero trial days on monthly. Configure a sandbox webhook
+at `https://staging.tinyurls.in/billing/webhook/dodo`. Never configure live keys
+or live webhook destinations on staging. The app blocks live provider requests in
+staging.
 
-Put the four products in one Dodo product collection and enable subscription
-updates if self-service plan switching is intended. Disable multiple simultaneous
-subscriptions in the merchant settings. Review proration behavior explicitly.
+Put the monthly and lifetime products in one Dodo product collection if that is
+how the Dodo account organizes checkout options. Disable multiple simultaneous
+subscriptions in the merchant settings. Review monthly cancellation and lifetime
+refund behavior explicitly.
 See [Dodo product collections](https://docs.dodopayments.com/features/product-collections).
 
 Configure Hostinger cron to execute `php /verified/private/app/artisan schedule:run`
@@ -75,14 +77,14 @@ adjudication. Do not treat the automated local tests as a real merchant checkout
 
 - Confirm HTTPS, the staging banner, noindex headers/meta, and `/robots.txt` disallows all crawling. Confirm `.env`, composer files, and application source are not reachable over HTTP.
 - Verify staging cookies are host-only and named `tinyurls_staging_session`; production sessions remain untouched.
-- Use only synthetic users. Confirm Free/Creator/Growth route access, paid ad suppression, analytics limits, CSV, passwords/expiry, campaign reports, bulk creation, scoped API and quotas.
-- Complete each of the four sandbox checkout options, then verify activation, renewals, plan changes, cancellation, expiry, failed payments, duplicate/out-of-order events and missed-webhook recovery.
+- Use only synthetic users. Confirm Free/Pro route access, paid ad suppression, analytics limits, CSV, passwords/expiry, campaign reports, bulk creation, scoped API and quotas.
+- Complete monthly and lifetime sandbox checkout, then verify activation, monthly renewal/cancellation/expiry/failure, lifetime refund expiry, duplicate/out-of-order events and missed-webhook recovery.
 - Confirm a return URL alone cannot upgrade an account; check account separation and provider ownership mismatch handling.
 - Staging mail defaults to a local log and third-party ads/analytics are blocked. Real deliverability and production ad consent remain separate launch checks.
 - Recheck the main site's homepage, login and an existing short link without modifying production data.
 
 `php scripts/smoke-staging.php` runs HTTPS login and route checks for synthetic
-Free, Creator and Growth accounts against this staging host/database only. It
+Free and Pro accounts against this staging host/database only. It
 checks global/per-link analytics with synthetic clicks, CSV/bulk access and paid
 ad suppression. It removes only the accounts/subscriptions/links it creates in
 `finally` blocks. It does not exercise a payment provider or establish payment

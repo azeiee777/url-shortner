@@ -9,7 +9,7 @@ $archivePath = Join-Path $artifactDirectory ('tinyurls-staging-' + (Get-Date -Fo
 # database dumps, .git metadata, private keys, or local demo data are packaged.
 $sourcePaths = @('app', 'bootstrap/app.php', 'config', 'database/migrations',
     'public', 'resources', 'routes', 'artisan', 'composer.json', 'composer.lock',
-    '.env.staging.example', 'docs', 'scripts/deploy-staging.sh', 'scripts/smoke-staging.php')
+    '.env.staging.example', 'docs', 'scripts/deploy-staging.sh', 'scripts/smoke-staging.php', 'scripts/session-deploy-guard.php')
 & tar -czf $archivePath -C $projectRoot --exclude=public/storage --exclude=public/hot --exclude=*.sqlite --exclude=*.sql --exclude=*.pem --exclude=*.key @sourcePaths
 if ($LASTEXITCODE -ne 0) { throw 'Release packaging failed.' }
 $entries = & tar -tzf $archivePath

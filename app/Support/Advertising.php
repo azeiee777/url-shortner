@@ -30,10 +30,16 @@ class Advertising
 
     public static function providerEnabled(): bool
     {
-        return config('app.env') !== 'staging' && (bool) config('ads.enabled')
-            && preg_match('/^ca-pub-\d+$/D', (string) config('ads.client')) === 1
+        return self::adsenseEnabled()
             && collect(config('ads.slots', []))->only(['inline', 'bottom'])->contains(function ($slot) {
                 return preg_match('/^\d+$/D', (string) $slot) === 1;
             });
+    }
+
+    public static function adsenseEnabled(): bool
+    {
+        return config('app.env') !== 'staging'
+            && (bool) config('ads.enabled')
+            && preg_match('/^ca-pub-\d+$/D', (string) config('ads.client')) === 1;
     }
 }

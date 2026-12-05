@@ -76,6 +76,9 @@ jobs:
             test -f .env
             php -r 'exit(PHP_VERSION_ID >= 80300 ? 0 : 1);'
             test -z "$(git status --porcelain)"
+            # Capture before changing code. Never regenerate APP_KEY or clear sessions.
+            session_profile=$(mktemp /tmp/tinyurls-session-profile.XXXXXX)
+            php scripts/session-deploy-guard.php capture "$session_profile"
             git fetch origin master
             git cat-file -e "$RELEASE_SHA^{commit}"
             git merge-base --is-ancestor HEAD "$RELEASE_SHA"
@@ -91,6 +94,7 @@ jobs:
             php artisan route:cache
             php artisan view:cache
             php artisan saas:check --billing --verify-products
+            php scripts/session-deploy-guard.php verify "$session_profile"
             php artisan up
       - name: Failure guidance
         if: failure()

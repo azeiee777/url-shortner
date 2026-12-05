@@ -40,13 +40,26 @@ class SaasWorkspaceTest extends TestCase
         }
     }
 
+    public function test_pricing_shows_free_monthly_and_lifetime_as_three_cards(): void
+    {
+        $response = $this->get('/pricing')->assertOk()
+            ->assertSee('Free', false)
+            ->assertSee('Pro Monthly', false)
+            ->assertSee('Pro Lifetime', false)
+            ->assertSee('$2 <small>/ month</small>', false)
+            ->assertSee('$10 <small>one time</small>', false);
+
+        $this->assertSame(3, substr_count($response->getContent(), 'class="plan-card'));
+    }
+
     public function test_free_home_has_one_contextual_promotion_and_paid_home_has_none(): void
     {
         $response = $this->get('/')->assertOk();
         $this->assertSame(1, substr_count($response->getContent(), 'data-ad-placement='));
         $response->assertDontSee('data-ad-placement="top"', false)->assertDontSee('data-ad-placement="bottom"', false);
         $this->assertLessThan(strpos($response->getContent(), 'data-ad-placement='), strpos($response->getContent(), 'id="link-possibilities"'));
-        $this->actingAs($this->account('creator'))->get('/')->assertOk()->assertDontSee('data-ad-placement', false)->assertDontSee('adsbygoogle.js', false);
+        $this->actingAs($this->account('pro'))->get('/')->assertRedirect('/dashboard');
+        $this->get('/dashboard')->assertOk()->assertDontSee('data-ad-placement', false)->assertDontSee('adsbygoogle.js', false);
     }
 
     public function test_ad_provider_is_gated_by_plan_and_sensitive_route(): void
@@ -56,29 +69,82 @@ class SaasWorkspaceTest extends TestCase
         $this->get('/about')->assertOk()->assertDontSee('data-ad-placement', false)->assertDontSee('adsbygoogle.js', false);
         $this->get('/contact')->assertOk()->assertDontSee('data-ad-placement', false)->assertDontSee('adsbygoogle.js', false);
         $this->get('/login')->assertDontSee('adsbygoogle.js', false);
-        $this->actingAs($this->account('growth'))->get('/tools/qr-code')->assertDontSee('adsbygoogle.js', false)->assertDontSee('data-ad-placement', false);
+        $this->actingAs($this->account('pro'))->get('/tools/qr-code')->assertDontSee('adsbygoogle.js', false)->assertDontSee('data-ad-placement', false);
+    }
+
+    public function test_adsense_auto_ads_can_run_without_fixed_ad_slots(): void
+    {
+        config([
+            'ads.enabled' => true,
+            'ads.slots.inline' => null,
+            'ads.slots.bottom' => null,
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('adsbygoogle.js?client=ca-pub-2098203324258204', false)
+            ->assertSee('data-overlays="bottom"', false)
+            ->assertDontSee('data-ad-slot=', false);
+
+        $this->get('/pricing')
+            ->assertOk()
+            ->assertDontSee('adsbygoogle.js', false);
+
+        $this->actingAs($this->account('pro'))->get('/dashboard')
+            ->assertOk()
+            ->assertDontSee('adsbygoogle.js', false);
+    }
+
+    public function test_destination_preview_is_required_private_and_never_loads_ads(): void
+    {
+        config(['ads.enabled' => true]);
+        $link = $this->link($this->account());
+
+        $this->get(route('link.preview', $link->shortened_url))
+            ->assertOk()
+            ->assertSee('example.com')
+            ->assertSee('https://example.com/article')
+            ->assertSee(route('link.continue', $link->shortened_url), false)
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
+            ->assertDontSee('adsbygoogle.js', false)
+            ->assertDontSee('data-ad-placement', false);
+
+        $this->assertSame(1, (int) $link->fresh()->click_count);
+        $this->assertDatabaseCount('link_clicks', 1);
+
+        $link->update(['password_hash' => Hash::make('only-for-test')]);
+        $this->get(route('link.preview', $link->shortened_url))
+            ->assertOk()
+            ->assertSee('This link is password protected')
+            ->assertDontSee('https://example.com/article');
+
+        $link->update(['expires_at' => now()->subMinute()]);
+        $this->get(route('link.preview', $link->shortened_url))->assertStatus(410)->assertDontSee('https://example.com/article');
+        $this->get(route('link.preview', 'missing-preview-link'))->assertNotFound();
     }
 
     public function test_plan_entitlements_expiry_and_legacy_subscriptions(): void
     {
-        $user = $this->account('creator');
+        $user = $this->account('pro');
         $this->assertTrue($user->hasFeature('csv_export'));
-        $this->assertFalse($user->hasFeature('api_access'));
-        $this->assertSame(365, $user->analyticsRetentionDays());
+        $this->assertTrue($user->hasFeature('api_access'));
+        $this->assertSame(730, $user->analyticsRetentionDays());
         $subscription = $user->subscriptions()->first();
         $subscription->update(['status' => 'cancelled']);
         $this->assertTrue($user->isPro());
         $subscription->update(['current_period_ends_at' => now()->subMinute()]);
         $this->assertSame('free', $user->plan());
         $subscription->update(['status' => 'active', 'plan' => 'annual', 'current_period_ends_at' => now()->addYear()]);
-        $this->assertSame('creator', $user->plan());
+        $this->assertSame('pro', $user->plan());
+        $subscription->update(['plan' => 'growth']);
+        $this->assertSame('pro', $user->plan());
         $subscription->update(['plan' => 'unrecognized']);
         $this->assertSame('free', $user->plan());
     }
 
     public function test_signed_in_pages_render_for_each_plan(): void
     {
-        foreach (['free', 'creator', 'growth'] as $plan) {
+        foreach (['free', 'pro'] as $plan) {
             $user = $this->account($plan);
             $link = $this->link($user);
             foreach (['/dashboard', '/dashboard?tab=qr', '/dashboard/analytics', '/dashboard/links/' . $link->id . '/analytics', '/dashboard/link/' . $link->id . '/edit', '/dashboard/api', '/billing/manage', '/billing/success'] as $path) {
@@ -104,7 +170,7 @@ class SaasWorkspaceTest extends TestCase
 
     public function test_referrer_breakdown_normalizes_direct_traffic_and_preserves_scope(): void
     {
-        $owner = $this->account('creator');
+        $owner = $this->account('pro');
         $link = $this->link($owner);
         $other = $this->link($this->account());
         foreach ([null, '', 'Direct', 'https://example.com', 'https://example.com'] as $referrer) {
@@ -123,13 +189,13 @@ class SaasWorkspaceTest extends TestCase
 
     public function test_link_edits_are_owner_scoped_and_keep_alias(): void
     {
-        $owner = $this->account('creator');
+        $owner = $this->account('pro');
         $link = $this->link($owner);
         $this->actingAs($owner)->put('/dashboard/link/' . $link->id, ['url' => 'https://example.com/new?keep=1#section', 'utm_source' => 'email', 'password' => 'new-secret-pass'])->assertRedirect('/dashboard');
         $link->refresh();
         $this->assertSame('https://example.com/new?keep=1&utm_source=email#section', $link->url);
         $this->assertTrue(Hash::check('new-secret-pass', $link->password_hash));
-        $this->actingAs($this->account('growth'))->putJson('/dashboard/link/' . $link->id, ['url' => 'https://example.com/stolen'])->assertNotFound();
+        $this->actingAs($this->account('pro'))->putJson('/dashboard/link/' . $link->id, ['url' => 'https://example.com/stolen'])->assertNotFound();
         $this->get('/dashboard/links/' . $link->id . '/analytics')->assertNotFound();
         $this->delete('/dashboard/link/' . $link->id)->assertNotFound();
     }
@@ -150,7 +216,7 @@ class SaasWorkspaceTest extends TestCase
         $this->get('/' . $link->shortened_url)->assertOk()->assertSee('password protected')->assertDontSee($link->url, false)->assertDontSee('data-ad-placement', false);
         $this->post('/' . $link->shortened_url . '/unlock', ['password' => 'wrong-password'])->assertSessionHasErrors('password');
         $this->post('/' . $link->shortened_url . '/unlock', ['password' => 'secret-password'])->assertRedirect('/' . $link->shortened_url);
-        $this->get('/' . $link->shortened_url)->assertRedirect($link->url)->assertHeader('Cache-Control', 'max-age=0, no-store, private');
+        $this->get('/' . $link->shortened_url)->assertOk()->assertSee('Continue to website')->assertHeader('Cache-Control', 'max-age=0, no-store, private');
         $link->update(['password_hash' => Hash::make('replacement-password')]);
         $this->get('/' . $link->shortened_url)->assertOk()->assertSee('password protected');
         $link->update(['expires_at' => now()->subMinute()]);
@@ -159,7 +225,7 @@ class SaasWorkspaceTest extends TestCase
 
     public function test_analytics_are_scoped_filtered_and_export_is_formula_safe(): void
     {
-        $user = $this->account('growth');
+        $user = $this->account('pro');
         $link = $this->link($user, ['campaign' => 'Launch']);
         $other = $this->link($this->account());
         foreach ([[$link, 1, '=HYPERLINK("bad")'], [$link, 100, 'old'], [$other, 1, 'other-account']] as [$record, $days, $referrer]) {
@@ -176,16 +242,42 @@ class SaasWorkspaceTest extends TestCase
         $this->getJson('/dashboard/analytics/export')->assertForbidden();
     }
 
+    public function test_analytics_explorer_includes_every_country_without_duplicate_filters(): void
+    {
+        $user = $this->account('pro');
+        $link = $this->link($user);
+        for ($index = 1; $index <= 18; $index++) {
+            DB::table('link_clicks')->insert([
+                'link_id' => $link->id,
+                'country' => sprintf('Country %02d', $index),
+                'created_at' => now(),
+            ]);
+        }
+
+        $this->actingAs($user)->get('/dashboard/analytics')
+            ->assertOk()
+            ->assertSee('Explore all 18 countries')
+            ->assertSee('Country 18')
+            ->assertDontSee('class="analytics-filter-panel"', false);
+
+        $user->forceFill(['is_admin' => true])->save();
+        $this->actingAs($user)->get('/admin/analytics')
+            ->assertOk()
+            ->assertSee('Explore all 18 countries')
+            ->assertSee('Country 18')
+            ->assertSee('class="analytics-filter-panel"', false);
+    }
+
     public function test_bulk_reports_individual_failures_without_discarding_successes(): void
     {
-        $this->actingAs($this->account('growth'))->post('/dashboard/bulk', ['urls' => "https://example.com/one\nnot-a-url\nhttps://example.com/two", 'campaign' => 'Batch'])->assertRedirect('/dashboard/bulk')->assertSessionHas('bulk_results', function ($rows) { return count($rows) === 3 && isset($rows[0]['short_url'], $rows[1]['error'], $rows[2]['short_url']); });
+        $this->actingAs($this->account('pro'))->post('/dashboard/bulk', ['urls' => "https://example.com/one\nnot-a-url\nhttps://example.com/two", 'campaign' => 'Batch'])->assertRedirect('/dashboard/bulk')->assertSessionHas('bulk_results', function ($rows) { return count($rows) === 3 && isset($rows[0]['short_url'], $rows[1]['error'], $rows[2]['short_url']); });
         $this->assertDatabaseCount('links', 2);
-        $this->actingAs($this->account('creator'))->postJson('/dashboard/bulk', ['urls' => 'https://example.com'])->assertForbidden();
+        $this->actingAs($this->account())->postJson('/dashboard/bulk', ['urls' => 'https://example.com'])->assertForbidden();
     }
 
     public function test_api_is_scoped_quota_limited_and_revocable(): void
     {
-        $user = $this->account('growth');
+        $user = $this->account('pro');
         $token = $user->createToken('links:automation', ['links:read', 'links:write']);
         $headers = ['Authorization' => 'Bearer ' . $token->plainTextToken];
         $other = $this->link($this->account());
@@ -193,7 +285,7 @@ class SaasWorkspaceTest extends TestCase
         $created = $this->postJson('/api/v1/links', ['url' => 'https://example.com/api', 'password' => 'secret-password'], $headers)->assertCreated()->assertJsonPath('data.password_protected', true);
         $this->assertArrayNotHasKey('password_hash', $created->json('data'));
         $this->assertDatabaseHas('api_link_usage', ['user_id' => $user->id, 'created_count' => 1]);
-        config(['plans.tiers.growth.api_monthly_limit' => 1]);
+        config(['plans.tiers.pro.api_monthly_limit' => 1]);
         $user->links()->delete();
         $this->postJson('/api/v1/links', ['url' => 'https://example.com/second'], $headers)->assertStatus(429);
         $user->subscriptions()->update(['status' => 'expired']);
@@ -205,7 +297,7 @@ class SaasWorkspaceTest extends TestCase
 
     public function test_read_only_api_key_cannot_create(): void
     {
-        $user = $this->account('growth');
+        $user = $this->account('pro');
         $key = $user->createToken('links:readonly', ['links:read']);
         $this->postJson('/api/v1/links', ['url' => 'https://example.com'], ['Authorization' => 'Bearer ' . $key->plainTextToken])->assertForbidden();
         $this->assertDatabaseCount('links', 0);

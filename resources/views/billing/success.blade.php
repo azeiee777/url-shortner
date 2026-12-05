@@ -20,7 +20,7 @@
                 <a class="ui-btn ui-btn-primary mt-2" href="{{ route('dashboard') }}">Open dashboard <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
             @else
                 <h2>Waiting for confirmation</h2>
-                <p>If you completed payment, your plan updates after the payment provider confirms it. This may take a moment. You can keep using your Free account while you wait.</p>
+                <p>If you completed payment, your plan and founding spot update after the payment provider confirms the purchase. This may take a moment. You can keep using your Free account while you wait.</p>
                 <a class="ui-btn ui-btn-primary mt-2" href="{{ route('billing.manage') }}">Check billing status <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
                 <p class="small mt-4 mb-0">Payment incomplete? <a href="{{ route('pricing') }}">Return to plans</a>. If you were charged and your plan has not updated, <a href="{{ route('contact') }}">contact support</a> before paying again.</p>
             @endif

@@ -13,7 +13,7 @@ class AdminMiddleware
     public function handle(Request $request, Closure $next)
     {
         if (!auth()->check() || !auth()->user()->is_admin) {
-            return redirect('/')->with('error', 'You do not have permission to access this area.');
+            return redirect()->route(auth()->check() ? 'dashboard' : 'login')->with('error', 'You do not have permission to access this area.');
         }
 
         return $next($request);

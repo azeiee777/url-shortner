@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'email_verification' => [
+        'enabled' => env('EMAIL_VERIFICATION_ENABLED', false),
+        'cleanup_enabled' => env('EMAIL_VERIFICATION_CLEANUP_ENABLED', false),
+    ],
+    'site_analytics' => ['enabled' => env('SITE_ANALYTICS_ENABLED', true)],
     /*
     |--------------------------------------------------------------------------
     | Third Party Services
@@ -34,9 +39,13 @@ return [
     ],
 
     'dodo' => [
+        'checkout_enabled' => env('DODO_CHECKOUT_ENABLED', true),
         'api_key' => env('DODO_PAYMENTS_API_KEY'),
         'webhook_key' => env('DODO_PAYMENTS_WEBHOOK_KEY'),
         'base_url' => env('DODO_PAYMENTS_BASE_URL', 'https://test.dodopayments.com'),
+        'pro_monthly_product_id' => env('DODO_PRO_MONTHLY_PRODUCT_ID'),
+        'pro_monthly_legacy_product_id' => env('DODO_PRO_MONTHLY_LEGACY_PRODUCT_ID'),
+        'pro_lifetime_product_id' => env('DODO_PRO_LIFETIME_PRODUCT_ID'),
         'creator_product_id' => env('DODO_CREATOR_PRODUCT_ID'),
         'growth_product_id' => env('DODO_GROWTH_PRODUCT_ID'),
         'agency_product_id' => env('DODO_AGENCY_PRODUCT_ID'),

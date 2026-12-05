@@ -15,6 +15,10 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
+        $schedule->command('accounts:prune-unverified --execute')->dailyAt('02:10')->withoutOverlapping()
+            ->when(fn () => config('services.email_verification.enabled', false) && config('services.email_verification.cleanup_enabled', false));
+        $schedule->command('accounts:remind-unverified')->dailyAt('09:00')->withoutOverlapping()
+            ->when(fn () => config('services.email_verification.enabled', false));
         $schedule->command('billing:reconcile')->everyTenMinutes()->withoutOverlapping(120)
             ->when(fn () => (bool) config('services.dodo.api_key'))
             ->onFailure(fn () => \Illuminate\Support\Facades\Log::error('Scheduled billing reconciliation needs attention.'));

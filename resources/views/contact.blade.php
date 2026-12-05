@@ -47,10 +47,10 @@
             </div>
             <div class="col-lg-7">
                 <p class="ui-eyebrow">A quick answer might help</p>
-                <details class="ui-faq" open><summary>Can I edit or delete a short link?</summary><p>You can delete links owned by your account from the dashboard. Creator and Growth can also change destinations, set passwords, and add expiry dates. Guest links are not automatically assigned to a new account.</p></details>
+                <details class="ui-faq" open><summary>Can I edit or delete a short link?</summary><p>You can delete links owned by your account from the dashboard. Pro can also change destinations, set passwords, and add expiry dates. Guest links are not automatically assigned to a new account.</p></details>
                 <details class="ui-faq"><summary>How do I cancel my subscription?</summary><p>Sign in, open <a href="{{ route('billing.manage') }}">Billing &amp; plan</a>, and use the billing portal to cancel renewal. Paid access continues until the end of the confirmed paid period. For payment questions, <a href="{{ route('refunds') }}">read our refund information</a> or email us.</p></details>
                 <details class="ui-faq"><summary>I paid but my account still shows Free.</summary><p>Payment confirmation can take a moment. Refresh your billing page. If the charge completed and the plan is still missing, send your receipt or payment ID and account email. Do not submit another payment while we check.</p></details>
-                <details class="ui-faq"><summary>Is there an API?</summary><p>Growth includes API access and 1,000 API link creations per month. You can create and revoke your keys from your account. Keep keys private and revoke any key you suspect was exposed.</p></details>
+                <details class="ui-faq"><summary>Is there an API?</summary><p>Pro includes API access and 1,000 API link creations per month. You can create and revoke your keys from your account. Keep keys private and revoke any key you suspect was exposed.</p></details>
                 <details class="ui-faq"><summary>How do I make a privacy request?</summary><p>Email us from the address associated with your account. Describe the data or account involved and the request you want us to review. See our <a href="{{ route('privacy') }}">privacy policy</a> for details about the data we process.</p></details>
             </div>
         </div>

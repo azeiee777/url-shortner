@@ -32,6 +32,7 @@ class Subscription extends Model
     public function isActive(): bool
     {
         return in_array($this->status, ['active', 'cancelled'], true)
-            && $this->current_period_ends_at && $this->current_period_ends_at->isFuture();
+            && (($this->billing_interval === 'lifetime' && $this->current_period_ends_at === null)
+                || ($this->current_period_ends_at && $this->current_period_ends_at->isFuture()));
     }
 }

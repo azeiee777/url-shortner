@@ -35,7 +35,9 @@ if (PHP_SAPI === 'cli') {
     if (!file_exists($previewDatabase)) { touch($previewDatabase); }
     \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
     \Illuminate\Support\Facades\DB::beginTransaction();
-    foreach (['free', 'creator', 'growth'] as $plan) {
+    $admin = \App\Models\User::firstOrCreate(['email' => 'admin@preview.test'], ['name' => 'Preview Administrator', 'password' => \Illuminate\Support\Facades\Hash::make('preview-only-password')]);
+    $admin->forceFill(['is_admin' => true])->save();
+    foreach (['free', 'pro'] as $plan) {
         $user = \App\Models\User::firstOrCreate(['email' => $plan . '@preview.test'], ['name' => 'Alex Morgan', 'password' => \Illuminate\Support\Facades\Hash::make('preview-only-password')]);
         if ($plan !== 'free') {
             \App\Models\Subscription::updateOrCreate(['user_id' => $user->id, 'provider_subscription_id' => 'preview_' . $plan], ['plan' => $plan, 'status' => 'active', 'current_period_ends_at' => now()->addMonth(), 'billing_interval' => 'monthly']);
@@ -52,8 +54,18 @@ if (PHP_SAPI === 'cli') {
             }
         }
     }
+    $geographyLink = \App\Models\Link::firstOrCreate(['shortened_url' => 'preview-geography'], ['user_id' => $admin->id, 'url' => 'https://example.com/geography']);
+    if (!\App\Models\LinkClick::where('link_id', $geographyLink->id)->exists()) {
+        foreach (['Japan', 'Nigeria', 'South Africa', 'Brazil', 'Germany', 'France', 'Canada', 'Australia', 'Singapore', 'South Korea'] as $index => $country) {
+            for ($click = 0; $click <= $index; $click++) {
+                \Illuminate\Support\Facades\DB::table('link_clicks')->insert(['link_id' => $geographyLink->id, 'country' => $country, 'device' => 'desktop', 'browser' => 'Firefox', 'os' => 'Windows', 'referrer' => 'https://example.com/campaign-' . $index, 'created_at' => now()->subDays($index)]);
+            }
+        }
+    }
+    \App\Models\UnsafeUrl::firstOrCreate(['url' => 'https://paypal-login.example.com/a-long-destination-for-review?campaign=sample'], ['user_id' => $admin->id, 'reason' => 'Possible brand impersonation detected (paypal)', 'source' => 'local', 'status' => 'blocked', 'ip_address' => '2402:a00:192:2bbd:1530:37a7:9e4:ead7']);
+    \App\Models\UnsafeUrl::firstOrCreate(['url' => 'https://example.com/reviewed-destination'], ['reason' => 'Detected as unsafe by Google Safe Browsing', 'source' => 'google', 'status' => 'blocked', 'ip_address' => '203.0.113.10']);
     \Illuminate\Support\Facades\DB::commit();
-    echo "Isolated preview prepared. Accounts: free@preview.test, creator@preview.test, growth@preview.test. Password: preview-only-password\n";
+    echo "Isolated preview prepared. Accounts: free@preview.test, pro@preview.test. Password: preview-only-password\n";
     exit;
 }
 if (!file_exists($previewDatabase)) { http_response_code(503); echo 'Run php scripts/preview.php seed first.'; exit; }

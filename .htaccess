@@ -1,3 +1,10 @@
+AddHandler application/x-lsphp83 .php
+
+# Hostinger supplies its own CSP after PHP; keep the application protections here too.
+<IfModule mod_headers.c>
+    Header always set Content-Security-Policy "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
+</IfModule>
+
 <IfModule mod_rewrite.c>
 <IfModule mod_negotiation.c>
     Options -MultiViews

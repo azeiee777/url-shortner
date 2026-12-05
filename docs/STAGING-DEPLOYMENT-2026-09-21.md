@@ -3,6 +3,12 @@
 Status: application deployed at https://staging.tinyurls.in/; payment acceptance
 and hosting stability are **not complete**. Production was not deployed or migrated.
 
+Update: pricing has since been simplified to Free, Pro Monthly (USD 2/month)
+and Pro Lifetime (USD 10 one-time). Current billing readiness expects only
+`DODO_PRO_MONTHLY_PRODUCT_ID` and `DODO_PRO_LIFETIME_PRODUCT_ID`; older
+Creator/Growth references below describe the original staging snapshot and are
+legacy context, not the current launch configuration.
+
 ## Environment
 
 - Independent Hostinger PHP/HTML website; web and application CLI PHP 8.3.33.
@@ -56,11 +62,11 @@ and hosting stability are **not complete**. Production was not deployed or migra
 
 ## Incomplete acceptance items
 
-1. Dodo sandbox API/webhook keys and four product IDs are absent. Billing readiness
-   correctly reports action required for Creator monthly/yearly and Growth
-   monthly/yearly. Checkout remains disabled. Expected USD prices: 5/month,
-   49/year, 12/month and 119/year respectively. No provider payment, activation,
-   renewal, cancellation, portal change or webhook delivery has been verified.
+1. Dodo sandbox API/webhook keys and the two current Pro product IDs are absent.
+   Billing readiness correctly reports action required for Pro monthly and Pro
+   lifetime. Checkout remains disabled. Expected founding USD prices: 2/month recurring
+   and 10 one-time. No provider payment, activation, renewal, cancellation,
+   lifetime refund, portal change or webhook delivery has been verified.
 2. Submitted an every-minute custom Hostinger cron job:
    `/opt/alt/php83/usr/bin/php /home/u481666576/domains/staging.tinyurls.in/app/artisan schedule:run`.
    Save was submitted, but the persisted job list could not be verified because

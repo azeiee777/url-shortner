@@ -16,8 +16,8 @@
         @else
             <a class="house-ad" href="{{ route('pricing') }}">
                 <span class="house-ad-icon"><i class="fas fa-sliders" aria-hidden="true"></i></span>
-                <span><span class="house-ad-label">WHEN YOUR LINKS BECOME YOUR WORK</span><strong>A little more control goes a long way.</strong><span>Edit destinations, protect links and go ad-free. Creator from ${{ config('plans.tiers.creator.monthly') }}/month.</span></span>
-                <span class="house-ad-cta">Meet Creator <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                <span><span class="house-ad-label">FOUNDING PRO OFFERS · WHILE SPOTS REMAIN</span><strong>A little more control goes a long way.</strong><span>Edit destinations, protect links and go ad-free. ${{ config('plans.tiers.pro.monthly') }}/month for the first 100, or ${{ config('plans.tiers.pro.lifetime') }} lifetime for the first 50.</span></span>
+                <span class="house-ad-cta">Meet Pro <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
             </a>
         @endif
     </div>

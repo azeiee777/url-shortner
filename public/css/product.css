@@ -134,6 +134,16 @@ button,input,select,textarea { font:inherit; }
 .plan-card .ui-checklist { border-top: 1px solid #ebe5f0; margin-top: 23px; padding-top: 18px; flex: 1; }
 .plan-card .plan-fit { font-size: .77rem; color: #73647e; margin: 20px 0 0; }
 .plan-recommended { color: #6941c7; font-size: .7rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.founder-hero-note { display: inline-block; max-width: 690px; margin: 0 auto 8px; padding: 11px 17px; border: 1px solid rgba(204,186,255,.3); border-radius: 14px; background: rgba(167,135,232,.12); color: #f4ebff; font-size: .83rem; font-weight: 650; line-height: 1.5; }
+.founder-meter { display: grid; gap: 4px; margin: 0 0 18px; padding: 12px 14px; border: 1px solid #e5dcf8; border-radius: 13px; background: #faf7ff; }
+.founder-meter strong { color: #4e2f99; font-size: .78rem; line-height: 1.35; font-weight: 800; }
+.founder-meter span { color: #756887; font-size: .68rem; line-height: 1.4; }
+.founder-checkout-note { margin: 10px 0 0; color: #786b86; font-size: .72rem; line-height: 1.45; }
+.home-plan .founder-meter { flex: 0 0 auto; margin-bottom: 16px; }
+.home-plan .founder-meter strong { font-size: .76rem; }
+.founder-billing-banner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 20px; padding: 20px 22px; border: 1px solid #dacdf6; border-radius: 17px; background: linear-gradient(120deg,#f4edff,#fff); }
+.founder-billing-banner strong { display: block; color: #39276c; font-size: 1rem; }
+.founder-billing-banner p { margin: 5px 0 0; color: #695d79; font-size: .83rem; }
 .plan-comparison { width: 100%; border-collapse: collapse; font-size: .86rem; }
 .plan-comparison caption { color: #655d70; font-size: .8rem; padding-top: 16px; }
 .plan-comparison th, .plan-comparison td { padding: 17px 20px; border-bottom: 1px solid #e9e4ef; text-align: center; }

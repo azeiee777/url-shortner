@@ -27,6 +27,7 @@ class ReconcileSubscriptions extends Command
         }
         $failed = $checked = 0;
         Subscription::where('provider', 'dodo')->whereNotNull('provider_subscription_id')
+            ->where(fn ($query) => $query->whereNull('billing_interval')->orWhere('billing_interval', '!=', 'lifetime'))
             ->when($id !== null, fn ($query) => $query->whereKey($id))
             ->chunkById(50, function ($subscriptions) use ($dodo, $synchronizer, &$failed, &$checked) {
                 foreach ($subscriptions as $subscription) {

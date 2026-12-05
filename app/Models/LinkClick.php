@@ -25,6 +25,9 @@ class LinkClick extends Model
      */
     protected $fillable = [
         'link_id',
+        'viewer_user_id',
+        'destination_url',
+        'viewer_user_id',
         'ip_address',
         'user_agent',
         'referrer',

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\LinkClick;
+use App\Support\DashboardDateRange;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,8 +21,19 @@ class DashboardController extends Controller
     {
         $request->validate(['q' => 'nullable|string|max:200', 'campaign' => 'nullable|string|max:120']);
         $user = $request->user();
+        $dateRange = DashboardDateRange::fromRequest($request);
+        $datedLinks = DashboardDateRange::apply($user->links(), $dateRange);
+        $datedQrCodes = DashboardDateRange::apply($user->qrCodes(), $dateRange);
+        $dashboardStats = [
+            'links' => (clone $datedLinks)->count(),
+            'qr' => (clone $datedQrCodes)->count(),
+            'today' => (clone $datedLinks)->whereDate('created_at', today())->count()
+                + (clone $datedQrCodes)->whereDate('created_at', today())->count(),
+            'week' => (clone $datedLinks)->where('created_at', '>=', now()->startOfWeek(Carbon::MONDAY))->count()
+                + (clone $datedQrCodes)->where('created_at', '>=', now()->startOfWeek(Carbon::MONDAY))->count(),
+        ];
         $tab = $request->query('tab') === 'qr' ? 'qr' : 'links';
-        $query = $user->links();
+        $query = clone $datedLinks;
         if ($request->filled('q')) {
             $search = $request->query('q');
             $query->where(function ($query) use ($search) {
@@ -34,10 +46,10 @@ class DashboardController extends Controller
             $query->where('campaign', $request->query('campaign'));
         }
         $links = $query->paginate(15, ['*'], 'links_page')->withQueryString();
-        $qrCodes = $user->qrCodes()->paginate(15, ['*'], 'qr_page')->withQueryString();
+        $qrCodes = $datedQrCodes->paginate(15, ['*'], 'qr_page')->withQueryString();
         $campaigns = $this->campaigns($user);
 
-        return view('dashboard.index', compact('user', 'links', 'qrCodes', 'tab', 'campaigns'));
+        return view('dashboard.index', compact('user', 'links', 'qrCodes', 'tab', 'campaigns', 'dateRange', 'dashboardStats'));
     }
 
     public function deleteLink($id)
@@ -148,9 +160,11 @@ class DashboardController extends Controller
             }
             $clicks->push($count);
         }
-        $breakdown = function ($column) use ($query) {
-            return (clone $query)->select($column, DB::raw('count(*) as count'))
-                ->whereNotNull($column)->groupBy($column)->orderByDesc('count')->limit(10)->get();
+        $breakdown = function ($column, ?int $limit = 10) use ($query) {
+            $grouped = (clone $query)->select($column, DB::raw('count(*) as count'))
+                ->whereNotNull($column)->groupBy($column)->orderByDesc('count');
+
+            return ($limit === null ? $grouped : $grouped->limit($limit))->get();
         };
         // Normalize in a derived table so strict MariaDB/MySQL groups an actual
         // column, not an expression whose alias collides with the source column.
@@ -163,7 +177,7 @@ class DashboardController extends Controller
         return [
             'totalClicks' => (clone $query)->count(), 'chartDates' => $dates, 'chartClicks' => $clicks,
             'rangeDays' => $days, 'chartInterval' => $step === 7 ? 'Weekly totals' : 'Daily totals',
-            'countries' => $breakdown('country'), 'browsers' => $breakdown('browser'),
+            'countries' => $breakdown('country', null), 'browsers' => $breakdown('browser'),
             'os' => $breakdown('os'), 'devices' => $breakdown('device'), 'referrers' => $referrers,
         ];
     }

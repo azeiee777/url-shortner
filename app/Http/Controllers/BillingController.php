@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\DodoPaymentsService;
 use App\Services\DodoSubscriptionSynchronizer;
+use App\Services\FoundingOffers;
 use App\Models\BillingCheckout;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,23 +14,25 @@ use RuntimeException;
 
 class BillingController extends Controller
 {
-    public function pricing(DodoPaymentsService $dodo)
+    public function pricing(DodoPaymentsService $dodo, FoundingOffers $foundingOffers)
     {
         $checkoutAvailability = [];
-        foreach (['creator', 'growth'] as $plan) {
-            foreach (['monthly', 'yearly'] as $interval) {
+        $offerStatus = [];
+        foreach (config('plans.sellable', []) as $plan) {
+            foreach (config('plans.billable_intervals', []) as $interval) {
                 $checkoutAvailability[$plan][$interval] = $dodo->checkoutAvailable($plan, $interval);
+                $offerStatus[$interval] = $foundingOffers->status($interval);
             }
         }
 
-        return view('billing.pricing', compact('checkoutAvailability'));
+        return view('billing.pricing', compact('checkoutAvailability', 'offerStatus'));
     }
 
     public function checkout(Request $request, DodoPaymentsService $dodo)
     {
         $validated = $request->validate([
-            'plan' => 'required|in:creator,growth',
-            'interval' => 'required|in:monthly,yearly',
+            'plan' => 'required|in:pro',
+            'interval' => 'required|in:monthly,lifetime',
         ]);
 
         if (Auth::user()->isPro()) {
@@ -48,16 +51,21 @@ class BillingController extends Controller
         return view('billing.success');
     }
 
-    public function manage(DodoPaymentsService $dodo)
+    public function manage(DodoPaymentsService $dodo, FoundingOffers $foundingOffers)
     {
         $subscription = Schema::hasTable('subscriptions')
             ? (Auth::user()->activeSubscription()->first() ?? Auth::user()->subscriptions()->first()) : null;
         $portalAvailable = $subscription && $subscription->provider_customer_id && $dodo->portalAvailable();
 
-        $refreshAvailable = $dodo->portalAvailable() && ($subscription?->provider_subscription_id
+        $refreshAvailable = $dodo->portalAvailable() && (($subscription?->provider_subscription_id && $subscription?->billing_interval !== 'lifetime')
             || (Schema::hasTable('billing_checkouts') && BillingCheckout::where('user_id', Auth::id())->whereNotNull('provider_session_id')->exists()));
 
-        return view('billing.manage', compact('subscription', 'portalAvailable', 'refreshAvailable'));
+        $offerStatus = [
+            'monthly' => $foundingOffers->status('monthly'),
+            'lifetime' => $foundingOffers->status('lifetime'),
+        ];
+
+        return view('billing.manage', compact('subscription', 'portalAvailable', 'refreshAvailable', 'offerStatus'));
     }
 
     public function portal(DodoPaymentsService $dodo)

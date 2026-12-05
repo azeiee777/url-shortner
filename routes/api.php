@@ -15,11 +15,12 @@ use App\Http\Controllers\LinkApiController;
 |
 */
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+Route::middleware(['auth:sanctum', 'account.verified'])->get('/user', function (Request $request) {
+    abort_if($request->user()->is_banned, 403, 'This account is disabled.');
     return $request->user();
 });
 
-Route::prefix('v1')->middleware(['auth:sanctum', 'throttle:api-links'])->group(function () {
+Route::prefix('v1')->middleware(['auth:sanctum', \App\Http\Middleware\RecordSecurityVisit::class, 'account.verified', 'throttle:api-links'])->group(function () {
     Route::get('/links', [LinkApiController::class, 'index']);
     Route::post('/links', [LinkApiController::class, 'store']);
     Route::get('/links/{id}', [LinkApiController::class, 'show']);

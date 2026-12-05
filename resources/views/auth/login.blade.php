@@ -243,12 +243,7 @@
 
                         <!-- Remember + Forgot -->
                         <div class="remember-row mb-4">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="remember" id="remember">
-                                <label class="form-check-label" for="remember" style="font-size:0.9rem; color:#52525B;">
-                                    Remember me
-                                </label>
-                            </div>
+                            <span style="font-size:.8rem;color:#71717a">Auto sign-out after inactivity</span>
                             <a href="{{ route('password.request') }}" class="auth-link" style="font-size:0.9rem;">
                                 Forgot password?
                             </a>

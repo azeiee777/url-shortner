@@ -67,22 +67,22 @@ class StagingReadinessTest extends TestCase
             'services.dodo.webhook_key' => 'dummy']);
         Http::preventStrayRequests();
         $responses = [];
-        foreach (['creator', 'growth'] as $plan) {
-            foreach (['monthly', 'yearly'] as $interval) {
-                $product = "p_{$plan}_{$interval}";
-                config(["services.dodo.{$plan}_{$interval}_product_id" => $product]);
-                $responses['https://live.dodopayments.com/products/' . $product] = Http::response([
-                    'product_id' => $product, 'is_recurring' => true,
-                    'price' => ['type' => 'recurring_price', 'currency' => 'USD', 'price' => (int) (config("plans.tiers.$plan.$interval") * 100),
-                        'payment_frequency_count' => 1, 'payment_frequency_interval' => $interval === 'yearly' ? 'Year' : 'Month', 'trial_period_days' => 0],
-                ]);
-            }
+        foreach (config('plans.billable_intervals') as $interval) {
+            $product = "p_pro_{$interval}";
+            config(["services.dodo.pro_{$interval}_product_id" => $product]);
+            $responses['https://live.dodopayments.com/products/' . $product] = Http::response([
+                'product_id' => $product, 'is_recurring' => $interval !== 'lifetime',
+                'price' => $interval === 'lifetime'
+                    ? ['type' => 'one_time_price', 'currency' => 'USD', 'price' => (int) (config("plans.tiers.pro.$interval") * 100)]
+                    : ['type' => 'recurring_price', 'currency' => 'USD', 'price' => (int) (config("plans.tiers.pro.$interval") * 100),
+                        'payment_frequency_count' => 1, 'payment_frequency_interval' => 'Month', 'trial_period_days' => 0],
+            ]);
         }
         Http::fake($responses);
         $this->artisan('saas:check --billing --verify-products')->assertExitCode(0);
-        Http::assertSentCount(4);
+        Http::assertSentCount(2);
         Http::assertNotSent(fn ($request) => $request->method() !== 'GET');
-        config(['plans.tiers.creator.monthly' => 6]);
+        config(['plans.tiers.pro.monthly' => 6]);
         $this->artisan('saas:check --billing --verify-products')->assertExitCode(1);
         $this->assertDatabaseCount('subscriptions', 0);
     }

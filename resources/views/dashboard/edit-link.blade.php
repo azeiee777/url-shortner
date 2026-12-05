@@ -26,10 +26,10 @@
         <div class="tools-note mb-4"><i class="fas fa-check-circle me-1" aria-hidden="true"></i> If you move to Free later, existing password and expiry settings continue to work. You can always remove them.</div>
         <div class="tools-actions"><button class="btn-brand" type="submit"><i class="fas fa-check" aria-hidden="true"></i> Save link changes</button><a class="tools-button-secondary" href="{{ route('dashboard') }}">Cancel</a></div>
     @else
-        <div class="tools-panel"><h2>Your existing link keeps working.</h2><p class="tools-description">Destination editing, the campaign URL builder, and new access controls are included with Creator and Growth. Existing protections stay active on Free, and you can remove them here at any time.</p><p class="tools-help" style="overflow-wrap:anywhere">Current destination: {{ $link->url }}</p>
+        <div class="tools-panel"><h2>Your existing link keeps working.</h2><p class="tools-description">Destination editing, the campaign URL builder, and new access controls are included with Pro. Existing protections stay active on Free, and you can remove them here at any time.</p><p class="tools-help" style="overflow-wrap:anywhere">Current destination: {{ $link->url }}</p>
         @if($link->password_hash)<div class="mt-3"><label class="tools-checkbox-label"><input class="tools-checkbox" type="checkbox" name="remove_password" value="1">Remove the current password</label></div>@endif
         @if($link->expires_at)<div class="mt-3"><label class="tools-checkbox-label"><input class="tools-checkbox" type="checkbox" name="remove_expiry" value="1">Remove the expiry and keep this link active</label></div>@endif
-        <div class="tools-actions mt-4">@if($link->password_hash || $link->expires_at)<button class="btn-brand" type="submit">Remove selected restrictions</button>@endif<a class="tools-button-secondary" href="{{ route('pricing') }}">Explore Creator and Growth</a></div></div>
+        <div class="tools-actions mt-4">@if($link->password_hash || $link->expires_at)<button class="btn-brand" type="submit">Remove selected restrictions</button>@endif<a class="tools-button-secondary" href="{{ route('pricing') }}">Explore Pro</a></div></div>
     @endif
     </form>
 </div></div></section>

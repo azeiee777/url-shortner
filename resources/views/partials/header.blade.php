@@ -30,7 +30,9 @@
                     <a href="{{ route('login') }}" class="nav-signin">Sign in</a>
                     <a href="{{ route('register') }}" class="nav-start">Start for free <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
                 @else
-                    <a href="{{ route('dashboard') }}" class="nav-start">Workspace <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                    @if(auth()->user()->isAdmin())
+                        <a href="{{ route('admin.dashboard') }}" class="nav-signin nav-admin-link"><i class="fas fa-shield-halved" aria-hidden="true"></i> Admin</a>
+                    @endif
                     <div class="dropdown">
                         <button class="nav-account" type="button" id="userMenuBtn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="User menu">
                             <span>{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span><i class="fas fa-chevron-down" aria-hidden="true"></i>
@@ -39,6 +41,7 @@
                             <div class="nav-account-details"><strong>{{ auth()->user()->name }}</strong><small>{{ auth()->user()->email }}</small><span class="ui-badge mt-2">{{ ucfirst(auth()->user()->plan()) }} plan</span></div>
                             <a class="dropdown-item" href="{{ route('dashboard') }}"><i class="fas fa-layer-group" aria-hidden="true"></i> Your links</a>
                             <a class="dropdown-item" href="{{ route('dashboard.analytics') }}"><i class="fas fa-chart-line" aria-hidden="true"></i> Analytics</a>
+                            <a class="dropdown-item" href="{{ route('verification.notice') }}"><i class="fas fa-envelope" aria-hidden="true"></i> Email &amp; security</a>
                             <a class="dropdown-item" href="{{ route('billing.manage') }}"><i class="fas fa-credit-card" aria-hidden="true"></i> Billing &amp; plan</a>
                             <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="dropdown-item nav-signout"><i class="fas fa-arrow-right-from-bracket" aria-hidden="true"></i> Sign out</button></form>
                         </div>

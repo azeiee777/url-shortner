@@ -10,14 +10,6 @@ use App\Models\UnsafeUrl;
 class SafeUrl
 {
     /**
-     * Blocked TLDs commonly used for spam/abuse.
-     */
-    private static $blockedTlds = [
-        'tk', 'ml', 'ga', 'cf', 'gq', 'buzz', 'top', 'xyz',
-        'work', 'click', 'link', 'racing', 'download', 'stream',
-    ];
-
-    /**
      * Known URL shortener domains (prevents chaining).
      */
     private static $blockedShorteners = [
@@ -28,23 +20,12 @@ class SafeUrl
     ];
 
     /**
-     * Suspicious keywords in URLs (commonly used in phishing/malware).
-     */
-    private static $suspiciousKeywords = [
-        'hack', 'crack', 'warez', 'keygen', 'phishing', 'malware',
-        'exploit', 'trojan', 'ransomware', 'spyware', 'botnet',
-        'free-iphone', 'free-gift', 'you-won', 'claim-prize',
-        'account-verify', 'security-alert', 'confirm-identity',
-        'suspended-account', 'unusual-activity',
-    ];
-
-    /**
      * Protected brands for impersonation detection.
      * Key = keyword to match, Value = real domain that's allowed.
      */
     private static $protectedBrands = [
         'paypal'    => ['paypal.com'],
-        'google'    => ['google.com', 'google.co.in', 'googleapis.com', 'googlevideo.com'],
+        'google'    => ['google.com', 'google.co.in', 'googleapis.com', 'googlevideo.com', 'googleusercontent.com', 'share.google', 'goo.gl', 'gstatic.com'],
         'apple'     => ['apple.com', 'icloud.com'],
         'microsoft' => ['microsoft.com', 'live.com', 'outlook.com', 'office.com'],
         'amazon'    => ['amazon.com', 'amazon.in', 'amazonaws.com', 'aws.amazon.com'],
@@ -78,6 +59,18 @@ class SafeUrl
             return $structureCheck;
         }
 
+        // Mandatory fraud/APK policy cannot be overridden by an old approval.
+        $mandatory = \App\Services\LinkSafety::mandatoryPolicy((string) $url);
+        if (!$mandatory['safe']) {
+            self::logUnsafe($url, $mandatory['reason'], $userId, $ip, $agent, 'local');
+            return $mandatory;
+        }
+
+        // Admin approvals apply to the exact URL, after mandatory checks.
+        if (UnsafeUrl::isUnblocked($url)) {
+            return ['safe' => true, 'reason' => 'URL unblocked by an administrator'];
+        }
+
         // ── Layer 2: Local blocklist ──
         $blocklistCheck = self::checkBlocklist($url);
         if (!$blocklistCheck['safe']) {
@@ -99,7 +92,7 @@ class SafeUrl
     /**
      * Layer 1: Validate URL structure.
      */
-    private static function checkStructure($url)
+    public static function checkStructure($url)
     {
         // Basic URL format
         if (!filter_var($url, FILTER_VALIDATE_URL)) {
@@ -118,9 +111,16 @@ class SafeUrl
         }
 
         // Block IP-address based URLs (e.g., http://192.168.1.1/payload)
-        $host = parse_url($url, PHP_URL_HOST) ?? '';
-        if (filter_var($host, FILTER_VALIDATE_IP)) {
+        $host = rtrim(strtolower(parse_url($url, PHP_URL_HOST) ?? ''), '.');
+        if (parse_url($url, PHP_URL_USER) !== null || parse_url($url, PHP_URL_PASS) !== null) {
+            return ['safe' => false, 'reason' => 'URLs containing login credentials are not allowed'];
+        }
+        if (filter_var(trim($host, '[]'), FILTER_VALIDATE_IP)
+            || preg_match('/^(?:0x[0-9a-f]+|[0-9]+)(?:\.(?:0x[0-9a-f]+|[0-9]+))*$/i', $host)) {
             return ['safe' => false, 'reason' => 'IP-address based URLs are not allowed'];
+        }
+        if (!str_contains($host, '.') || preg_match('/\.(localhost|local|internal|test|invalid)$/i', $host)) {
+            return ['safe' => false, 'reason' => 'Use a public website address'];
         }
 
         // Block excessive subdomains (more than 4 levels: a.b.c.d.example.com)
@@ -137,17 +137,12 @@ class SafeUrl
      */
     private static function checkBlocklist($url)
     {
-        $host = strtolower(parse_url($url, PHP_URL_HOST) ?? '');
+        $host = rtrim(strtolower(parse_url($url, PHP_URL_HOST) ?? ''), '.');
         $path = strtolower(parse_url($url, PHP_URL_PATH) ?? '');
 
-        // Check TLD
-        $tld = pathinfo($host, PATHINFO_EXTENSION);
-        // More robust TLD extraction for multi-dot domains
-        $hostParts = explode('.', $host);
-        $tld = end($hostParts);
-
-        if (in_array($tld, self::$blockedTlds)) {
-            return ['safe' => false, 'reason' => "URLs with .{$tld} domain are not allowed"];
+        // Official Google product-sharing links are destinations, not generic shortener chains.
+        if (in_array($host, ['maps.app.goo.gl', 'photos.app.goo.gl'], true)) {
+            return ['safe' => true, 'reason' => 'Product sharing URL'];
         }
 
         // Check shortener chaining
@@ -157,14 +152,7 @@ class SafeUrl
             }
         }
 
-        // Check suspicious keywords in full URL
-        $fullUrl = strtolower($url);
-        foreach (self::$suspiciousKeywords as $keyword) {
-            if (str_contains($fullUrl, $keyword)) {
-                return ['safe' => false, 'reason' => "URL contains suspicious content"];
-            }
-        }
-
+        // A TLD or a word in a destination/path alone does not establish abuse.
         return ['safe' => true, 'reason' => 'Blocklist passed'];
     }
 
@@ -173,7 +161,7 @@ class SafeUrl
      */
     private static function checkBrandImpersonation($url)
     {
-        $host = strtolower(parse_url($url, PHP_URL_HOST) ?? '');
+        $host = rtrim(strtolower(parse_url($url, PHP_URL_HOST) ?? ''), '.');
 
         foreach (self::$protectedBrands as $brand => $realDomains) {
             // Check if the domain contains the brand name
@@ -187,18 +175,12 @@ class SafeUrl
                     }
                 }
 
-                // If contains brand name but isn't the real domain → impersonation
-                if (!$isReal && !empty($realDomains)) {
+                // Require both a protected-brand token and a phishing lure in the host.
+                // Generic login/bank subdomains and words in articles are not evidence.
+                $labels = preg_split('/[.\\-]/', $host);
+                $hasLure = (bool) preg_match('/(?:^|[.\\-])(login|verify|verification|secure|account|support)(?:[.\\-]|$)/', $host);
+                if (!$isReal && !empty($realDomains) && in_array($brand, $labels, true) && $hasLure) {
                     return ['safe' => false, 'reason' => "Possible brand impersonation detected ({$brand})"];
-                }
-
-                // For generic keywords like "bank", "login" — only flag if in subdomain
-                if (empty($realDomains)) {
-                    // Only flag if brand keyword is in a subdomain pattern like "bank-login.evil.com"
-                    $hostWithoutTld = implode('.', array_slice(explode('.', $host), 0, -1));
-                    if (str_contains($hostWithoutTld, $brand) && count(explode('.', $host)) > 2) {
-                        return ['safe' => false, 'reason' => "Suspicious domain pattern detected"];
-                    }
                 }
             }
         }
@@ -233,7 +215,7 @@ class SafeUrl
             ]);
 
             if ($response->failed()) {
-                Log::error('Google Safe Browsing API error', ['url' => $url, 'response' => $response->body()]);
+                Log::error('Google Safe Browsing API error', ['status' => $response->status()]);
                 return ['safe' => true, 'reason' => 'API call failed, unable to verify safety'];
             }
 
@@ -245,7 +227,7 @@ class SafeUrl
             return ['safe' => true, 'reason' => 'URL passed all safety checks'];
 
         } catch (\Exception $e) {
-            Log::error('Safe URL Check Exception', ['error' => $e->getMessage()]);
+            Log::error('Safe URL Check Exception', ['exception' => $e::class]);
             return ['safe' => true, 'reason' => 'Error while checking URL safety'];
         }
     }
@@ -266,7 +248,7 @@ class SafeUrl
                 'status'     => 'blocked'
             ]);
         } catch (\Exception $e) {
-            Log::error('Failed to log unsafe URL', ['error' => $e->getMessage()]);
+            Log::error('Failed to log unsafe URL', ['exception' => $e::class]);
         }
     }
 }

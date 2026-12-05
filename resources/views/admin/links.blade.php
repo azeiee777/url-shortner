@@ -4,14 +4,14 @@
 @section('breadcrumb', 'Admin / Links')
 
 @section('content')
-<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+<div class="admin-section-heading">
     <div>
         <h2 style="font-size:1.15rem; font-weight:700;">All Links</h2>
         <p style="font-size:0.82rem; color:#9ca3af;">{{ $links->total() }} link{{ $links->total() !== 1 ? 's' : '' }} across all users</p>
     </div>
-    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+    <div class="admin-filter-actions">
         <form action="{{ route('admin.links') }}" method="GET" class="admin-search">
-            <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Search URL or alias…">
+            <input type="search" name="search" value="{{ $search ?? '' }}" placeholder="Search URL or alias…" aria-label="Search links by URL or alias">
             <input type="hidden" name="sort" value="{{ $sort ?? 'latest' }}">
             <button type="submit"><i class="fas fa-search"></i> Search</button>
             @if($search)
@@ -32,6 +32,7 @@
 </div>
 
 <div class="admin-table-card">
+    <div class="admin-table-responsive">
     <table class="admin-table">
         <thead>
             <tr>
@@ -70,8 +71,9 @@
                 </td>
                 <td style="font-size:0.82rem; color:#9ca3af;">{{ $link->created_at->format('d M Y') }}</td>
                 <td>
-                    <button class="btn-admin btn-admin-danger" onclick="openDeleteModal({{ $link->id }}, '/{{ $link->shortened_url }}')">
-                        <i class="fas fa-trash"></i> Delete
+                    @include('admin.partials.link-analytics-action')
+                    <button type="button" class="admin-icon-action delete" title="Delete link" aria-label="Delete link" data-delete-link data-action="{{ route('admin.link.delete', $link->id) }}" data-link-name="/{{ $link->shortened_url }}">
+                        <i class="fas fa-trash" aria-hidden="true"></i>
                     </button>
                 </td>
             </tr>
@@ -85,22 +87,24 @@
             @endforelse
         </tbody>
     </table>
+    </div>
 
-    @if($links->hasPages())
+    @if ($links->total() > 0)
         <div class="admin-pagination">{{ $links->links() }}</div>
     @endif
 </div>
 
 <!-- Delete Modal -->
-<div class="delete-modal-bg" id="deleteModal">
+<div class="delete-modal-bg" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle" aria-describedby="deleteModalDescription" tabindex="-1">
     <div class="delete-modal">
-        <h3><i class="fas fa-trash" style="color:#ef4444;"></i> Delete Link</h3>
-        <p>Are you sure you want to delete <strong id="deleteLinkName"></strong>? This action cannot be undone.</p>
+        <h3 id="deleteModalTitle"><i class="fas fa-trash" style="color:#ef4444;" aria-hidden="true"></i> Delete Link</h3>
+        <p id="deleteModalDescription">Are you sure you want to delete <strong id="deleteLinkName"></strong>? This action cannot be undone.</p>
         <form id="deleteForm" method="POST">
             @csrf @method('DELETE')
-            <textarea name="reason" placeholder="Reason for deletion (required)…" required></textarea>
+            <label for="deleteReason">Reason for deletion</label>
+            <textarea id="deleteReason" name="reason" placeholder="Required, up to 500 characters" maxlength="500" required></textarea>
             <div class="delete-modal-actions">
-                <button type="button" class="btn-admin btn-admin-warning" onclick="closeDeleteModal()">Cancel</button>
+                <button type="button" class="btn-admin btn-admin-warning" data-close-delete>Cancel</button>
                 <button type="submit" class="btn-admin btn-admin-danger"><i class="fas fa-trash"></i> Delete</button>
             </div>
         </form>
@@ -109,17 +113,5 @@
 @endsection
 
 @section('scripts')
-<script>
-function openDeleteModal(id, name) {
-    document.getElementById('deleteLinkName').textContent = name;
-    document.getElementById('deleteForm').action = '/admin/links/' + id;
-    document.getElementById('deleteModal').classList.add('show');
-}
-function closeDeleteModal() {
-    document.getElementById('deleteModal').classList.remove('show');
-}
-document.getElementById('deleteModal').addEventListener('click', function(e) {
-    if (e.target === this) closeDeleteModal();
-});
-</script>
+<script src="{{ asset('js/admin-link-dialog.js') }}?v=20260928-1" defer></script>
 @endsection

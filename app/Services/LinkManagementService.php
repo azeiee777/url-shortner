@@ -17,7 +17,7 @@ class LinkManagementService
     public const UTM_FIELDS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
 
     // These paths belong to the application, so an alias here could never resolve.
-    public const RESERVED_ALIASES = ['about', 'admin', 'api', 'billing', 'celebration', 'contact', 'dashboard', 'forgot-password', 'login', 'logout', 'pricing', 'privacy-policy', 'register', 'reset-password', 'shorten', 'terms', 'terms-of-service', 'refund-policy', 'tools', 'storage', 'up'];
+    public const RESERVED_ALIASES = ['about', 'admin', 'api', 'billing', 'celebration', 'contact', 'dashboard', 'forgot-password', 'login', 'logout', 'pricing', 'privacy-policy', 'register', 'reset-password', 'session', 'shorten', 'terms', 'terms-of-service', 'refund-policy', 'tools', 'storage', 'up'];
 
     public function create(array $input, ?User $user = null, bool $advanced = false): Link
     {
@@ -37,11 +37,15 @@ class LinkManagementService
         for ($attempt = 0; $attempt < 5; $attempt++) {
             $attributes['shortened_url'] = !empty($data['alias']) ? $data['alias'] : Str::random(8);
             try {
-                return Link::create($attributes);
+                return \Illuminate\Support\Facades\DB::transaction(function () use ($attributes) {
+                    $link = Link::create($attributes);
+                    app(SecurityAudit::class)->record(request(), 'link.created', $link->id);
+                    return $link;
+                });
             } catch (QueryException $exception) {
                 // Concurrent requests can pass the uniqueness validation together.
                 if (!in_array((string) $exception->getCode(), ['23000', '23505'], true)
-                    || !Link::where('shortened_url', $attributes['shortened_url'])->exists()) {
+                    || !Link::withTrashed()->where('shortened_url', $attributes['shortened_url'])->exists()) {
                     throw $exception;
                 }
                 if (!empty($data['alias'])) {
@@ -82,13 +86,14 @@ class LinkManagementService
 
     private function controls(array $input, User $user, ?Link $link = null): array
     {
-        abort_unless($user->hasFeature('link_controls'), 403, 'Link controls are included with Creator and Growth.');
+        abort_unless($user->hasFeature('link_controls'), 403, 'Link controls are included with Pro.');
         $rules = [
             'url' => ['required', 'string', 'url', 'max:255'],
             'expires_at' => ['nullable', 'date'],
             'password' => ['nullable', 'string', 'min:8', 'max:100'],
             'remove_password' => ['sometimes', 'boolean'],
             'campaign' => ['nullable', 'string', 'max:80'],
+            'direct' => ['sometimes', 'boolean'],
         ];
         foreach (self::UTM_FIELDS as $field) {
             $rules[$field] = ['nullable', 'string', 'max:100'];
@@ -110,13 +115,18 @@ class LinkManagementService
             $attributes['password_hash'] = null;
         }
 
+        if (array_key_exists('direct', $data)) {
+            // Still subject to every safety check at redirect time; omitted keeps the current value.
+            $attributes['direct'] = (bool) $data['direct'];
+        }
+
         if (array_key_exists('campaign', $data)) {
-            abort_unless($user->hasFeature('campaigns'), 403, 'Campaign organization is included with Growth.');
+            abort_unless($user->hasFeature('campaigns'), 403, 'Campaign organization is included with Pro.');
             $attributes['campaign'] = isset($data['campaign']) ? trim($data['campaign']) : null;
             $attributes['campaign'] = $attributes['campaign'] ?: null;
         }
         if (array_intersect(array_keys($data), self::UTM_FIELDS)) {
-            abort_unless($user->hasFeature('utm_builder'), 403, 'Campaign URL building is included with Creator and Growth.');
+            abort_unless($user->hasFeature('utm_builder'), 403, 'Campaign URL building is included with Pro.');
             $attributes['url'] = $this->withUtm($data['url'], $data);
         }
 
@@ -152,8 +162,8 @@ class LinkManagementService
 
     private function validateDestination(string $url): void
     {
-        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
-        $appHost = strtolower((string) parse_url(config('app.url'), PHP_URL_HOST));
+        $host = rtrim(strtolower((string) parse_url($url, PHP_URL_HOST)), '.');
+        $appHost = rtrim(strtolower((string) parse_url(config('app.url'), PHP_URL_HOST)), '.');
         if ($host === $appHost || in_array($host, ['tinyurls.in', 'www.tinyurls.in'], true)) {
             throw ValidationException::withMessages(['url' => 'Use the original destination URL, rather than another TinyUrls link.']);
         }

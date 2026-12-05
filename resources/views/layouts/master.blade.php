@@ -25,9 +25,7 @@
           integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
 
     <!-- Font Awesome 6 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-          integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
-          crossorigin="anonymous" referrerpolicy="no-referrer">
+    @include('partials.icons')
 
     <!-- Global Styles -->
     <style>
@@ -231,14 +229,17 @@
     </style>
 
     @yield('styles')
-    <link rel="stylesheet" href="{{ asset('css/product.css') }}?v=20260920-2">
+    <link rel="stylesheet" href="{{ asset('css/product.css') }}?v=20260927-2">
     <link rel="stylesheet" href="{{ asset('css/navigation.css') }}?v=20260920-3">
+    <link rel="stylesheet" href="{{ asset('css/pager.css') }}?v=20261001-3">
+    <link rel="stylesheet" href="{{ asset('css/verification-reminder.css') }}?v=20261003-1">
 
     @yield('schema')
 
-    <!-- Google AdSense: paid accounts receive an ad-free product experience. -->
-    @if(\App\Support\Advertising::eligible((bool) ($suppressAds ?? false)) && \App\Support\Advertising::providerEnabled())
+    <!-- Google AdSense Auto Ads: paid accounts receive an ad-free product experience. -->
+    @if(\App\Support\Advertising::eligible((bool) ($suppressAds ?? false)) && \App\Support\Advertising::adsenseEnabled())
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ config('ads.client') }}"
+            data-overlays="bottom"
             crossorigin="anonymous"></script>
     @endif
 
@@ -266,6 +267,7 @@
     </header>
 
     <main id="main-content" role="main">
+        @if(request()->routeIs('dashboard*'))<div class="verification-reminder-wrap">@include('partials.verification-reminder')</div>@endif
         @yield('content')
         @include('components.ad-slot', ['placement' => 'bottom'])
     </main>
@@ -283,7 +285,9 @@
             integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
             crossorigin="anonymous"></script>
 
-    @yield('scripts')
+    <script src="{{ asset('js/table-controls.js') }}?v=20261001-4" defer></script>
+@yield('scripts')
+@include('partials.session-idle')
 </body>
 
 </html>

@@ -35,6 +35,9 @@ return [
     */
 
     'lifetime' => env('SESSION_LIFETIME', 120),
+    // Storage/cookie compatibility is separate from authentication inactivity.
+    'idle_minutes' => (int) env('SESSION_IDLE_MINUTES', 30),
+    'admin_idle_minutes' => (int) env('SESSION_ADMIN_IDLE_MINUTES', 15),
 
     'expire_on_close' => false,
 
@@ -62,7 +65,7 @@ return [
     |
     */
 
-    'files' => storage_path('framework/sessions'),
+    'files' => env('SESSION_FILES', storage_path('framework/sessions')),
 
     /*
     |--------------------------------------------------------------------------

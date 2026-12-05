@@ -1,6 +1,6 @@
 # Direct redirect links — 5 December 2026
 
-Status: implemented and tested locally. Not committed, pushed or deployed.
+Status: deployed to production on 5 December 2026 and verified. Not pushed to GitHub.
 
 ## Behavior
 
@@ -26,3 +26,11 @@ Example create body:
 
 - `tests/Feature/DirectLinkRedirectTest.php`: 9 tests (direct redirect, unflagged links, toggling, expired, mandatory block, assessed unsafe, password, HTTP, Pro-only and plan lapse).
 - Full local suite: 178 tests, 0 failures (PHP 8.5 PDO deprecation notices only).
+
+## Production deployment (5 December 2026)
+
+- Production copies of the five changed files matched the previous commit except for the direct-link lines, so the exact committed files were uploaded.
+- Private backup of the replaced files: `/home/u481666576/.codex-deploy/direct-links-before-20261205.tar.gz` (local copy in `.deploy/direct-links-baseline-20261205/`). Release: `.deploy/direct-links-release-20261205.tar.gz`, also on the server.
+- PHP lint passed on the server. Migration `2026_12_05_000001_add_direct_to_links` ran first (additive), then the files were replaced and compiled views/routes cleared. Cached configuration was left unchanged.
+- Checks: home page 200, unknown alias 404. In-process smoke test inside a rolled-back transaction (`.codex-deploy/direct-links-smoke-20261205.php`): direct HTTPS link 302 to its destination with `private, no-store`; unflagged HTTPS and direct HTTP links 200 preview; one click recorded each; row counts unchanged after rollback.
+- Rollback: restore the backup tarball and clear views. Leave the `direct` column in place (it defaults to false); do not run a destructive migration rollback.

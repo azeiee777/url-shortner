@@ -87,10 +87,10 @@
     <div class="auth-orb auth-orb-2"></div>
     <div class="container text-center" style="position:relative;">
         <div class="section-label mb-3">
-            <i class="fas fa-sparkles"></i> Free Forever
+            <i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Free Forever
         </div>
         <h1 class="auth-hero-title">Create your free account</h1>
-        <p class="auth-hero-sub mt-2">Join thousands who manage their links with TinyUrls</p>
+        <p class="auth-hero-sub mt-2">Create your account, verify your email, and start managing your links.</p>
         <div class="d-flex justify-content-center flex-wrap gap-2 mt-3">
             <span class="benefit-pill"><i class="fas fa-bolt"></i> 30 seconds to sign up</span>
             <span class="benefit-pill"><i class="fas fa-infinity"></i> Unlimited links</span>
@@ -154,6 +154,7 @@
                             @error('email')
                                 <p class="error-msg"><i class="fas fa-circle-exclamation"></i> {{ $message }}</p>
                             @enderror
+                            <p class="small text-muted mt-2">Use an email you can access. You can start using your workspace immediately; verify within one month to avoid account removal.</p>
                         </div>
 
                         <!-- Password -->
@@ -249,7 +250,7 @@
                         </li>
                         <li>
                             <div class="perk-icon"><i class="fas fa-infinity"></i></div>
-                            <div><strong>Free forever</strong> — no limits, no premium plan needed</div>
+                            <div><strong>Free forever</strong> — free essentials, with optional paid upgrades</div>
                         </li>
                     </ul>
                 </div>

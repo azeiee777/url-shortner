@@ -32,8 +32,10 @@ class CreateUnsafeUrlsTable extends Migration
             // Add foreign key constraint for referential integrity
             $table->foreign('user_id')->references('id')->on('users')->onDelete('set null')->onUpdate('cascade');
 
-            // Optional: prevent duplicate entries for same URL in short time
-            $table->unique(['url', 'source'], 'unique_url_source');
+            // TEXT cannot be a full unique index in MySQL. Repeated safety
+            // events are valid audit records; index the moderation filters.
+            // Existing installations do not rerun this historical migration.
+            $table->index(['source', 'status']);
         });
     }
 

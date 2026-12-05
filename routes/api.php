@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\LinkApiController;
 
 /*
 |--------------------------------------------------------------------------
@@ -14,6 +15,14 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+Route::middleware(['auth:sanctum', 'account.verified'])->get('/user', function (Request $request) {
+    abort_if($request->user()->is_banned, 403, 'This account is disabled.');
     return $request->user();
+});
+
+Route::prefix('v1')->middleware(['auth:sanctum', \App\Http\Middleware\RecordSecurityVisit::class, 'account.verified', 'throttle:api-links'])->group(function () {
+    Route::get('/links', [LinkApiController::class, 'index']);
+    Route::post('/links', [LinkApiController::class, 'store']);
+    Route::get('/links/{id}', [LinkApiController::class, 'show']);
+    Route::patch('/links/{id}', [LinkApiController::class, 'update']);
 });

@@ -1,8 +1,9 @@
 User-agent: *
+Allow: /
+Disallow: /api/
 Disallow: /shorten
 Disallow: /tools/qr-code/generate
-Disallow: /admin/
-Disallow: /api/
-Allow: /
 
+# Private HTML pages use noindex headers/meta; allow crawlers to see those rules.
+# Staging must also be access-controlled. Never expose production data on staging.
 Sitemap: https://tinyurls.in/sitemap.xml

@@ -90,7 +90,7 @@
                                 <input type="password" name="password" id="password"
                                     class="form-control-premium @error('password') is-invalid @enderror"
                                     placeholder="Minimum 8 characters" required autocomplete="new-password">
-                                <button type="button" onclick="togglePw('password', this)" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:#A1A1AA;cursor:pointer;padding:4px;">
+                                <button type="button" onclick="togglePw('password', this)" aria-label="Toggle password visibility" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:#A1A1AA;cursor:pointer;padding:4px;">
                                     <i class="fas fa-eye"></i>
                                 </button>
                             </div>
@@ -106,7 +106,7 @@
                                 <input type="password" name="password_confirmation" id="password_confirmation"
                                     class="form-control-premium"
                                     placeholder="Repeat your new password" required autocomplete="new-password">
-                                <button type="button" onclick="togglePw('password_confirmation', this)" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:#A1A1AA;cursor:pointer;padding:4px;">
+                                <button type="button" onclick="togglePw('password_confirmation', this)" aria-label="Toggle confirmation password visibility" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:#A1A1AA;cursor:pointer;padding:4px;">
                                     <i class="fas fa-eye"></i>
                                 </button>
                             </div>

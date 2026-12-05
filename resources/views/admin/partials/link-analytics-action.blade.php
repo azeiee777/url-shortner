@@ -1,0 +1,1 @@
+<a href="{{ route('admin.link.analytics', $link->id) }}" class="admin-icon-action analytics" title="Link analytics" aria-label="View analytics for /{{ $link->shortened_url }}"><i class="fas fa-chart-pie" aria-hidden="true"></i></a>

@@ -1,30 +1,9 @@
 @extends('layouts.master')
 
 @section('title', 'Free QR Code Generator — Custom Colors, Logo & Size | TinyUrls.in')
-@section('meta_description', 'Generate a free, fully customizable QR code from any URL. Change colors, add your logo, choose size, and download as PNG — no sign-up required. Best QR code maker in India.')
-@section('meta_keywords', 'free qr code generator, custom qr code, colored qr code, qr code with logo, qr code generator online, url to qr code, qr code maker free, qr code download png, qr code india, qr code no signup, branded qr code, custom color qr code, qr code generator 2024 2025')
-@section('og_title', 'Free Custom QR Code Generator — TinyUrls.in')
-@section('og_description', 'Create a fully customized QR code — change colors, add a center logo, pick size, download PNG. 100% free, no sign-up.')
-@section('canonical', 'https://tinyurls.in/tools/qr-code')
+@section('meta_description', 'Create a free QR code with custom colors, a logo and your preferred size. Download a PNG for links, menus, packaging or print. No sign-up required.')
 
-@section('schema')
-<script type="application/ld+json">
-{
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": "Free Custom QR Code Generator",
-    "description": "Generate customizable QR codes — colors, logo, size. Free, no sign-up.",
-    "url": "https://tinyurls.in/tools/qr-code",
-    "breadcrumb": {
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-            { "@type": "ListItem", "position": 1, "name": "Home",              "item": "https://tinyurls.in/" },
-            { "@type": "ListItem", "position": 2, "name": "QR Code Generator", "item": "https://tinyurls.in/tools/qr-code" }
-        ]
-    }
-}
-</script>
-@endsection
+
 
 @section('styles')
 <style>
@@ -88,7 +67,7 @@
     width:42px; height:42px; background:rgba(255,255,255,.18); border-radius:11px;
     display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.1rem; flex-shrink:0;
 }
-.ctrl-header h1 { color:#fff; font-size:1.05rem; font-weight:700; margin:0; }
+.ctrl-header h2 { color:#fff; font-size:1.05rem; font-weight:700; margin:0; }
 .ctrl-header p  { color:rgba(255,255,255,.65); font-size:.8rem; margin:2px 0 0; }
 .ctrl-body { padding:22px 22px 24px; display:flex; flex-direction:column; gap:0; }
 
@@ -406,7 +385,7 @@
                     <div class="ctrl-header">
                         <div class="ctrl-header-icon" aria-hidden="true"><i class="fas fa-sliders-h"></i></div>
                         <div>
-                            <h1>Customise Your QR Code</h1>
+                            <h2>Customise Your QR Code</h2>
                             <p>Changes preview live in real time</p>
                         </div>
                     </div>

@@ -355,4 +355,9 @@ a.stat:hover { background: #fbfbfd; }
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+/* Google's Auto ads choose their own spot, sometimes inside a menu or grid. Ads must not be hidden or
+   cover the page, so give them a row of their own, and let a header holding one scroll away. */
+.google-auto-placed { grid-column: 1 / -1; max-width: 100%; }
+.header-row > .google-auto-placed, .topbar > .google-auto-placed { order: 9; width: 100%; }
+.site-header:has(.google-auto-placed) { position: static; }
 @media print { .site-header, .site-footer, .ad-placement, .sidebar { display: none; } }

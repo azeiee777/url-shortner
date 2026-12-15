@@ -21,6 +21,8 @@ class Kernel extends ConsoleKernel
             ->when(fn () => config('services.email_verification.enabled', false));
         $schedule->command('links:scan')->everyTenMinutes()->withoutOverlapping();
         $schedule->command('alerts:notify')->everyFiveMinutes()->withoutOverlapping();
+        // Hosting plans cap the number of files, and the file cache never removes unread entries itself.
+        $schedule->command('cache:prune-expired')->hourly()->withoutOverlapping();
         // Catches rows written by an older release during a deployment.
         $schedule->command('pii:encrypt')->dailyAt('03:10')->withoutOverlapping();
         $schedule->command('billing:reconcile')->everyTenMinutes()->withoutOverlapping(120)

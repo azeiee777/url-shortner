@@ -38,13 +38,20 @@ final class LinkRisk
         'whatsapp' => ['whatsapp.com', 'whatsapp.net', 'wa.me'],
         'instagram' => ['instagram.com', 'cdninstagram.com'],
         'facebook' => ['facebook.com', 'fb.com', 'facebook.net'],
-        'telegram' => ['telegram.org', 'telegram.me', 't.me'],
+        'telegram' => ['telegram.org', 'telegram.me', 't.me', 'telegra.ph'],
         'google' => ['google.com', 'google.co.in', 'googleapis.com', 'googleusercontent.com', 'withgoogle.com', 'google', 'goo.gl'],
         'microsoft' => ['microsoft.com', 'microsoftonline.com', 'office.com', 'live.com'],
         'apple' => ['apple.com', 'icloud.com'],
         'binance' => ['binance.com'],
         'metamask' => ['metamask.io'],
     ];
+
+    /** Google's own country sites, such as google.co.il. A look-alike like google.co.il.example.com does not match. */
+    private const GOOGLE_COUNTRY_SITE = '/(?:^|\.)google\.(?:'
+        . 'com\.(?:af|ag|ai|ar|au|bd|bh|bn|bo|br|bz|co|cu|cy|do|ec|eg|et|fj|gh|gi|gt|hk|jm|kh|kw|lb|ly|mm|mt|mx|my|na|ng|ni|np|om|pa|pe|pg|ph|pk|pr|py|qa|sa|sb|sg|sl|sv|tj|tr|tw|ua|uy|vc|vn)'
+        . '|co\.(?:ao|bw|ck|cr|id|il|jp|ke|kr|ls|ma|mz|nz|th|tz|ug|uk|uz|ve|vi|za|zm|zw)'
+        . '|a[delmstz]|b[aefgijsty]|c[adfghilmnvz]|d[ejkmz]|e[es]|f[imr]|g[aeglmry]|h[nrtu]|i[emqst]|j[eo]|k[giz]|l[aiktuv]|m[degklnuvw]|n[eloru]|p[lnst]|r[osuw]|s[cehikmnort]|t[dglmnot]|v[su]|ws'
+        . ')$/';
 
     /** Endings that only banks or government bodies in India can register. */
     private const RESTRICTED_ENDINGS = ['bank.in', 'gov.in', 'nic.in'];
@@ -55,7 +62,7 @@ final class LinkRisk
         'ngrok.io', 'ngrok-free.app', 'trycloudflare.com', 'duckdns.org', 'serveo.net', 'ipfs.io', 'typedream.app', 'square.site', 'webflow.io'];
 
     /** Pages anyone can publish on a trusted domain, so the domain itself vouches for nothing. */
-    private const USER_CONTENT_HOSTS = ['sites.google.com', 'docs.google.com', 'forms.gle', 'drive.google.com', 'storage.googleapis.com',
+    private const USER_CONTENT_HOSTS = ['telegra.ph', 'sites.google.com', 'docs.google.com', 'forms.gle', 'drive.google.com', 'storage.googleapis.com',
         'googleusercontent.com', 'amazonaws.com', 'forms.office.com', 'onedrive.live.com'];
 
     private const ABUSED_TLDS = ['top', 'xyz', 'icu', 'cam', 'click', 'buzz', 'rest', 'tk', 'ml', 'ga', 'cf', 'gq', 'zip', 'mov', 'quest', 'cyou',
@@ -82,7 +89,8 @@ final class LinkRisk
 
         $domain = $this->registrableDomain($host);
         $hostWords = preg_split('/[.\-_]/', $host) ?: [];
-        $isBrandSite = $this->endsWithAny($host, array_merge(self::RESTRICTED_ENDINGS, ...array_values(self::BRANDS)));
+        $isForeignGoogle = preg_match(self::GOOGLE_COUNTRY_SITE, $host) === 1;
+        $isBrandSite = $isForeignGoogle || $this->endsWithAny($host, array_merge(self::RESTRICTED_ENDINGS, ...array_values(self::BRANDS)));
         $isUserContent = $this->endsWithAny($host, self::USER_CONTENT_HOSTS);
 
         if (!$isBrandSite || $isUserContent) {
@@ -103,7 +111,7 @@ final class LinkRisk
         if (str_contains($host, 'xn--')) {
             $add(40, 'Web address uses look-alike international characters');
         }
-        if (in_array(substr((string) strrchr($host, '.'), 1), self::ABUSED_TLDS, true)) {
+        if (!$isForeignGoogle && in_array(substr((string) strrchr($host, '.'), 1), self::ABUSED_TLDS, true)) {
             $add(15, 'Uses a domain ending that is often abused');
         }
         if (in_array(pathinfo($path, PATHINFO_EXTENSION), self::DOWNLOADS, true)) {
@@ -117,6 +125,10 @@ final class LinkRisk
         }
         if (preg_match('~(?:^|[=&])https?://~', $query) && preg_match('/(?:^|&)(url|redirect|next|goto|target|continue|r|u)=/', $query)) {
             $add(15, 'Forwards to another address hidden inside the link');
+        }
+        if ($isForeignGoogle && $path === '/url' && preg_match('/(?:^|&)(?:q|url)=/', $query)) {
+            // People in India copy google.com addresses from search. Other countries' are mostly used to disguise spam.
+            $add(30, 'Uses a Google country site to hide the real address');
         }
         if (($parts['scheme'] ?? '') === 'http') {
             $add(5, 'Connection is not encrypted (HTTP)');

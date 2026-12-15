@@ -47,6 +47,22 @@ class LinkProtectionTest extends TestCase
         $this->assertGreaterThanOrEqual(LinkRisk::REVIEW, $risk->analyze('https://example.com/a', 'sbi-offer')['score']);
     }
 
+    public function test_google_country_sites_are_not_called_imitations(): void
+    {
+        $risk = app(LinkRisk::class);
+        foreach (['https://www.google.co.il/maps', 'https://www.google.ml/', 'https://maps.google.com.tw/', 'https://telegra.ph/Our-menu-12-01'] as $url) {
+            $this->assertNull($risk->analyze($url)['severity'], $url);
+        }
+
+        $hidden = $risk->analyze('http://maps.google.tn/url?q=http://spam.example/page');
+        $this->assertSame('medium', $hidden['severity']);
+        $this->assertContains('Uses a Google country site to hide the real address', $hidden['reasons']);
+
+        foreach (['https://google.co.il.example.com/', 'https://google.locationviewlive.com/google/44', 'https://notgoogle.ml/', 'https://meet-googlc.com/a'] as $url) {
+            $this->assertStringContainsString('imitates', implode(' ', $risk->analyze($url)['reasons']), $url);
+        }
+    }
+
     public function test_creating_a_suspicious_link_alerts_the_admin_without_blocking_it(): void
     {
         $this->actingAs(User::factory()->create())->post('/shorten', ['url' => 'https://sbi-kyc-update.web.app/verify/otp', 'customLink' => 'bank-offer'])->assertSessionHasNoErrors();

@@ -14,7 +14,8 @@ class QrCodeRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'url'    => 'required|url|max:2048',
+            'url'    => 'required|string|url:http,https|max:2048',
+            'trackable' => 'nullable|boolean',
             'preset' => 'nullable|in:sm,md,lg',
         ];
     }

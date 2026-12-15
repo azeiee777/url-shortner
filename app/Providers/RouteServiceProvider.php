@@ -71,11 +71,19 @@ class RouteServiceProvider extends ServiceProvider
             return Limit::perMinute(60)->by(optional($request->user())->id ?: $request->ip());
         });
 
+        // Opening short links. Generous enough for an office sharing one address.
+        RateLimiter::for('redirect', fn (Request $request) => Limit::perMinute(120)->by('redirect:' . $request->ip()));
+        RateLimiter::for('report', fn (Request $request) => [Limit::perMinute(3)->by('report:' . $request->ip()), Limit::perDay(20)->by('report-day:' . $request->ip())]);
+
         // URL shortening: 10 requests per minute per user/IP
         RateLimiter::for('shorten', function (Request $request) {
             return Limit::perMinute(10)->by(optional($request->user())->id ?: $request->ip())
-                ->response(function () {
-                    return back()->with('error', 'Too many requests. Please wait a moment before shortening another URL.');
+                ->response(function (Request $request, array $headers) {
+                    $message = 'Too many requests. Please wait a moment before shortening another URL.';
+
+                    return $request->expectsJson()
+                        ? response()->json(['success' => false, 'error' => $message], 429, $headers)
+                        : back()->with('error', $message);
                 });
         });
 

@@ -29,8 +29,8 @@ class TableControlsTest extends TestCase
         $admin = User::factory()->create(['is_admin' => true]);
         Link::create(['user_id' => $admin->id, 'url' => 'https://example.com', 'shortened_url' => 'single-link']);
         $response = $this->actingAs($admin)->get(route('admin.links'));
-        $response->assertOk()->assertSee('aria-label="Pagination"', false)->assertSee('title="Delete link"', false)->assertSee('js/table-controls.js', false);
-        $this->assertMatchesRegularExpression('/data-link-name="\/single-link">\s*<i[^>]+><\/i>\s*<\/button>/', $response->getContent());
+        $response->assertOk()->assertSee('aria-label="Pagination"', false)->assertSee('title="Delete link"', false)->assertSee('js/workspace.js', false);
+        $this->assertMatchesRegularExpression('/aria-label="Delete link \/single-link"><svg[^>]+>.*?<\/svg><\/button>/s', $response->getContent());
         $this->get(route('admin.users'))->assertOk()->assertSee('aria-label="Pagination"', false);
         $this->get(route('dashboard'))->assertOk()->assertSee('aria-label="Pagination"', false);
     }

@@ -25,7 +25,7 @@ class TrackSiteTraffic
             $day = now()->toDateString();
             $identity = hash_hmac('sha256', $day.'|'.$request->session()->getId(), config('app.key'));
             $source = self::source($request);
-            $page = $request->route()->getName();
+            $page = Seo::pageName();
             foreach ([['all', 'all'], [$page, $source]] as [$bucketPage, $bucketSource]) {
                 DB::table('site_traffic_daily')->insertOrIgnore(['day'=>$day, 'page'=>$bucketPage, 'source'=>$bucketSource, 'pageviews'=>0, 'visitors'=>0]);
                 $first = Cache::add('site-traffic:'.hash('sha256', $identity.'|'.$bucketPage.'|'.$bucketSource), true, now()->addDays(2));

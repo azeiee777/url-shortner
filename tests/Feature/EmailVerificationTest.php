@@ -34,7 +34,7 @@ class EmailVerificationTest extends TestCase
         $this->freezeTime();
         $this->post('/register', ['name'=>'Pending', 'email'=>'pending@example.test', 'password'=>'secure-password', 'password_confirmation'=>'secure-password'])
             ->assertRedirect(route('dashboard'));
-        $user = User::where('email','pending@example.test')->firstOrFail();
+        $user = User::whereEmailIs('pending@example.test')->firstOrFail();
         $this->assertNull($user->email_verified_at);
         $this->assertTrue($user->verification_due_at->equalTo(now()->addMonthNoOverflow()->startOfSecond()));
         Notification::assertSentTo($user, VerifyAccountEmail::class);
@@ -186,7 +186,7 @@ class EmailVerificationTest extends TestCase
         $this->app->instance(\App\Services\AccountVerification::class,$service);
         $this->post('/register',['name'=>'Mail pending','email'=>'mail-pending@example.test','password'=>'secure-password','password_confirmation'=>'secure-password'])
             ->assertRedirect(route('dashboard'))->assertSessionHas('error');
-        $this->assertDatabaseHas('users',['email'=>'mail-pending@example.test','email_verified_at'=>null]);
+        $this->assertDatabaseHas('users',['email_index'=>\App\Support\Pii::email('mail-pending@example.test'),'email_verified_at'=>null]);
         $this->get(route('dashboard'))->assertOk()->assertSee('Please verify your email');
     }
 
@@ -195,7 +195,7 @@ class EmailVerificationTest extends TestCase
         $admin=User::factory()->create(['is_admin'=>true]);
         $this->actingAs($admin)->post(route('admin.users.store'),['name'=>'Created user','email'=>'admin-created@example.test','password'=>'secure-password','password_confirmation'=>'secure-password'])
             ->assertRedirect(route('admin.users'));
-        $created=User::where('email','admin-created@example.test')->firstOrFail();
+        $created=User::whereEmailIs('admin-created@example.test')->firstOrFail();
         $this->assertNull($created->email_verified_at);
         Notification::assertSentTo($created,VerifyAccountEmail::class);
         $user=User::factory()->create();

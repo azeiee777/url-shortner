@@ -1,92 +1,187 @@
 @extends('layouts.master')
-@section('title', 'Free URL Shortener & Custom Short Links | TinyUrls')
-@section('meta_description', 'Shorten links free forever. Founding Pro offers: $2/month for the first 100 monthly customers or $10 lifetime for the first 50, while spots remain.')
-@section('body_class', 'landing-page')
-@section('styles')
-<link rel="stylesheet" href="{{ asset('css/landing.css') }}?v=20260928-1">
-@endsection
+@section('title', 'Free URL Shortener with Custom Links and QR Codes | TinyUrls')
+@section('meta_description', 'Shorten any URL free. Try it without signing up, then name your links, design QR codes, create links in bulk and use the API. Every link shows where it leads.')
+@section('body_class', 'home')
+@php
+    $pro = config('plans.tiers.pro');
+    $offer = \App\Support\LaunchOffer::current();
+    $mayTry = \App\Support\ToolAccess::guestsMayTry();
+    $fresh = (int) session('fresh_link');
+    $trialDays = \App\Services\TrialLinks::DAYS;
+    $questions = array_values(array_filter([
+        ['question' => 'Is the URL shortener really free?', 'answer' => 'Yes. Short links, custom names, QR codes and 30 days of click analytics are free, with no monthly limit on links you create by hand. Free pages show ads. Pro removes them while you are signed in and adds more control.'],
+        $mayTry ? ['question' => 'Can I try it without an account?', 'answer' => 'Yes. Make up to ' . \App\Services\TrialLinks::PER_DAY . ' short links a day from this page. They work for ' . $trialDays . ' days. Create a free account and you keep them for good.'] : null,
+        ['question' => 'Do short links expire?', 'answer' => 'Links in an account keep working until you delete them. Pro lets you set an end date when you want one. Links that break our rules against scams and malware are switched off.'],
+        ['question' => 'What do people see when they open my link?', 'answer' => 'A quick preview with the website name and the full address, then a Continue button. There is no countdown and no advert. Pro accounts can send visitors straight through to secure destinations using the API.'],
+        ['question' => 'Can I create many links at once?', 'answer' => 'Yes, with Pro. Paste up to 100 addresses to shorten them together and export the results, or create 1,000 links a month from your own software with the API.'],
+        ['question' => 'Can I change where a link goes after sharing it?', 'answer' => 'Yes, with Pro. The short link and any printed QR code stay the same while the destination changes.'],
+        ['question' => 'How do you deal with scam links?', 'answer' => 'New links are checked for known threats and for signs of impersonation, such as a fake bank address. Suspicious ones go to a person for review and carry a warning. Anyone can report a link, and blocked links stop opening.'],
+    ]));
+    $workshop = [
+        'bulk' => ['layers', 'Bulk creation', 'Paste 100 addresses, get 100 short links. Export the list as CSV.'],
+        'api' => ['code-xml', 'API access', 'Create links from your shop, CRM or script. 1,000 a month included.'],
+        'campaigns' => ['megaphone', 'Campaigns', 'Label links, tag them with UTM and see which placement wins.'],
+        'protect' => ['lock', 'Passwords and end dates', 'Share a price list with clients only, or close an offer on time.'],
+        'edit' => ['pencil', 'Edit after sharing', 'Fix a typo or swap the page. The link and printed QR stay the same.'],
+        'history' => ['chart-line', '730 days of analytics', 'Compare this Diwali with the last one, then download the data.'],
+    ];
+@endphp
 @section('content')
-<section class="home-hero home-hero-editorial"><div class="hero-orbit" aria-hidden="true"></div><div class="container"><div class="row align-items-center g-5">
-    <div class="col-lg-6">
-        <span class="hero-eyebrow"><span class="status-dot"></span> FREE URL SHORTENER · BUILT FOR YOUR NEXT BIG IDEA</span>
-        <h1><span class="small-links-motion">Small links<span class="hero-period">.</span></span><br>Bigger<br><span class="hero-highlight">possibilities.</span></h1>
-        <p class="home-lead">Free custom short links and QR codes for your next campaign.<br>Share cleaner URLs, track clicks, and keep your links organized.</p>
-        <div class="home-benefits"><span><i class="fas fa-check" aria-hidden="true"></i> Free forever</span><span><i class="fas fa-check" aria-hidden="true"></i> No account needed</span><span><i class="fas fa-check" aria-hidden="true"></i> Custom aliases</span></div>
-        <a class="hero-founding-offer" href="{{ route('pricing') }}"><span class="hero-founding-icon"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i></span><span><strong>Explore founding Pro pricing</strong><small>$2/month for the first 100 · $10 lifetime for the first 50 · see availability</small></span><span class="hero-founding-arrow" aria-hidden="true">↗</span></a>
-        <a class="hero-explore" href="#link-possibilities">A small link can do a lot <span aria-hidden="true">↘</span></a>
-    </div>
-    <div class="col-lg-6 hero-builder-column"><div class="builder-surround">
-    <div class="builder-tabline"><span><i class="fas fa-link" aria-hidden="true"></i> Short link</span><a href="{{ route('tools.qr-code') }}"><i class="fas fa-qrcode" aria-hidden="true"></i> QR code <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a><span class="builder-free">ALWAYS FREE</span></div>
-    <div class="shortener-card" id="create-link">
-        <div class="builder-title"><span class="builder-step">01 / CREATE</span><span class="builder-spark" aria-hidden="true">✳</span></div>
-        <h2>Good things.<br>Smaller packages.</h2><p>Your next great link is a paste away.</p>
-        @if(session('error') || $errors->any())<div class="alert alert-danger" role="alert">{{ session('error') ?: $errors->first() }}</div>@endif
-        @if(session('shortened'))<div class="shortener-result" role="status"><span>Your link is ready to share</span><a href="{{ session('shortened') }}" target="_blank" rel="noopener">{{ session('shortened') }}</a><div class="d-flex flex-wrap gap-2 mt-2"><button type="button" class="ui-btn ui-btn-secondary" data-copy="{{ session('shortened') }}"><i class="far fa-copy" aria-hidden="true"></i> Copy link</button><a class="ui-btn ui-btn-secondary" href="{{ route('link.preview', basename(parse_url(session('shortened'), PHP_URL_PATH) ?: '')) }}"><i class="far fa-eye" aria-hidden="true"></i> Preview destination</a></div></div>@endif
-        @if(!auth()->check())
-        <div class="shortener-account"><i class="fas fa-shield-halved" aria-hidden="true"></i> Sign in and confirm your email to create safe, accountable links.</div>
-        <a class="ui-btn ui-btn-primary w-100 mt-3" href="{{ route('login') }}">Sign in to shorten <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-        <a class="ui-btn ui-btn-secondary w-100 mt-3" href="{{ route('register') }}">Create a free account</a>
+<section class="hero"><div class="container">
+    <h1>The free URL shortener <span class="soft">for links people <x-sticker icon="shield-check"/> <em>trust.</em></span></h1>
+    <p class="hero-lead">Turn a long address into a short one, get its QR code and count the clicks. Everyone sees where it leads before they open it.</p>
+
+    <div class="shortener" id="your-links">
+        <div class="crew" aria-hidden="true">@foreach(['share', 'shield', 'link', 'chart', 'qr'] as $who)<x-buddy :who="$who"/>@endforeach</div>
+        <div class="frame"><div class="card">
+            <form action="{{ route('start') }}" method="POST" id="guest-link-form" class="shortener-row">
+                @csrf
+                <div class="input-group"><x-icon name="link"/><label class="sr-only" for="guest-url">Long web address</label><input class="input" id="guest-url" type="url" name="url" value="{{ old('url') }}" placeholder="https://paste-your-long-link-here" maxlength="2048" autocomplete="off" required @error('url') aria-invalid="true" aria-describedby="guest-url-error" @enderror></div>
+                <button class="btn iris lg" type="submit" data-busy="Shortening…"><span>Shorten link</span> <x-icon name="arrow-right"/></button>
+            </form>
+        </div></div>
+        @error('url')<p class="error" id="guest-url-error" style="margin-top:12px"><x-icon name="circle-alert"/> {{ $message }}</p>@enderror
+        @if(session('success'))<div style="margin-top:14px"><x-flash/></div>@endif
+
+        @if($recentLinks->isNotEmpty())
+        <section class="recent" aria-labelledby="recent-title">
+            <h2 id="recent-title">Your recent links</h2>
+            <div class="link-list">@foreach($recentLinks as $link)<x-link-card :link="$link" :fresh="$link->id === $fresh"/>@endforeach</div>
+            <div class="keep"><x-sticker icon="clock" tone="marigold"/><p><strong>These work for {{ $trialDays }} days.</strong> Create a free account to keep them for good, see who clicks and choose your own names.</p><a class="btn sm" href="{{ route('register') }}">Keep my links</a></div>
+        </section>
         @else
-        <form action="{{ route('shorten') }}" method="POST" id="shorten-form">
-            @csrf
-            <label class="ui-form-label" for="destination">Your destination URL</label><input type="url" id="destination" name="url" class="ui-input" placeholder="https://example.com/something-great" value="{{ old('url') }}" required maxlength="255" autocomplete="url" aria-describedby="destination-hint"><p class="form-hint" id="destination-hint">Use a public http:// or https:// address.</p>
-            <label class="ui-form-label mt-4" for="custom-alias">Custom alias <span class="ui-muted fw-normal">(optional)</span></label><div class="alias-input"><span>{{ parse_url(config('app.url'), PHP_URL_HOST) }}/</span><input id="custom-alias" name="customLink" placeholder="your-next-big-thing" value="{{ old('customLink') }}" minlength="3" maxlength="80" pattern="[a-zA-Z0-9_-]+" aria-describedby="alias-hint"></div><p class="form-hint" id="alias-hint">3–80 letters, numbers, hyphens or underscores.</p>
-            <button class="ui-btn ui-btn-primary w-100 mt-3" type="submit">Make it short <i class="fas fa-arrow-right" aria-hidden="true"></i></button><p class="shortener-terms">By creating a link, you agree to our <a href="{{ route('terms') }}">terms</a> and <a href="{{ route('privacy') }}">privacy policy</a>.</p>
-        </form>
+        <p class="shortener-foot">
+            <span><x-icon name="check"/> {{ $mayTry ? 'Try it now, no sign-up' : 'Free account, no card' }}</span><span><x-icon name="check"/> QR code included</span><span><x-icon name="check"/> Every link is scam-checked</span>
+        </p>
         @endif
-        <div class="shortener-account"><i class="far fa-bookmark" aria-hidden="true"></i> @auth<a href="{{ route('dashboard') }}">Open your link workspace</a>@else<a href="{{ route('register') }}">Create a free account</a> to save &amp; track your links.@endauth</div>
-    </div><div class="builder-caption"><i class="fas fa-shield-halved" aria-hidden="true"></i> Straight to your destination. No ad detours.</div></div>
-    <div class="hero-link-example" aria-hidden="true"><span class="example-link-icon"><i class="fas fa-link"></i></span><span><small>LESS URL. MORE YOU.</small>tinyurls.in/your-next-idea</span><span class="example-arrow">↗</span></div>
     </div>
-</div></div></section>
-@include('partials.discovery-tools')
-<div class="home-usecases"><div class="container"><span>MADE FOR YOUR EVERYDAY</span><span><i class="fas fa-bullhorn" aria-hidden="true"></i> Campaigns</span><span><i class="fas fa-camera" aria-hidden="true"></i> Creators</span><span><i class="fas fa-store" aria-hidden="true"></i> Small businesses</span><span><i class="fas fa-code" aria-hidden="true"></i> Developers</span></div></div>
-<section class="ui-section ui-section-white home-possibilities" id="link-possibilities"><div class="container"><div class="row align-items-center g-5">
-    <div class="col-lg-5"><p class="ui-eyebrow">A little link. A lot of potential.</p><h2>Share once.<br>Stay in control.</h2><p class="ui-muted my-4">Your content evolves. Your links should keep up. Start with the essentials, then add the tools that make your work easier.</p><a class="ui-btn ui-btn-secondary" href="{{ route('pricing') }}">Find your fit <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
-    <div class="col-lg-7"><div class="home-feature-grid">
-        <article class="ui-card"><span class="ui-icon"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i></span><h3>Make it memorable</h3><p>Turn a messy URL into a clean, custom alias people can recognize.</p><span class="ui-badge">Every plan</span></article>
-        <article class="ui-card"><span class="ui-icon icon-mint"><i class="fas fa-qrcode" aria-hidden="true"></i></span><h3>From screen to street</h3><p>Create QR codes for menus, packaging, posters and everything in between.</p><a href="{{ route('tools.qr-code') }}">Try the QR tool →</a></article>
-        <article class="ui-card"><span class="ui-icon icon-peach"><i class="fas fa-sliders" aria-hidden="true"></i></span><h3>Change your mind</h3><p>Edit a destination without replacing the link you’ve already shared.</p><span class="ui-badge">Pro</span></article>
-        <article class="ui-card"><span class="ui-icon icon-blue"><i class="fas fa-chart-simple" aria-hidden="true"></i></span><h3>Find your signal</h3><p>See clicks, traffic sources and devices. Export your reports on paid plans.</p><span class="ui-badge">Insights included</span></article>
-    </div></div>
-</div></div></section>
+    <p class="small muted hero-signin">Already a member? <a href="{{ route('login') }}">Sign in to shorten</a> with your own names.</p>
+
+    @if($recentLinks->isEmpty())
+    <div class="squeeze" aria-hidden="true" data-squeeze="{{ json_encode([
+        ['https://www.example-store.in/festive/kurta-set/dp/B0C7X?ref=sr_1_4&keywords=diwali', 'tinyurls.in/diwali-sale'],
+        ['https://docs.example.com/forms/d/e/1FAIpQLSf3kQ8vZ2/viewform?usp=sf_link', 'tinyurls.in/join-us'],
+        ['https://maps.example.com/place/@28.5012,77.3910,17z/data=!3m1!4b1!4m6', 'tinyurls.in/our-shop'],
+    ]) }}">
+        <span class="squeeze-long">https://www.example-store.in/festive/kurta-set/dp/B0C7X?ref=sr_1_4&amp;keywords=diwali</span>
+        <x-icon name="arrow-right"/>
+        <span class="squeeze-short"><x-icon name="link-2"/><span data-squeeze-short>tinyurls.in/diwali-sale</span></span>
+    </div>
+    @endif
+</div></section>
+
+@if($totals['links'] >= 100)
+<section class="container"><dl class="totals">
+    <div><dt>links made with TinyUrls</dt><dd>{{ number_format($totals['links']) }}</dd></div>
+    <div><dt>clicks counted</dt><dd>{{ number_format($totals['clicks']) }}</dd></div>
+    <div><dt>unsafe links refused</dt><dd>{{ number_format($totals['refused']) }}</dd></div>
+</dl></section>
+@endif
+
+<section class="section tight"><div class="container">
+    <p class="statement reveal">Paste a link. We <x-sticker icon="scissors" tone="coral"/> shorten it, <x-sticker icon="shield-check"/> check where it goes, draw the <x-sticker icon="qr-code" tone="ink"/> QR code and <x-sticker icon="chart-column" tone="mint"/> count every click.</p>
+</div></section>
+
+<section class="section" id="link-possibilities"><div class="container">
+    <div class="section-head"><h2>Small link, plenty of work done</h2><p>All of this comes with a free account.</p></div>
+    <div class="bento">
+        <div class="frame wide reveal"><article class="card">
+            <h3>People see where they are going</h3>
+            <p>Every link opens a preview with the real website name. Known threats are blocked, and links that imitate a bank or a brand carry a warning.</p>
+            <div class="demo"><div class="demo-preview" aria-hidden="true"><small>This link goes to</small><strong>example-store.in</strong><span class="mono">https://www.example-store.in/festive/kurta-set</span><span class="row"><span class="badge good"><x-icon name="lock"/> Secure connection</span><span class="badge good"><x-icon name="shield-check"/> No known threats</span></span></div></div>
+        </article></div>
+        <div class="frame slim reveal"><article class="card">
+            <h3>Names, not noise</h3>
+            <p>Choose the ending yourself.</p>
+            <div class="demo demo-alias" aria-hidden="true"><div><s>/x7Kq2Lp9</s></div><div>/diwali-sale <x-icon name="check"/></div></div>
+        </article></div>
+        <div class="frame slim reveal"><article class="card">
+            <h3>QR codes in your colours</h3>
+            <p>This one scans. Tap a colour.</p>
+            <div class="demo demo-qr"><div data-tintable>@include('partials.sample-qr')</div><div class="tints" role="group" aria-label="QR code colour">@foreach(['#101014' => 'Ink', '#4329d0' => 'Violet', '#08704b' => 'Green', '#b3311a' => 'Red'] as $tint => $name)<button type="button" data-tint="{{ $tint }}" style="background:{{ $tint }}" aria-label="{{ $name }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}"></button>@endforeach</div></div>
+        </article></div>
+        <div class="frame slim reveal"><article class="card">
+            <h3>Know what worked</h3>
+            <p>Clicks by day, country, device and source.</p>
+            <div class="demo demo-bars" aria-hidden="true">@foreach([24, 38, 31, 52, 45, 68, 59, 84, 72, 100, 91] as $height)<i class="{{ $height === 100 ? 'on' : '' }}" style="height:{{ $height }}%"></i>@endforeach</div>
+        </article></div>
+        <div class="frame slim reveal"><article class="card">
+            <h3>Share in one tap</h3>
+            <p>Send it to WhatsApp, Telegram, X and more.</p>
+            <div class="demo demo-share" aria-hidden="true">@foreach(['brand-whatsapp', 'brand-telegram', 'brand-x-twitter', 'brand-instagram', 'brand-facebook-f', 'mail'] as $icon)<span><x-icon :name="$icon"/></span>@endforeach</div>
+        </article></div>
+    </div>
+</div></section>
+
+<section class="workshop" id="pro-tools"><div class="container">
+    <div class="section-head"><h2>When links are part of your job</h2><p>Pro adds the tools that save you an afternoon. ${{ $pro['monthly'] }} a month{{ $offer ? ', or $' . $offer['price'] . ' once while launch places last' : '' }}.</p></div>
+    <div class="workshop-grid">
+        <div class="workshop-tabs" role="tablist" aria-label="Pro tools" aria-orientation="vertical">
+            @foreach($workshop as $key => [$icon, $name, $copy])<button type="button" role="tab" id="pro-{{ $key }}" aria-controls="demo-{{ $key }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}"><x-icon :name="$icon"/><span><strong>{{ $name }}</strong><small>{{ $copy }}</small></span></button>@endforeach
+        </div>
+        <div class="workshop-stage">
+            <div role="tabpanel" id="demo-bulk" aria-labelledby="pro-bulk" tabindex="0"><div class="bulk-demo">@foreach([['/products/brass-lamp-set', 'x8Rk2mQa'], ['/products/cotton-kurta-blue', 'p3Lw9vTe'], ['/products/festive-hamper', 'k7Zn4cYd'], ['/products/silk-dupatta', 'h2Vb6sGu']] as [$from, $to])<div><span>{{ $from }}</span><x-icon name="arrow-right"/><b>/{{ $to }}</b></div>@endforeach<p><x-icon name="circle-check"/> 100 of 100 links created</p></div></div>
+            <div role="tabpanel" id="demo-api" aria-labelledby="pro-api" tabindex="0" hidden><pre class="api-demo"><span>POST</span> /api/v1/links
+{
+  "url": "https://example.com/launch",
+  "alias": "launch-day",
+  "campaign": "Diwali 2026"
+}
+
+<em>201 Created</em>
+{
+  "short_url": "https://tinyurls.in/launch-day",
+  "click_count": 0
+}</pre></div>
+            <div role="tabpanel" id="demo-campaigns" aria-labelledby="pro-campaigns" tabindex="0" hidden><ul class="campaign-demo">@foreach([['diwali-story', 92, '1,840'], ['diwali-whatsapp', 71, '1,420'], ['diwali-poster', 38, '760'], ['diwali-email', 22, '440']] as [$name, $share, $clicks])<li><span class="mono">/{{ $name }}</span><b>{{ $clicks }}</b><i style="width:{{ $share }}%"></i></li>@endforeach</ul><p class="stage-note">Example data</p></div>
+            <div role="tabpanel" id="demo-protect" aria-labelledby="pro-protect" tabindex="0" hidden><div class="protect-demo"><x-sticker icon="lock" tone="marigold" class="lg"/><strong>This link is password protected</strong><span class="fake-input">••••••••••</span><span class="badge"><x-icon name="clock"/> Closes 31 Oct, 23:59</span></div></div>
+            <div role="tabpanel" id="demo-edit" aria-labelledby="pro-edit" tabindex="0" hidden><div class="edit-demo"><span class="mono">tinyurls.in/menu</span><div><s>/menu-summer.pdf</s><x-icon name="arrow-right"/><b>/menu-winter.pdf</b></div><p>Every printed menu keeps working.</p></div></div>
+            <div role="tabpanel" id="demo-history" aria-labelledby="pro-history" tabindex="0" hidden><svg class="history-demo" viewBox="0 0 400 180" preserveAspectRatio="none" aria-hidden="true"><path d="M0 150 C30 140 45 120 70 128 S110 70 140 84 S180 140 210 122 S255 40 290 52 S340 96 360 60 S390 20 400 26 L400 180 L0 180Z" fill="#8f7bff" fill-opacity=".22"/><path d="M0 150 C30 140 45 120 70 128 S110 70 140 84 S180 140 210 122 S255 40 290 52 S340 96 360 60 S390 20 400 26" fill="none" stroke="#a898ff" stroke-width="3" vector-effect="non-scaling-stroke"/></svg><p class="stage-note">Example data</p></div>
+        </div>
+    </div>
+    <div class="row" style="margin-top:30px"><a class="btn lg" href="{{ route('pricing') }}">Compare Free and Pro</a><span class="muted">No ads while you are signed in, either.</span></div>
+</div></section>
+
 @include('components.ad-slot', ['placement' => 'inline'])
-<section class="ui-section"><div class="container"><div class="row g-5 align-items-center">
-    <div class="col-lg-7"><div class="insights-preview" aria-label="Illustrative analytics preview, not live account data">
-        <div class="d-flex justify-content-between align-items-center mb-4"><span class="preview-brand"><i class="fas fa-chart-line" aria-hidden="true"></i> Link insights</span><span class="ui-badge">Illustrative preview</span></div>
-        <span class="ui-muted small">Clicks, all in one place</span><h3 class="preview-number">A clearer picture.</h3>
-        <div class="preview-chart" aria-hidden="true">@foreach([22,35,28,45,33,52,42,65,54,78,66,91,75,100,87,116] as $height)<span style="height:{{ $height }}px"></span>@endforeach</div>
-        <div class="preview-caption"><span>Understand the journey</span><span>Measure what matters</span></div><div class="preview-row"><span><span class="preview-dot"></span> Your next campaign</span><span>One organized workspace</span></div>
-    </div></div>
-    <div class="col-lg-5"><p class="ui-eyebrow">Less guesswork. More insight.</p><h2>Know what happens<br>after the click.</h2><p class="ui-muted mt-4">Follow activity across your links without a complicated setup. Pro adds campaign labels, batch creation and a scoped API for your own workflow.</p><ul class="ui-checklist my-4"><li><i class="fas fa-check" aria-hidden="true"></i> 30-day analytics on Free</li><li><i class="fas fa-check" aria-hidden="true"></i> 730-day insights and CSV exports on Pro</li><li><i class="fas fa-check" aria-hidden="true"></i> Bulk tools and API access on Pro</li></ul><a class="ui-btn ui-btn-primary" href="{{ auth()->check() ? route('dashboard.analytics') : route('register') }}">Open your workspace <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
-</div></div></section>
-<section class="ui-section ui-section-white"><div class="container">
-    <div class="text-center mb-5"><p class="ui-eyebrow">Founding / Early Adopter Pricing</p><h2>Free for the basics.<br>Founding prices for Pro.</h2><p class="ui-muted mt-3">The first 100 monthly customers can join at $2/month; the first 50 lifetime customers can join at $10 one time. Pricing will be revised after those spots fill. No future price has been announced.</p></div>
-    @php($pro = config('plans.tiers.pro'))
-    <div class="home-plan-grid">
-        <article class="home-plan"><span class="ui-eyebrow">Free</span><h3>$0<small> / forever</small></h3><p>{{ config('plans.tiers.free.description') }}</p><div class="small mb-4">Ad-supported. No card required.</div><a class="ui-btn ui-btn-secondary w-100" href="{{ route('register') }}">Get started free <i class="fas fa-arrow-right" aria-hidden="true"></i></a></article>
-        <article class="home-plan"><span class="ui-eyebrow">Early Adopter · First 100</span><h3>${{ $pro['monthly'] }}<small> / month</small></h3><p>{{ $pro['description'] }}</p><div class="small mb-3">Ad-free workspace. Cancel renewal anytime.</div>@include('components.founding-offer-meter', ['offer' => $offerStatus['monthly'] ?? null])<a class="ui-btn ui-btn-secondary w-100" href="{{ route('pricing') }}">Explore monthly offer <i class="fas fa-arrow-right" aria-hidden="true"></i></a></article>
-        <article class="home-plan home-plan-featured"><span class="ui-eyebrow">Founding Lifetime · First 50</span><h3>${{ $pro['lifetime'] }}<small> one time</small></h3><p>{{ $pro['description'] }}</p><div class="small mb-3">One payment for lifetime Pro access.</div>@include('components.founding-offer-meter', ['offer' => $offerStatus['lifetime'] ?? null])<a class="ui-btn ui-btn-primary w-100" href="{{ route('pricing') }}">Explore lifetime offer <i class="fas fa-arrow-right" aria-hidden="true"></i></a></article>
+
+<section class="section white"><div class="container">
+    <div class="section-head"><h2>Free tools for the job in hand</h2></div>
+    @include('partials.tool-tiles')
+</div></section>
+
+<section class="section"><div class="container">
+    <div class="section-head"><h2>Shorten a URL in three steps</h2></div>
+    <ol class="steps">
+        <li><h3>Paste the long link</h3><p>Any public web address works, up to 2,048 characters.</p></li>
+        <li><h3>Get your short link</h3><p>It is ready in a second, with a QR code to match. Members can choose the name.</p></li>
+        <li><h3>Share it anywhere</h3><p>Copy it, send it to WhatsApp or print it. Clicks appear in your workspace.</p></li>
+    </ol>
+</div></section>
+
+<section class="section white"><div class="container">
+    <div class="section-head"><h2>Free, until you need more control</h2><p>Launch prices end when the places run out.</p></div>
+    <div class="pricing-grid">
+        <article class="plan-card"><h3>Free</h3><p class="plan-price">$0</p><p class="muted">Links, custom names, QR codes and 30 days of analytics. Supported by ads.</p><a class="btn quiet block" href="{{ route('register') }}" style="margin-top:auto">Start free</a></article>
+        <article class="plan-card"><h3>Pro, monthly</h3><p class="plan-price">${{ $pro['monthly'] }} <small>/ month</small></p><p class="muted">Bulk tools, API, link editing, passwords, end dates and no ads.</p>@include('components.founding-offer-meter', ['offer' => $offerStatus['monthly'] ?? null])<a class="btn quiet block" href="{{ route('pricing') }}" style="margin-top:auto">See monthly Pro</a></article>
+        <article class="plan-card featured"><h3>Pro, for life</h3><p class="plan-price">${{ $pro['lifetime'] }} <small>one time</small></p><p class="muted">The same Pro tools on this account with a single payment.</p>@include('components.founding-offer-meter', ['offer' => $offerStatus['lifetime'] ?? null])<a class="btn block" href="{{ route('pricing') }}" style="margin-top:auto">See lifetime Pro</a></article>
     </div>
-    <p class="small text-center ui-muted mt-4">Founding availability is based on confirmed purchases; active checkouts may hold spots. USD, before applicable taxes. Monthly Pro renews until cancelled; lifetime Pro is one payment.</p>
 </div></section>
-<section class="ui-section"><div class="container" style="max-width:900px"><p class="ui-eyebrow">Good to know</p><h2 class="mb-4">Small questions, answered.</h2>
-    <details class="ui-faq"><summary>Can I really shorten links for free?</summary><p>Yes. Basic shortening, custom aliases and QR codes are free, with no monthly manual-link quota. Free accounts have ads and fair-use rate limits. Pro is optional.</p></details>
-    <details class="ui-faq"><summary>Will my existing links keep working?</summary><p>Your existing links and account remain in place. A plan change does not delete links. Expiry dates or passwords you deliberately set still apply, and unsafe or abusive destinations may be restricted.</p></details>
-    <details class="ui-faq"><summary>What happens when someone opens a short link?</summary><p>A safety preview shows the destination website and full URL before continuing. Blocked destinations cannot be opened through TinyUrls. Previews have no advertisements or countdown. Ads support the free website and workspace; paid users see no ads while signed in.</p></details>
-    <details class="ui-faq"><summary>What makes Pro useful?</summary><p>Pro adds ad-free signed-in pages, editable destinations, password protection, scheduled expiry, UTM building, 730-day analytics, CSV exports, campaign organization, bulk tools and API access. <a href="{{ route('pricing') }}">Compare every feature</a>.</p></details>
-    <details class="ui-faq"><summary>Are shortened links always safe?</summary><p>We validate destinations and apply safety checks, but no scanner guarantees that a website is safe. Only open links from sources you trust. <a href="{{ route('contact') }}">Report a suspicious link</a> if something looks wrong.</p></details>
+
+@if(($guides = \App\Support\Guides::all()->take(3))->isNotEmpty())
+<section class="section"><div class="container">
+    <div class="section-head row between" style="max-width:none"><h2>Learn the useful bits</h2><a class="text-link" href="{{ route('guides.index') }}">All guides <x-icon name="arrow-right"/></a></div>
+    <div class="tiles">@foreach($guides as $guide)@include('partials.guide-card')@endforeach</div>
 </div></section>
-<section class="pb-5"><div class="container"><div class="ui-cta d-flex flex-wrap justify-content-between align-items-center gap-4"><div><p class="ui-eyebrow text-white-50">Ready for your next share?</p><h2 class="mb-2">Good things come in small links.</h2><p class="mb-0">Your free workspace is one click away.</p></div><a class="ui-btn ui-btn-light" href="{{ auth()->check() ? route('dashboard') : route('register') }}">{{ auth()->check() ? 'Open dashboard' : 'Create a free account' }} <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div></div></section>
+@endif
+
+<section class="section tight"><div class="container narrow">
+    <div class="section-head"><h2>Questions people ask</h2></div>
+    <x-faq :items="$questions"/>
+</div></section>
+
+<section class="section tight"><div class="container"><div class="cta-band"><div><h2>Got a long link open right now?</h2><p>Paste it at the top of this page. Your short link and QR code take about five seconds.</p></div><a class="btn lg" href="#guest-url">Shorten it</a></div></div></section>
+
+@include('partials.link-dialogs')
+@if($offer)@include('partials.launch-offer')@endif
 @endsection
-@section('scripts')
-<script>
-document.querySelectorAll('[data-copy]').forEach(button => button.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(button.dataset.copy); button.textContent = 'Copied!'; }
-    catch (_) { button.textContent = 'Select the link above to copy'; }
-}));
-document.getElementById('shorten-form')?.addEventListener('submit', function () {
-    const button = this.querySelector('[type=submit]'); button.disabled = true; button.textContent = 'Creating your link…';
-});
-</script>
-@endsection
+@section('scripts')<script src="{{ \App\Support\Asset::url('vendor/qrcode/qrcode.js') }}" defer></script>@endsection

@@ -6,6 +6,6 @@ Changed the reminder to explicit multiline Blade directives, so hidden reminders
 
 Added structural tests for empty hidden-reminder output and fourteen rendered cases across dashboard, users, links, analytics, growth, blocked URLs and user creation (verified/unverified). Tests check content remains in `admin-main > main#admin-content`, no raw Blade directives are visible, and reminders appear only when appropriate. Full suite: 127 tests passed, 1,564 assertions.
 
-Deployed only the two changed Blade views. Private backup: `/home/u481666576/.codex-deploy/tinyurls-mail/admin-layout-before-fix-20261003.tar.gz`. Cleared compiled views without changing cached configuration.
+Deployed only the two changed Blade views. Private backup: `/home/<hosting-user>/.codex-deploy/tinyurls-mail/admin-layout-before-fix-20261003.tar.gz`. Cleared compiled views without changing cached configuration.
 
 Verified live dashboard appearance and container hierarchy after the owner signed in. Live users, links, analytics, growth and blocked-URL pages all retain `admin-content` inside `admin-main`, with no raw Blade directives or tables directly under body. Checks reported only structural metadata, not customer records. Preview checks at width 375px covered dashboard, users, links, analytics and blocked URLs; document width was no larger than the viewport. Restored normal viewport and left the live dashboard open.

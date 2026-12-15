@@ -1,13 +1,33 @@
-@extends('admin.layout')
-@section('page-title', 'Website Growth')
-@section('breadcrumb', 'Admin / Website Growth')
+@extends('layouts.workspace')
+@php($target = 10000)
+@php($visitors = (int) ($today->visitors ?? 0))
+@php($byDay = $daily->sortBy('day')->values())
+@section('title', 'Website growth | TinyUrls admin')
+@section('heading', 'Website growth')
+@section('lead', 'People visiting the website itself. Clicks on short links are counted separately.')
+@section('head-actions')<form method="GET"><label for="growth-days" class="sr-only">Period</label><select id="growth-days" name="days" class="input" data-autosubmit>@foreach([7, 30, 90] as $option)<option value="{{ $option }}" @selected($option === $days)>Last {{ $option }} days</option>@endforeach</select><noscript><button class="btn sm">Apply</button></noscript></form>@endsection
 @section('content')
-<div class="admin-page-hero"><div><span class="admin-kicker">Acquisition · Target: 1,000 visitors/day</span><h2>Website growth</h2><p>Website discovery and usage, separate from shortened-link clicks.</p></div><form method="GET"><label for="growth-days" class="sr-only">Reporting window</label><select id="growth-days" name="days" class="admin-input" onchange="this.form.submit()">@foreach([7,30,90] as $option)<option value="{{ $option }}" @selected($option===$days)>Last {{ $option }} days</option>@endforeach</select><noscript><button>Apply</button></noscript></form></div>
-<div class="admin-metric-row"><div class="admin-mini-stat"><span>Today’s estimated visitors</span><strong>{{ number_format($today->visitors ?? 0) }}</strong></div><div class="admin-mini-stat"><span>Today’s page views</span><strong>{{ number_format($today->pageviews ?? 0) }}</strong></div><div class="admin-mini-stat"><span>Page views · {{ $days }} days</span><strong>{{ number_format($daily->sum('pageviews')) }}</strong></div><div class="admin-mini-stat"><span>Confirmed founding purchases</span><strong>{{ number_format($activity['purchases']) }}</strong></div></div>
-<div class="admin-flash" role="note">Tracking {{ $trackingSince ? 'started '.$trackingSince : 'starts with the first eligible visit' }} · {{ config('app.timezone') }}. Visitors are daily session estimates, not verified people. Known bots, admin browsing, redirects and privacy opt-outs are excluded. Private browsing, session changes and cache clearing can change counts. Historical IP-first-seen records are not backfilled as visitors.</div>
-<div class="admin-table-card" style="padding:20px;margin-bottom:24px"><h3>Progress today</h3><p>{{ number_format($today->visitors ?? 0) }} / 1,000 estimated visitors · today is still in progress</p><div style="height:10px;border-radius:10px;background:#eee9f8;overflow:hidden"><div style="height:100%;width:{{ min(100,($today->visitors ?? 0)/10) }}%;background:#7353cd"></div></div></div>
-<div class="admin-metric-row">@foreach(['signups'=>'New non-admin accounts','links'=>'Links created','checkouts'=>'Checkout records'] as $key=>$label)<div class="admin-mini-stat"><span>{{ $label }} · {{ $days }} days</span><strong>{{ number_format($activity[$key]) }}</strong></div>@endforeach</div>
-<p style="color:#776b87;font-size:13px">Activity counts may include testing and earlier dates before visitor tracking started. They are not a user-attributed conversion funnel. A checkout record is not proof of payment. Source categories describe page referrals, not Google search keywords; no referrer can also mean privacy-restricted traffic.</p>
-<div class="admin-table-card"><div class="admin-table-header"><div class="admin-table-title">Daily visitors</div></div><div class="admin-table-responsive"><table class="admin-table" data-table-pager><thead><tr><th>Date</th><th>Estimated visitors</th><th>Page views</th><th>Daily target</th></tr></thead><tbody>@forelse($daily as $row)<tr><td>{{ $row->day }}</td><td>{{ number_format($row->visitors) }}</td><td>{{ number_format($row->pageviews) }}</td><td>{{ number_format(min(100,$row->visitors/10),1) }}%</td></tr>@empty<tr><td colspan="4">No eligible website visits recorded yet. Tracking does not invent historical data.</td></tr>@endforelse</tbody></table></div></div>
-@foreach(['Popular pages'=>$pages,'Acquisition sources'=>$sources] as $title=>$rows)<div class="admin-table-card"><div class="admin-table-header"><div class="admin-table-title">{{ $title }}</div></div><div class="admin-table-responsive"><table class="admin-table" data-table-pager><thead><tr><th>{{ $title === 'Popular pages' ? 'Public page' : 'Source category' }}</th><th>Page views</th></tr></thead><tbody>@forelse($rows as $row)<tr><td>{{ $row->page ?? $row->source }}</td><td>{{ number_format($row->views) }}</td></tr>@empty<tr><td colspan="2">No data yet</td></tr>@endforelse</tbody></table></div></div>@endforeach
+<section class="panel"><div class="panel-body stack" style="--gap:10px">
+    <div class="row between"><strong>Today: {{ number_format($visitors) }} of {{ number_format($target) }} visitors</strong><span class="faint small">{{ number_format(min(100, $visitors / $target * 100), 1) }}% of your daily goal</span></div>
+    <span class="bar" style="display:block;height:8px"><i style="width:{{ min(100, $visitors / $target * 100) }}%"></i></span>
+</div></section>
+<div class="stat-strip">
+    <div class="stat"><span>Page views today</span><strong>{{ number_format($today->pageviews ?? 0) }}</strong></div>
+    <div class="stat"><span>Page views, {{ $days }} days</span><strong>{{ number_format($daily->sum('pageviews')) }}</strong></div>
+    <div class="stat"><span>New accounts</span><strong>{{ number_format($activity['signups']) }}</strong></div>
+    <div class="stat"><span>Links created</span><strong>{{ number_format($activity['links']) }}</strong></div>
+    <div class="stat"><span>Checkouts started</span><strong>{{ number_format($activity['checkouts']) }}</strong></div>
+    <div class="stat"><span>Confirmed purchases</span><strong>{{ number_format($activity['purchases']) }}</strong></div>
+</div>
+<section class="panel"><div class="panel-head"><h2>Daily visitors</h2></div><div class="panel-body">@if($byDay->isEmpty())<p class="muted">No visits recorded yet.</p>@else<x-line-chart title="Daily visitors" :labels="$byDay->map(fn ($row) => \Carbon\Carbon::parse($row->day)->format('d M Y'))" :values="$byDay->pluck('visitors')" unit="visitors" period="Day"/>@endif</div></section>
+<div class="split">
+    @foreach([['Popular pages', $pages, 'page'], ['Where visits start', $sources, 'source']] as [$title, $rows, $column])
+    <section class="panel"><div class="panel-head"><h2>{{ $title }}</h2></div><div class="table-wrap"><table class="table" data-table-pager><thead><tr><th scope="col">{{ $column === 'page' ? 'Page' : 'Source' }}</th><th scope="col" class="right">Views</th></tr></thead><tbody>@forelse($rows as $row)<tr><td>{{ $row->$column }}</td><td class="right num">{{ number_format($row->views) }}</td></tr>@empty<tr><td colspan="2" class="muted">No data yet</td></tr>@endforelse</tbody></table></div></section>
+    @endforeach
+</div>
+<form method="POST" action="{{ route('admin.growth.tools') }}" class="panel setting-list">@csrf @method('PUT')
+    <label class="switch"><span><b>Let visitors try TinyUrls without an account</b><small>Visitors can make up to {{ \App\Services\TrialLinks::PER_DAY }} links a day from the homepage and use the QR tools. Trial links stop after {{ \App\Services\TrialLinks::DAYS }} days unless the visitor signs up. Anything that looks risky is refused, and every trial link is recorded like any other.</small></span><input type="checkbox" role="switch" name="guest_access" value="1" @checked($guestTools)></label>
+    <div><button class="btn" type="submit">Save</button></div>
+</form>
+<p class="small faint">Tracking started {{ $trackingSince ?? 'with the first visit' }}. Visitors are estimated from daily sessions and leave out known bots, admins, and browsers that ask not to be tracked. These figures are not a user-attributed conversion funnel.</p>
 @endsection

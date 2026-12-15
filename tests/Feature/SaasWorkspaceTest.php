@@ -80,7 +80,10 @@ class SaasWorkspaceTest extends TestCase
             'ads.slots.bottom' => null,
         ]);
 
-        $this->get('/')
+        // The homepage stays clear of Google ads until an administrator turns them on there.
+        $this->get('/')->assertOk()->assertDontSee('adsbygoogle.js', false);
+
+        $this->get('/tools/qr-code')
             ->assertOk()
             ->assertSee('adsbygoogle.js?client=ca-pub-2098203324258204', false)
             ->assertSee('data-overlays="bottom"', false)
@@ -265,7 +268,7 @@ class SaasWorkspaceTest extends TestCase
             ->assertOk()
             ->assertSee('Explore all 18 countries')
             ->assertSee('Country 18')
-            ->assertSee('class="analytics-filter-panel"', false);
+            ->assertSee('class="analytics-filter-panel', false);
     }
 
     public function test_bulk_reports_individual_failures_without_discarding_successes(): void

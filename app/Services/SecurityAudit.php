@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Support\GeoLocation;
+use App\Support\Pii;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -15,27 +17,23 @@ class SecurityAudit
         // Only server-observed metadata. Never store query/body, cookies, passwords,
         // OTPs, tokens or client-supplied forwarding headers as evidence.
         $ip = $request->ip();
-        $position = false;
-        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-            try {
-                $position = \Illuminate\Support\Facades\Cache::remember('geo:'.hash_hmac('sha256', $ip, config('app.key')), 3600, fn () => \Stevebauman\Location\Facades\Location::get($ip) ?: false);
-            } catch (\Throwable $exception) {
-                // Missing approximate location is preferable to invented evidence.
-            }
-        }
-        DB::table('security_events')->insert([
+        $location = GeoLocation::cached($ip);
+        $id = DB::table('security_events')->insertGetId([
             'user_id' => $request->user()?->id,
             'link_id' => $linkId,
             'destination_url' => $linkId ? DB::table('links')->where('id', $linkId)->value('url') : null,
-            'destination_url' => $linkId ? DB::table('links')->where('id', $linkId)->value('url') : null,
             'event' => $event,
-            'ip_address' => filter_var($ip, FILTER_VALIDATE_IP) ? $ip : null,
-            'country' => $position ? mb_substr((string) $position->countryName, 0, 100) : null,
-            'city' => $position ? mb_substr((string) $position->cityName, 0, 100) : null,
+            'ip_address' => filter_var($ip, FILTER_VALIDATE_IP) ? Pii::encrypt($ip) : null,
+            'ip_index' => filter_var($ip, FILTER_VALIDATE_IP) ? Pii::ip($ip) : null,
+            'country' => $location['country'] ?? null,
+            'city' => $location['city'] ?? null,
             'user_agent' => mb_substr((string) $request->userAgent(), 0, 512),
             'route' => mb_substr((string) $request->route()?->getName(), 0, 120),
             'response_status' => $status,
             'created_at' => now(),
         ]);
+        if ($location === null) {
+            GeoLocation::fillLater('security_events', $id, $ip);
+        }
     }
 }

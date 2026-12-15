@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Mail\VerificationCode;
 use App\Models\User;
+use App\Support\Pii;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -21,7 +22,8 @@ class EmailVerificationCode
             }
             $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
             DB::table('email_verification_codes')->updateOrInsert(['user_id' => $user->id], [
-                'email' => $user->email,
+                // Only used to detect an address change, so a keyed hash is enough.
+                'email' => Pii::email($user->email),
                 'code_hash' => Hash::make($code),
                 'attempts' => 0,
                 'expires_at' => now()->addMinutes(10),
@@ -36,7 +38,7 @@ class EmailVerificationCode
         return DB::transaction(function () use ($recipient, $code) {
             $user = User::whereKey($recipient->id)->lockForUpdate()->firstOrFail();
             $challenge = DB::table('email_verification_codes')->where('user_id', $user->id)->lockForUpdate()->first();
-            if (!$challenge || $challenge->email !== $user->email
+            if (!$challenge || !hash_equals((string) $challenge->email, (string) Pii::email($user->email))
                 || now()->greaterThanOrEqualTo($challenge->expires_at) || $challenge->attempts >= 5) {
                 return false;
             }

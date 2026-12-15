@@ -24,7 +24,7 @@ Admin records: `https://tinyurls.in/admin/security-events`, accessible only to v
 
 ## Deployment and verification
 
-- Recoverable private source/database backup: `/home/u481666576/.codex-deploy/link-safety-before-20261009-112400`.
+- Recoverable private source/database backup: `/home/<hosting-user>/.codex-deploy/link-safety-before-20261009-112400`.
 - Exact production baseline checks, PHP lint, additive migration, atomic scoped source replacement and route/view cache clearing completed. Production cached configuration stayed unchanged; link auditing uses the enabled default.
 - Migration `2026_10_09_000002_add_link_security_context.php` adds nullable destination snapshots to security events and clicks, plus nullable viewer account ID to clicks.
 - Local suite: **150 tests passed, 1,756 assertions**.

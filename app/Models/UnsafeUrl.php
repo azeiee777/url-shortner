@@ -19,6 +19,8 @@ class UnsafeUrl extends Model
         'user_agent'
     ];
 
+    protected $casts = ['ip_address' => \App\Casts\EncryptedString::class];
+
     public static function isUnblocked(string $url): bool
     {
         // SQL collations may ignore case; URL paths and query strings must not.
@@ -31,6 +33,6 @@ class UnsafeUrl extends Model
      */
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withTrashed();
     }
 }

@@ -1,0 +1,1 @@
+<a class="guide-card" href="{{ route('guides.show', $guide['slug']) }}"><small>{{ $guide['topic'] }} · {{ $guide['minutes'] }} min read</small><h3>{{ $guide['title'] }}</h3><p>{{ $guide['summary'] }}</p></a>

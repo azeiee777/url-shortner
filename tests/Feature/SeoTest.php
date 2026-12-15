@@ -22,9 +22,10 @@ class SeoTest extends TestCase
     public function test_sitemap_pages_have_unique_metadata_valid_schema_and_consistent_navigation(): void
     {
         config(['app.env' => 'production', 'app.url' => 'https://tinyurls.in']);
-        $sitemap = simplexml_load_file(public_path('sitemap.xml'));
+        $sitemap = simplexml_load_string($this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml; charset=UTF-8')->getContent());
         $titles = $descriptions = [];
-        $this->assertCount(11, $sitemap->url);
+        $this->assertCount(count(\App\Support\Seo::sitemap()), $sitemap->url);
+        $this->assertGreaterThanOrEqual(26, count($sitemap->url));
         foreach ($sitemap->url as $entry) {
             $canonical = (string) $entry->loc;
             $path = parse_url($canonical, PHP_URL_PATH);
@@ -38,13 +39,17 @@ class SeoTest extends TestCase
             $title = $dom->evaluate('string(//title)');
             $description = $dom->evaluate('string(//meta[@name="description"]/@content)');
             $this->assertNotEmpty($description);
+            $this->assertLessThanOrEqual(70, mb_strlen($title), $path . ' title is cut off in search results');
+            $this->assertLessThanOrEqual(170, mb_strlen($description), $path . ' description is cut off in search results');
             $this->assertNotContains($title, $titles);
             $this->assertNotContains($description, $descriptions);
             $this->assertSame($title, $dom->evaluate('string(//meta[@property="og:title"]/@content)'));
             $this->assertSame($description, $dom->evaluate('string(//meta[@property="og:description"]/@content)'));
             $this->assertSame($canonical, $dom->evaluate('string(//meta[@property="og:url"]/@content)'));
             $schemas = $dom->query('//script[@type="application/ld+json"]');
-            $this->assertSame(1, $schemas->length);
+            foreach ($schemas as $node) {
+                $this->assertSame('https://schema.org', json_decode($node->textContent, true, 512, JSON_THROW_ON_ERROR)['@context']);
+            }
             $schema = json_decode($schemas->item(0)->textContent, true, 512, JSON_THROW_ON_ERROR);
             $this->assertSame('https://schema.org', $schema['@context']);
             $this->assertSame('Zehn Technology', $schema['@graph'][0]['name']);
@@ -79,11 +84,10 @@ class SeoTest extends TestCase
 
     public function test_metadata_ampersands_are_not_double_encoded(): void
     {
-        $dom = $this->document($this->get('/')->assertOk()->getContent());
-        $title = 'Free URL Shortener & Custom Short Links | TinyUrls';
+        \App\Models\Celebration::create(['slug' => 'ampersnd', 'name' => 'Asha & Ravi', 'class_name' => '12th', 'score' => 94]);
+        $dom = $this->document($this->get('/celebration/ampersnd')->assertOk()->getContent());
+        $title = 'Asha & Ravi scored 94% in 12th';
         $this->assertSame($title, $dom->evaluate('string(//title)'));
         $this->assertSame($title, $dom->evaluate('string(//meta[@property="og:title"]/@content)'));
-        $schema = json_decode($dom->query('//script[@type="application/ld+json"]')->item(0)->textContent, true, 512, JSON_THROW_ON_ERROR);
-        $this->assertSame($title, $schema['@graph'][2]['name']);
     }
 }

@@ -9,7 +9,7 @@ class QrCode extends Model
 {
     use HasFactory, \App\Models\Concerns\RecoverableDeletion;
 
-    protected $fillable = ['user_id', 'url', 'preset'];
+    protected $fillable = ['user_id', 'link_id', 'url', 'preset'];
 
     public function user()
     {

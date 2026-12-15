@@ -19,6 +19,10 @@ class Kernel extends ConsoleKernel
             ->when(fn () => config('services.email_verification.enabled', false) && config('services.email_verification.cleanup_enabled', false));
         $schedule->command('accounts:remind-unverified')->dailyAt('09:00')->withoutOverlapping()
             ->when(fn () => config('services.email_verification.enabled', false));
+        $schedule->command('links:scan')->everyTenMinutes()->withoutOverlapping();
+        $schedule->command('alerts:notify')->everyFiveMinutes()->withoutOverlapping();
+        // Catches rows written by an older release during a deployment.
+        $schedule->command('pii:encrypt')->dailyAt('03:10')->withoutOverlapping();
         $schedule->command('billing:reconcile')->everyTenMinutes()->withoutOverlapping(120)
             ->when(fn () => (bool) config('services.dodo.api_key'))
             ->onFailure(fn () => \Illuminate\Support\Facades\Log::error('Scheduled billing reconciliation needs attention.'));

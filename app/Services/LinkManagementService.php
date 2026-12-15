@@ -16,13 +16,16 @@ class LinkManagementService
 {
     public const UTM_FIELDS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
 
-    // These paths belong to the application, so an alias here could never resolve.
-    public const RESERVED_ALIASES = ['about', 'admin', 'api', 'billing', 'celebration', 'contact', 'dashboard', 'forgot-password', 'login', 'logout', 'pricing', 'privacy-policy', 'register', 'reset-password', 'session', 'shorten', 'terms', 'terms-of-service', 'refund-policy', 'tools', 'storage', 'up'];
+    public const MAX_URL = 2048;
 
-    public function create(array $input, ?User $user = null, bool $advanced = false): Link
+    // These paths belong to the application, so an alias here could never resolve.
+    public const RESERVED_ALIASES = ['about', 'account', 'admin', 'ads', 'api', 'billing', 'celebration', 'contact', 'dashboard', 'email', 'forgot-password', 'guides', 'help', 'legal', 'login', 'logout', 'preview', 'pricing', 'privacy-policy', 'public', 'register', 'report', 'reset-password', 'robots', 'server', 'session', 'shorten', 'sitemap', 'start', 'terms', 'terms-of-service', 'refund-policy', 'tools', 'storage', 'up'];
+
+    /** @param array $system Values decided by the application, never by the request. */
+    public function create(array $input, ?User $user = null, bool $advanced = false, array $system = []): Link
     {
         $rules = [
-            'url' => ['required', 'string', 'url', 'max:255'],
+            'url' => ['required', 'string', 'url', 'max:' . self::MAX_URL],
             'alias' => ['nullable', 'string', 'min:3', 'max:80', 'regex:/\A[a-zA-Z0-9_-]+\z/', Rule::unique('links', 'shortened_url')],
         ];
         $data = Validator::make($input, $rules)->validate();
@@ -33,15 +36,19 @@ class LinkManagementService
         $attributes = $advanced ? $this->controls($input, $user) : ['url' => $data['url']];
         $this->validateDestination($attributes['url']);
         $attributes['user_id'] = $user ? $user->id : null;
+        $attributes = $system + $attributes;
 
         for ($attempt = 0; $attempt < 5; $attempt++) {
             $attributes['shortened_url'] = !empty($data['alias']) ? $data['alias'] : Str::random(8);
             try {
-                return \Illuminate\Support\Facades\DB::transaction(function () use ($attributes) {
+                $link = \Illuminate\Support\Facades\DB::transaction(function () use ($attributes) {
                     $link = Link::create($attributes);
                     app(SecurityAudit::class)->record(request(), 'link.created', $link->id);
                     return $link;
                 });
+                app(SecurityAlerts::class)->inspect($link);
+
+                return $link;
             } catch (QueryException $exception) {
                 // Concurrent requests can pass the uniqueness validation together.
                 if (!in_array((string) $exception->getCode(), ['23000', '23505'], true)
@@ -60,6 +67,7 @@ class LinkManagementService
     public function update(Link $link, array $input, User $user): Link
     {
         abort_unless((int) $link->user_id === (int) $user->id, 404);
+        abort_if($link->blocked_at !== null, 403, 'This link was disabled for safety. Contact support if you think this is a mistake.');
         if (!$user->hasFeature('link_controls')) {
             // A downgrade must never trap an owner behind old access restrictions.
             $data = Validator::make($input, [
@@ -80,6 +88,9 @@ class LinkManagementService
         $attributes = $this->controls($input, $user, $link);
         $this->validateDestination($attributes['url']);
         $link->fill($attributes)->save();
+        if ($link->wasChanged('url')) {
+            app(SecurityAlerts::class)->inspect($link);
+        }
 
         return $link;
     }
@@ -88,7 +99,7 @@ class LinkManagementService
     {
         abort_unless($user->hasFeature('link_controls'), 403, 'Link controls are included with Pro.');
         $rules = [
-            'url' => ['required', 'string', 'url', 'max:255'],
+            'url' => ['required', 'string', 'url', 'max:' . self::MAX_URL],
             'expires_at' => ['nullable', 'date'],
             'password' => ['nullable', 'string', 'min:8', 'max:100'],
             'remove_password' => ['sometimes', 'boolean'],
@@ -130,7 +141,7 @@ class LinkManagementService
             $attributes['url'] = $this->withUtm($data['url'], $data);
         }
 
-        Validator::make($attributes, ['url' => ['required', 'string', 'url', 'max:255']])->validate();
+        Validator::make($attributes, ['url' => ['required', 'string', 'url', 'max:' . self::MAX_URL]])->validate();
 
         return $attributes;
     }

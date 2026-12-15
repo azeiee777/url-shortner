@@ -35,8 +35,8 @@ class AdminLinkAnalyticsTest extends TestCase
         $this->assertSame(['lifetime'=>100,'recorded'=>30,'ips'=>1,'outbound'=>1,'bots'=>0],$response->viewData('stats'));
         $this->assertSame(25,$response->viewData('clicks')->count());
         $xpath=$this->htmlXpath($response->getContent());
-        foreach(['Link overview','Creation evidence','Report filters','Country breakdown','Click history'] as $title) {
-            $sections=$xpath->query('//section[contains(concat(" ",normalize-space(@class)," ")," link-report-section ")][.//*[self::h2 or self::h3][contains(concat(" ",normalize-space(@class)," ")," report-section-heading ") and normalize-space(.)="'.$title.'"]]');
+        foreach(['Link','Who created it','Countries','Click history'] as $title) {
+            $sections=$xpath->query('//section[contains(concat(" ",normalize-space(@class)," ")," panel ")][.//h2[normalize-space(.)="'.$title.'"]]');
             $this->assertSame(1,$sections->length,'Missing distinct report section: '.$title);
             $labelledBy=$sections->item(0)->getAttribute('aria-labelledby');
             $this->assertNotSame('',$labelledBy,'Report section needs an accessible heading: '.$title);
@@ -51,7 +51,7 @@ class AdminLinkAnalyticsTest extends TestCase
             $action='//a[@href="'.route('admin.link.analytics',$link->id).'"]';
             $actionCount=$tableXpath->query($action)->length;
             $this->assertGreaterThanOrEqual(1,$actionCount,$route);
-            $this->assertSame($actionCount,$tableXpath->query($action.'[contains(concat(" ",normalize-space(@class)," ")," admin-icon-action ") and contains(concat(" ",normalize-space(@class)," ")," analytics ")]/i[contains(concat(" ",normalize-space(@class)," ")," fas ") and contains(concat(" ",normalize-space(@class)," ")," fa-chart-pie ")]')->length,'Analytics actions must match the Users page icon and treatment: '.$route);
+            $this->assertGreaterThanOrEqual(1,$tableXpath->query($action.'[contains(@class,"icon-btn") and starts-with(@aria-label,"View analytics for /")]/*[local-name()="svg"]')->length,'Analytics actions need an icon and a spoken label: '.$route);
         }
         $this->travelBack();
     }

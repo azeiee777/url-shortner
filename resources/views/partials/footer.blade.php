@@ -1,6 +1,23 @@
-<div class="product-footer"><div class="container"><div class="row g-4">
-    <div class="col-lg-5"><h2><i class="fas fa-link me-2" aria-hidden="true"></i> TinyUrls<span class="text-aurora">.</span></h2><p class="mt-3 mb-3" style="max-width:310px">Small links. Bigger possibilities.<br>A simpler way to share, manage and understand your links.</p><span class="ui-kicker">Free to start. Built to grow.</span></div>
-    <div class="col-6 col-lg-2"><h3>Product</h3><ul><li><a href="{{ route('home') }}">Link shortener</a></li><li><a href="{{ route('tools.qr-code') }}">QR codes</a></li><li><a href="{{ route('tools.whatsapp-qr') }}">WhatsApp QR codes</a></li><li><a href="{{ route('tools.campaign-links') }}">Campaign links</a></li><li><a href="{{ route('pricing') }}">Plans &amp; pricing</a></li><li><a href="{{ route('dashboard') }}">Your workspace</a></li></ul></div>
-    <div class="col-6 col-lg-2"><h3>Company</h3><ul><li><a href="{{ route('about') }}">About TinyUrls</a></li><li><a href="{{ route('contact') }}">Contact &amp; support</a></li><li><a href="{{ route('celebration.index') }}">Celebration pages</a></li></ul></div>
-    <div class="col-6 col-lg-3"><h3>The important details</h3><ul><li><a href="{{ route('privacy') }}">Privacy policy</a></li><li><a href="{{ route('terms') }}">Terms of service</a></li><li><a href="{{ route('refunds') }}">Cancellations &amp; refunds</a></li><li><a href="{{ route('contact') }}">Report an unsafe link</a></li></ul></div>
-</div><div class="product-footer-bottom d-flex justify-content-between flex-wrap gap-2"><span>© {{ date('Y') }} TinyUrls · A product of {{ config('brand.company') }}</span><span>{{ config('brand.street') }}, {{ config('brand.city') }}, India · <a href="mailto:{{ config('brand.support_email') }}">{{ config('brand.support_email') }}</a></span></div></div></div>
+@php
+    $columns = [
+        'Free tools' => ['home' => 'URL shortener', 'tools.qr-code' => 'QR code generator', 'tools.whatsapp-qr' => 'WhatsApp link and QR', 'tools.utm-builder' => 'UTM builder', 'tools.campaign-links' => 'Campaign links', 'celebration.index' => 'Celebration pages'],
+        'Company' => ['about' => 'About TinyUrls', 'pricing' => 'Plans and pricing', 'contact' => 'Contact and support', 'report' => 'Report a link'],
+        'Legal' => ['privacy' => 'Privacy policy', 'terms' => 'Terms of service', 'refunds' => 'Cancellations and refunds'],
+    ];
+@endphp
+<footer class="site-footer">
+    <div class="container"><div class="footer-card">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a class="brand" href="{{ route('home') }}"><span class="brand-mark"><x-icon name="link-2"/></span> TinyUrls</a>
+                <p>Short links and QR codes that show people where they lead before they open.</p>
+                <a href="mailto:{{ config('brand.support_email') }}">{{ config('brand.support_email') }}</a>
+            </div>
+            @foreach($columns as $heading => $links)
+                <div><h2>{{ $heading }}</h2><ul>@foreach($links as $route => $label)<li><a href="{{ route($route) }}">{{ $label }}</a></li>@endforeach</ul></div>
+            @endforeach
+            <div><h2>Popular guides</h2><ul>@foreach(\App\Support\Guides::all()->take(6) as $guide)<li><a href="{{ route('guides.show', $guide['slug']) }}">{{ $guide['short'] ?? $guide['title'] }}</a></li>@endforeach</ul></div>
+        </div>
+        <p class="footer-legal"><span>© {{ date('Y') }} TinyUrls, a product of {{ config('brand.company') }}</span><span>{{ config('brand.street') }}, {{ config('brand.city') }}, India</span></p>
+    </div></div>
+</footer>

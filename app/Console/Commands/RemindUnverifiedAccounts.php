@@ -20,7 +20,7 @@ class RemindUnverifiedAccounts extends Command
             ->chunkById(100, function ($users) use ($verification, &$sent) {
                 foreach ($users as $user) {
                     if ($verification->send($user)) {
-                        User::whereKey($user->id)->where('email', $user->email)->whereNull('email_verified_at')
+                        User::whereKey($user->id)->where('email_index', $user->email_index)->whereNull('email_verified_at')
                             ->update(['verification_reminded_at' => now()]);
                         $sent++;
                     }

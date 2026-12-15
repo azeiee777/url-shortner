@@ -8,7 +8,7 @@ URL shortening, QR tools and plan-aware link management built with Laravel 13 an
 | --- | --- | --- |
 | Free | $0 forever | Unlimited manual links, aliases, QR codes, 30-day analytics; ad-supported |
 | Pro Monthly founding offer | $2/month for the first 100 confirmed monthly customers | Ad-free while signed in, editable destinations, passwords, expiry, UTM builder, campaigns, 100-link batches, API access, CSV, 730-day analytics |
-| Pro Lifetime founding offer | $10 one time for the first 50 confirmed lifetime customers | The same Pro features for the lifetime of the account, without renewal |
+| Pro Lifetime founding offer | $10 one time for the first 10 confirmed lifetime customers (limits are set in Admin → Launch offer) | The same Pro features for the lifetime of the account, without renewal |
 
 Pricing will be revised after these founding spots are filled. No future price has been announced. Public remaining-spot counts come from verified provider purchases; in-progress checkout sessions reserve capacity separately and are never reported as completed purchases.
 
@@ -25,6 +25,8 @@ composer audit
 php artisan view:cache
 php artisan view:clear
 ```
+
+**Back up `APP_KEY` and never change it.** Names, emails and IP addresses are encrypted with it; without it they cannot be recovered. See [the December 2026 release notes](docs/V3-RELEASE-2026-12-16.md).
 
 Tests force an in-memory SQLite database, regardless of the local environment database.
 

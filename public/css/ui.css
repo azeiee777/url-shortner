@@ -269,13 +269,8 @@ select.input { appearance: none; padding-right: 38px; background-image: url("dat
 
 /* The crew: rendered figures with live eyes. */
 .buddy { display: block; width: 100%; height: auto; overflow: visible; }
-.buddy .pupils { transition: transform .14s linear; }
+.buddy .pupils { transition: transform .22s cubic-bezier(.2, .7, .3, 1); }
 .buddy .lids { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); }
-@media (prefers-reduced-motion: no-preference) {
-    .buddy .lids { animation: blink 5.6s infinite; }
-    .buddy-shield .lids { animation-delay: -1.3s; animation-duration: 6.4s; } .buddy-qr .lids { animation-delay: -2.9s; } .buddy-chart .lids { animation-delay: -4.1s; animation-duration: 7.1s; } .buddy-share .lids { animation-delay: -.6s; animation-duration: 6.9s; }
-}
-@keyframes blink { 0%, 95.5%, 100% { transform: scaleY(0); } 97.2%, 98.2% { transform: scaleY(1); } }
 
 /* Long-form text */
 .prose { color: #303038; font-size: 1.06rem; line-height: 1.72; }

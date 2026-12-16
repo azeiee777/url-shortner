@@ -166,15 +166,26 @@
             if (queued) return; queued = true;
             requestAnimationFrame(() => {
                 queued = false;
-                crew.forEach(buddy => {
-                    const box = buddy.getBoundingClientRect();
+                // Measure everyone first, then move the eyes, so the browser works out the layout only once.
+                crew.map(buddy => [buddy, buddy.getBoundingClientRect()]).forEach(([buddy, box]) => {
                     if (!box.width || box.bottom < -50 || box.top > innerHeight + 50) return;
                     const dx = x - (box.left + box.width / 2), dy = y - (box.top + box.height / 2), distance = Math.hypot(dx, dy) || 1;
                     const reach = Math.min(5.5, distance / 40);
-                    buddy.querySelector('.pupils').style.transform = `translate(${dx / distance * reach}px, ${dy / distance * reach}px)`;
+                    buddy.gaze = [dx / distance * reach, dy / distance * reach]; // Also read by journey.js.
+                    buddy.querySelector('.pupils').style.transform = `translate(${buddy.gaze[0]}px, ${buddy.gaze[1]}px)`;
                 });
             });
         };
+        // One short blink at a time, and only where someone can see it. An endless CSS animation would keep the browser
+        // working on every frame, which makes scrolling stutter.
+        const blink = buddy => setTimeout(() => {
+            const box = document.hidden || buddy.closest('.away') ? null : buddy.getBoundingClientRect();
+            if (box?.width && box.bottom > 0 && box.top < innerHeight) {
+                buddy.querySelector('.lids').animate?.([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)', offset: .38 }, { transform: 'scaleY(1)', offset: .6 }, { transform: 'scaleY(0)' }], 250);
+            }
+            blink(buddy);
+        }, 2600 + Math.random() * 4800);
+        crew.forEach(blink);
         window.addEventListener('pointermove', event => look(event.clientX, event.clientY), { passive: true });
         document.getElementById('guest-url')?.addEventListener('input', event => {
             const box = event.target.getBoundingClientRect();

@@ -3,7 +3,7 @@
 @section('title', 'Edit link | TinyUrls')
 @section('heading', '/' . $link->shortened_url)
 @section('lead', 'The short link and its QR codes stay the same when you change these settings.')
-@section('head-actions')<a class="btn quiet sm" href="{{ route('dashboard') }}"><x-icon name="arrow-left"/> Your links</a>@endsection
+@section('head-actions')<a class="btn quiet sm" href="{{ url($link->shortened_url) }}" target="_blank" rel="noopener" title="Visit"><x-icon name="external-link"/> Visit</a><a class="btn quiet sm" href="{{ route('dashboard') }}"><x-icon name="arrow-left"/> Your links</a>@endsection
 @section('content')
 <form method="POST" action="{{ route('dashboard.link.update', $link->id) }}" class="stack" style="--gap:20px;max-width:860px">@csrf @method('PUT')
 @if($canEdit)

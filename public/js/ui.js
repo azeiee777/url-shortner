@@ -60,22 +60,39 @@
     const dialog = document.getElementById('confirm-dialog');
     if (dialog?.showModal) {
         let pending = null;
+        const confirmButton = dialog.querySelector('[data-confirm-button]'), confirmLink = dialog.querySelector('[data-confirm-link]');
+        const ask = (source, href) => {
+            dialog.querySelector('#confirm-title').textContent = source.dataset.confirmTitle || 'Are you sure?';
+            dialog.querySelector('[data-confirm-text]').textContent = source.dataset.confirm;
+            const action = href ? confirmLink : confirmButton;
+            confirmButton.hidden = Boolean(href); confirmLink.hidden = !href;
+            if (href) confirmLink.href = href; else confirmLink.removeAttribute('href');
+            action.textContent = source.dataset.confirmLabel || 'Confirm';
+            action.classList.toggle('danger', source.dataset.confirmTone !== 'plain');
+        };
         const reasonField = dialog.querySelector('[data-confirm-reason]'), reason = dialog.querySelector('#confirm-reason');
         document.addEventListener('submit', event => {
             const form = event.target;
             if (!form.dataset.confirm || form.dataset.confirmed) return;
             event.preventDefault();
             pending = { form, submitter: event.submitter };
-            dialog.querySelector('#confirm-title').textContent = form.dataset.confirmTitle || 'Are you sure?';
-            dialog.querySelector('[data-confirm-text]').textContent = form.dataset.confirm;
-            const button = dialog.querySelector('[data-confirm-button]');
-            button.textContent = form.dataset.confirmLabel || 'Confirm';
-            button.classList.toggle('danger', form.dataset.confirmTone !== 'plain');
+            ask(form);
             const needsReason = form.hasAttribute('data-confirm-reason');
             reasonField.hidden = !needsReason; reason.required = needsReason; reason.value = '';
             dialog.returnValue = '';
             dialog.showModal();
         });
+        // Risky links: the dialog holds a real link, because phones block windows opened by a script.
+        ['click', 'auxclick'].forEach(type => document.addEventListener(type, event => {
+            const link = event.target.closest('a[data-confirm]');
+            if (!link || event.button === 2) return;
+            event.preventDefault();
+            pending = null; reasonField.hidden = true; reason.required = false;
+            ask(link, link.href);
+            dialog.returnValue = '';
+            dialog.showModal();
+        }));
+        confirmLink.addEventListener('click', () => setTimeout(() => dialog.close()));
         dialog.addEventListener('close', () => {
             const current = pending; pending = null;
             if (!current || dialog.returnValue !== 'confirm') return;

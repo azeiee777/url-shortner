@@ -33,8 +33,8 @@
 @if($recentUnsafe->total() > 0)
 <section class="panel">
     <div class="panel-head"><div><h2>Blocked attempts</h2><p>Destinations our checks refused</p></div><a class="text-link small" href="{{ route('admin.unsafe-urls') }}">Review all <x-icon name="arrow-right"/></a></div>
-    <div class="table-wrap"><table class="table cards"><thead><tr><th scope="col">Destination</th><th scope="col">Why</th><th scope="col">When</th></tr></thead><tbody>
-        @foreach($recentUnsafe as $unsafe)<tr><td data-label="Destination"><span class="truncate" title="{{ $unsafe->url }}">{{ $unsafe->url }}</span></td><td data-label="Why">{{ $unsafe->reason }}</td><td data-label="When" class="faint num">{{ $unsafe->created_at->diffForHumans() }}</td></tr>@endforeach
+    <div class="table-wrap"><table class="table cards"><thead><tr><th scope="col">Destination</th><th scope="col">Why</th><th scope="col">When</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>
+        @foreach($recentUnsafe as $unsafe)<tr><td data-label="Destination"><span class="truncate" title="{{ $unsafe->url }}">{{ $unsafe->url }}</span></td><td data-label="Why">{{ $unsafe->reason }}</td><td data-label="When" class="faint num">{{ $unsafe->created_at->diffForHumans() }}</td><td data-label=""><div class="actions"><x-visit-link :url="$unsafe->url" :risky="true"/></div></td></tr>@endforeach
     </tbody></table></div>
     {{ $recentUnsafe->links() }}
 </section>

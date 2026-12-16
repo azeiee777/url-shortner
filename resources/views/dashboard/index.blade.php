@@ -55,6 +55,7 @@
                         <td data-label="Clicks" class="right num">{{ number_format($link->click_count) }}</td>
                         <td data-label="Created" class="num faint">{{ $link->created_at->format('d M Y') }}</td>
                         <td data-label=""><div class="actions">
+                            <a class="icon-btn" href="{{ url($link->shortened_url) }}" target="_blank" rel="noopener" title="Visit" aria-label="Visit {{ $link->shortened_url }}"><x-icon name="external-link"/></a>
                             <button type="button" class="icon-btn" data-copy="{{ url($link->shortened_url) }}" title="Copy link" aria-label="Copy {{ $link->shortened_url }}"><x-icon name="copy"/></button>
                             <a class="icon-btn" href="{{ route($user->is_admin ? 'admin.link.analytics' : 'dashboard.link.analytics', $link->id) }}" title="Analytics" aria-label="Analytics for {{ $link->shortened_url }}"><x-icon name="chart-column"/></a>
                             <button type="button" class="icon-btn" data-link-qr="{{ url($link->shortened_url) }}" title="QR code" aria-label="QR code for {{ $link->shortened_url }}"><x-icon name="qr-code"/></button>
@@ -77,6 +78,7 @@
                 <div class="qr-thumb" data-qr="{{ $qr->url }}"></div>
                 <div><span class="truncate" title="{{ $qr->url }}">{{ preg_replace('~^https?://(www\.)?~', '', $qr->url) }}</span><small class="faint">{{ $qr->created_at->format('d M Y') }}</small></div>
                 <div class="actions" style="justify-content:flex-start">
+                    <x-visit-link :url="$qr->url"/>
                     <a class="icon-btn" href="{{ route('tools.qr-code', ['code' => $qr->id]) }}" title="Design and download" aria-label="Design and download"><x-icon name="download"/></a>
                     <button type="button" class="icon-btn" data-copy="{{ $qr->url }}" title="Copy address" aria-label="Copy address"><x-icon name="copy"/></button>
                     <form method="POST" action="{{ route('dashboard.qr.delete', $qr->id) }}" data-confirm="Printed copies will keep working. Only the saved design is removed." data-confirm-title="Delete this QR code?" data-confirm-label="Delete">@csrf @method('DELETE')<button type="submit" class="icon-btn danger" title="Delete" aria-label="Delete QR code"><x-icon name="trash-2"/></button></form>

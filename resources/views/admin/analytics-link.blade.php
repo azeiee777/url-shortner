@@ -2,7 +2,7 @@
 @section('title', 'Link record | TinyUrls admin')
 @section('heading', '/' . $link->shortened_url)
 @section('lead', 'Everything recorded about this link. Times are UTC.')
-@section('head-actions')@if($link->blocked_at)<form method="POST" action="{{ route('admin.link.unblock', $link->id) }}">@csrf<button class="btn quiet sm" type="submit"><x-icon name="lock-open"/> Unblock</button></form>@endif<a class="btn quiet sm" href="{{ route('admin.links') }}"><x-icon name="arrow-left"/> Links</a>@endsection
+@section('head-actions')<x-visit-link :url="$link->url" :risky="$link->blocked_at || $link->risk_score >= \App\Services\LinkRisk::REVIEW" label="Visit link"/>@if($link->blocked_at)<form method="POST" action="{{ route('admin.link.unblock', $link->id) }}">@csrf<button class="btn quiet sm" type="submit"><x-icon name="lock-open"/> Unblock</button></form>@endif<a class="btn quiet sm" href="{{ route('admin.links') }}"><x-icon name="arrow-left"/> Links</a>@endsection
 @section('content')
 @if($link->blocked_at)<x-notice tone="bad">Blocked {{ $link->blocked_at->diffForHumans() }}. {{ $link->blocked_reason }}</x-notice>@endif
 <div class="stat-strip">
@@ -47,7 +47,7 @@
             <td class="mono">{{ $click->ip_address ?: 'Not recorded' }}</td>
             <td>{{ $click->country ?: 'Unknown' }}<span class="sub">{{ $click->city }}</span></td>
             <td>{{ implode(', ', array_filter([ucfirst((string) $click->device), $click->browser, $click->os])) ?: 'Unknown device' }}<span class="sub">{{ parse_url((str_contains((string) $click->referrer, '://') ? '' : 'https://') . $click->referrer, PHP_URL_HOST) ?: 'Direct or unknown' }}</span>@if($click->user_agent)<details><summary class="small">Browser signature</summary><p class="small">{{ $click->user_agent }}</p></details>@endif</td>
-            <td>{{ $click->destination_url ?: 'Not recorded' }}</td>
+            <td>{{ $click->destination_url ?: 'Not recorded' }} @if($click->destination_url)<x-visit-link :url="$click->destination_url" :risky="(bool) $link->blocked_at"/>@endif</td>
         </tr>@empty<tr><td colspan="5" class="muted">No clicks match these filters.</td></tr>@endforelse
     </tbody></table></div>{{ $clicks->links() }}
 </section>

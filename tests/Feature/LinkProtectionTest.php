@@ -79,6 +79,35 @@ class LinkProtectionTest extends TestCase
         $this->actingAs(User::factory()->create())->get('/admin/alerts')->assertRedirect('/dashboard');
     }
 
+    public function test_every_admin_list_offers_a_visit_and_asks_first_when_a_link_is_risky(): void
+    {
+        $risky = $this->suspicious();
+        $normal = Link::create(['url' => 'https://example.com/menu', 'shortened_url' => 'menu-card']);
+        $this->actingAs($this->admin());
+
+        foreach (['/admin/alerts', '/admin', '/admin/links', route('admin.link.analytics', $risky->id)] as $page) {
+            $this->assertMatchesRegularExpression('~<a[^>]+href="https://sbi-kyc-update\.web\.app/verify/otp"[^>]+rel="noopener noreferrer"[^>]+data-confirm=~', $this->get($page)->assertOk()->getContent(), $page);
+        }
+        $page = $this->get('/admin/links')->getContent();
+        $this->assertSame(1, preg_match('~<a[^>]+href="https://example\.com/menu"[^>]*>~', $page, $link));
+        $this->assertStringNotContainsString('data-confirm', $link[0]);
+
+        $risky->delete();
+        $this->get('/admin/deleted-records?type=links')->assertOk()->assertSee('title="Visit sbi-kyc-update.web.app"', false);
+
+        // Stored text that is not a web address must never become clickable.
+        $normal->forceFill(['url' => 'javascript:alert(1)'])->saveQuietly();
+        $this->get('/admin/links')->assertOk()->assertDontSee('href="javascript:', false);
+    }
+
+    public function test_people_can_visit_their_own_links_from_the_dashboard(): void
+    {
+        $user = User::factory()->create();
+        $link = Link::create(['user_id' => $user->id, 'url' => 'https://example.com/menu', 'shortened_url' => 'menu-card']);
+        $this->actingAs($user)->get('/dashboard')->assertOk()->assertSee('aria-label="Visit menu-card"', false);
+        $this->get(route('dashboard.link.analytics', $link->id))->assertOk()->assertSee('href="' . url('menu-card') . '" target="_blank"', false);
+    }
+
     public function test_visitors_are_warned_while_a_link_is_under_review_and_direct_redirects_pause(): void
     {
         $owner = User::factory()->create();

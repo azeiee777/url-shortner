@@ -24,7 +24,7 @@
             <div class="row" style="--gap:6px"><span class="badge {{ ['high' => 'bad', 'medium' => 'warn'][$alert->severity] ?? '' }}"><x-icon name="{{ $alert->severity === 'high' ? 'shield-alert' : 'triangle-alert' }}"/> {{ ucfirst($alert->severity) }} risk</span><span class="badge">{{ $alert->label() }}</span>@if($alert->status === 'resolved')<span class="badge good"><x-icon name="check"/> {{ $alert->resolution }}</span>@elseif($link?->blocked_at)<span class="badge ink">Blocked</span>@endif</div>
             <h2>{{ $alert->summary }}</h2>
         </div>
-        @if($link)<a class="btn quiet sm" href="{{ route('admin.link.analytics', $link->id) }}"><x-icon name="chart-column"/> Full record</a>@endif
+        @if($link)<div class="row" style="--gap:8px"><x-visit-link :url="$link->url" :risky="$alert->status === 'open' || $link->blocked_at" label="Visit link"/><a class="btn quiet sm" href="{{ route('admin.link.analytics', $link->id) }}"><x-icon name="chart-column"/> Full record</a></div>@endif
     </div>
     @if($link)<p class="destination-url">{{ $link->url }}</p>@endif
     <ul class="why">@foreach($alert->reasons as $reason)<li><x-icon name="flag"/><span>{{ $reason }}</span></li>@endforeach

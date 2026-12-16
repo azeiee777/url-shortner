@@ -19,6 +19,7 @@
             <td data-label="Deleted" class="faint num">{{ $record->deleted_at->utc()->format('d M Y, H:i') }}</td>
             <td data-label="History"><details><summary class="small">Show</summary>@forelse($events->get($record->id, collect()) as $event)<p class="small" style="margin-top:6px">{{ ucfirst($event->action) }} {{ $event->created_at }}<br>{{ $event->actor_id ? 'By user #' . $event->actor_id : 'By the system' }}@if($event->reason)<br>“{{ $event->reason }}”@endif</p>@empty<p class="small faint">No history was recorded.</p>@endforelse</details></td>
             <td data-label=""><div class="actions">
+                @if(in_array($type, ['links', 'qr_codes', 'unsafe_urls'], true))<x-visit-link :url="$record->url" :risky="$type === 'unsafe_urls' || $record->blocked_at"/>@endif
                 @if($type === 'links')<a class="icon-btn" href="{{ route('admin.link.analytics', $record->id) }}" title="Full record" aria-label="View analytics and evidence"><x-icon name="chart-column"/></a>@endif
                 <form method="POST" action="{{ route('admin.deleted-records.restore', [$type, $record->id]) }}" data-confirm="Suspensions, limits and safety rules stay as they were." data-confirm-title="Restore this record?" data-confirm-label="Restore" data-confirm-tone="plain">@csrf<button class="btn quiet sm" type="submit"><x-icon name="rotate-ccw"/> Restore</button></form>
             </div></td>

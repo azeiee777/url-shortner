@@ -2,18 +2,18 @@
 (() => {
     const form = document.querySelector('[data-utm]');
     if (!form) return;
-    const output = document.querySelector('[data-utm-output]'), copy = document.querySelector('[data-utm-copy]'), hint = document.querySelector('[data-utm-hint]');
+    const output = document.querySelector('[data-utm-output]'), copy = document.querySelector('[data-utm-copy]'), hint = document.querySelector('[data-utm-hint]'), visit = document.querySelector('[data-utm-visit]');
     const fields = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
 
     function build() {
         let address;
         try { address = new URL(form.elements.url.value.trim()); if (!/^https?:$/.test(address.protocol)) throw new Error(); }
-        catch (_) { output.textContent = 'Your tagged link appears here.'; copy.disabled = true; hint.textContent = 'Start with the full page address, including https://'; return; }
+        catch (_) { output.textContent = 'Your tagged link appears here.'; copy.disabled = visit.hidden = true; hint.textContent = 'Start with the full page address, including https://'; return; }
         fields.forEach(name => {
             const text = form.elements[name].value.trim().replace(/\s+/g, '-');
             if (text) address.searchParams.set(name, form.elements.lower.checked ? text.toLowerCase() : text); else address.searchParams.delete(name);
         });
-        output.textContent = address.href; copy.dataset.copy = address.href;
+        output.textContent = address.href; copy.dataset.copy = visit.href = address.href; visit.hidden = false;
         const missing = ['utm_source', 'utm_medium', 'utm_campaign'].filter(name => !form.elements[name].value.trim());
         copy.disabled = missing.length === 3;
         hint.textContent = missing.length ? 'Analytics tools expect source, medium and campaign together.' : 'Ready to copy. Shorten it before sharing so people see a clean link.';

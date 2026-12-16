@@ -8,15 +8,15 @@
 :root {
     color-scheme: light;
 
-    --paper: #f7f7f9;
+    --paper: #f1f0f7;
     --surface: #ffffff;
-    --sunken: #efeff3;
-    --line: #e3e3ea;
-    --line-strong: #cbcbd6;
+    --sunken: #e9e8f1;
+    --line: #dcdae7;
+    --line-strong: #c3c1d2;
 
     --ink: #101014;
-    --ink-2: #55555f;
-    --ink-3: #6c6c78;
+    --ink-2: #4c4b58;
+    --ink-3: #656472;
 
     --iris: #5a3ff0;
     --iris-deep: #4329d0;
@@ -25,6 +25,12 @@
     --marigold-soft: #fff3d9;
     --mint: #12a672;
     --coral: #ff6a4d;
+
+    --room-iris: #e3dcff;
+    --room-mint: #c9f2de;
+    --room-marigold: #ffe6b0;
+    --room-coral: #ffd9cf;
+    --room-ink: #15131f;
 
     --good: #0b7a54;
     --good-soft: #e2f6ee;
@@ -37,7 +43,7 @@
     --r: 12px;
     --r-lg: 18px;
     --r-xl: 26px;
-    --shadow: 0 1px 2px rgb(16 16 20 / .05), 0 8px 24px -12px rgb(16 16 20 / .14);
+    --shadow: 0 1px 2px rgb(30 22 70 / .06), 0 10px 26px -14px rgb(30 22 70 / .2);
     --shadow-lg: 0 2px 4px rgb(16 16 20 / .05), 0 28px 60px -28px rgb(16 16 20 / .32);
 
     --sans: 'Host Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -155,7 +161,7 @@ select.input { appearance: none; padding-right: 38px; background-image: url("dat
 .strength i { display: block; height: 100%; width: 0; background: var(--coral); transition: width .25s, background .25s; }
 
 /* Surfaces. "frame" is the double bezel used for anything worth looking at. */
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(18px, 2.4vw, 26px); min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(18px, 2.4vw, 26px); min-width: 0; box-shadow: var(--shadow); }
 .frame { background: var(--sunken); border-radius: var(--r-xl); padding: 8px; min-width: 0; }
 .frame > .card { border-color: transparent; border-radius: 19px; box-shadow: var(--shadow); height: 100%; }
 .card.dark { background: #14121f; color: #fff; }
@@ -228,6 +234,7 @@ select.input { appearance: none; padding-right: 38px; background-image: url("dat
 
 .empty { display: grid; justify-items: center; gap: 10px; padding: 46px 20px; text-align: center; color: var(--ink-2); }
 .empty .sticker { font-size: 42px; margin-bottom: 4px; }
+.empty .buddy { width: 120px; }
 .empty strong { color: var(--ink); font-size: 1.1rem; font-weight: 550; letter-spacing: -.02em; }
 .empty p { max-width: 44ch; }
 
@@ -250,13 +257,25 @@ select.input { appearance: none; padding-right: 38px; background-image: url("dat
 @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.985); } }
 
 /* Disclosure list (questions and answers) */
-.faq { border-top: 1px solid var(--line); }
-.faq details { border-bottom: 1px solid var(--line); }
-.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 19px 2px; font-weight: 550; font-size: 1.07rem; letter-spacing: -.02em; list-style: none; }
+.faq { display: grid; gap: 10px; }
+.faq details { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; transition: border-color .2s, box-shadow .2s; }
+.faq details:hover { border-color: var(--line-strong); }
+.faq details[open] { border-color: transparent; box-shadow: 0 0 0 2px var(--iris), var(--shadow); }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 17px 16px 17px 22px; font-weight: 550; font-size: 1.07rem; letter-spacing: -.02em; line-height: 1.35; list-style: none; }
 .faq summary::-webkit-details-marker { display: none; }
-.faq summary .icon { color: var(--ink-3); transition: rotate .25s var(--ease); }
-.faq details[open] summary .icon { rotate: 45deg; }
-.faq details > div { padding: 0 44px 20px 2px; color: var(--ink-2); max-width: 70ch; }
+.faq summary .icon { box-sizing: content-box; width: 16px; height: 16px; padding: 8px; border-radius: 10px; background: var(--sunken); transition: rotate .25s var(--ease), background .2s, color .2s; }
+.faq details[open] summary .icon { rotate: 45deg; background: var(--iris); color: #fff; }
+.faq details > div { padding: 0 22px 20px; color: var(--ink-2); max-width: 70ch; }
+
+/* The crew: rendered figures with live eyes. */
+.buddy { display: block; width: 100%; height: auto; overflow: visible; }
+.buddy .pupils { transition: transform .14s linear; }
+.buddy .lids { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); }
+@media (prefers-reduced-motion: no-preference) {
+    .buddy .lids { animation: blink 5.6s infinite; }
+    .buddy-shield .lids { animation-delay: -1.3s; animation-duration: 6.4s; } .buddy-qr .lids { animation-delay: -2.9s; } .buddy-chart .lids { animation-delay: -4.1s; animation-duration: 7.1s; } .buddy-share .lids { animation-delay: -.6s; animation-duration: 6.9s; }
+}
+@keyframes blink { 0%, 95.5%, 100% { transform: scaleY(0); } 97.2%, 98.2% { transform: scaleY(1); } }
 
 /* Long-form text */
 .prose { color: #303038; font-size: 1.06rem; line-height: 1.72; }
@@ -361,3 +380,4 @@ a.stat:hover { background: #fbfbfd; }
 .header-row > .google-auto-placed, .topbar > .google-auto-placed { order: 9; width: 100%; }
 .site-header:has(.google-auto-placed) { position: static; }
 @media print { .site-header, .site-footer, .ad-placement, .sidebar { display: none; } }
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }

@@ -27,7 +27,7 @@
                 <td>@if($record->user_agent)<details><summary class="small">Browser signature</summary><p class="small" style="margin-top:6px">{{ $record->user_agent }}</p></details>@else<span class="faint">Not recorded</span>@endif</td>
             </tr>
         @empty
-            <tr><td colspan="6"><div class="empty"><x-sticker icon="fingerprint" tone="ink"/><strong>No matching records</strong><p>Try another filter.</p></div></td></tr>
+            <tr><td colspan="6"><div class="empty"><x-buddy who="shield"/><strong>No matching records</strong><p>Try another filter.</p></div></td></tr>
         @endforelse
         </tbody>
     </table></div>

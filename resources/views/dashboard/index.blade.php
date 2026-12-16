@@ -40,7 +40,7 @@
 
     @if($tab === 'links')
         @if($links->isEmpty())
-            <div class="empty"><x-sticker :icon="$filtered ? 'search' : 'link'"/><strong>{{ $filtered ? 'No matching links' : 'No links yet' }}</strong><p>{{ $filtered ? 'Try another search, or clear the filters.' : 'Paste a long address above and your first short link appears here.' }}</p>@if($filtered)<a class="btn quiet sm" href="{{ route('dashboard') }}">Clear filters</a>@endif</div>
+            <div class="empty"><x-buddy :who="$filtered ? 'qr' : 'link'"/><strong>{{ $filtered ? 'No matching links' : 'No links yet' }}</strong><p>{{ $filtered ? 'Try another search, or clear the filters.' : 'Paste a long address above and your first short link appears here.' }}</p>@if($filtered)<a class="btn quiet sm" href="{{ route('dashboard') }}">Clear filters</a>@endif</div>
         @else
             <div class="table-wrap"><table class="table cards">
                 <thead><tr><th scope="col">Short link</th><th scope="col">Goes to</th><th scope="col" class="right">Clicks</th><th scope="col">Created</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
@@ -70,7 +70,7 @@
             {{ $links->appends(['tab' => 'links'])->links() }}
         @endif
     @elseif($qrCodes->isEmpty())
-        <div class="empty"><x-sticker icon="qr-code" tone="ink"/><strong>No QR codes yet</strong><p>Design one with your colours and logo. It is saved here so you can download it again.</p><a class="btn sm" href="{{ route('tools.qr-code') }}">Create a QR code</a></div>
+        <div class="empty"><x-buddy who="qr"/><strong>No QR codes yet</strong><p>Design one with your colours and logo. It is saved here so you can download it again.</p><a class="btn sm" href="{{ route('tools.qr-code') }}">Create a QR code</a></div>
     @else
         <div class="qr-grid">
             @foreach($qrCodes as $qr)

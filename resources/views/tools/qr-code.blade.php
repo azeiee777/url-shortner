@@ -15,8 +15,8 @@
     ];
 @endphp
 @section('content')
-<div class="container">
-    <div class="page-intro"><x-breadcrumbs :trail="['Home' => route('home'), 'Free tools' => route('tools.index'), 'QR code generator' => null]"/><h1>Free QR code generator</h1><p>Paste an address, make it yours, and download it ready for print.</p></div>
+<x-page-hero class="with-tool" tone="coral" who="qr" title="Free QR code generator" :trail="['Home' => route('home'), 'Free tools' => route('tools.index'), 'QR code generator' => null]"><p class="lead">Paste an address, make it yours, and download it ready for print.</p>
+    <x-slot:below><div class="container">
     <div class="designer" data-designer data-can-save="{{ $canSave ? 'true' : 'false' }}" data-open="{{ $open ? 'true' : 'false' }}" data-sign-in="{{ \App\Support\ToolAccess::signInUrl() }}" data-action="{{ route('tools.qr-code.generate') }}" data-text="{{ $saved }}" data-icons="{{ json_encode($icons) }}">
         <div class="frame"><div class="card"><form class="stack" style="--gap:24px" novalidate>
             <div class="field"><label for="qr-url">Web address</label><input class="input" id="qr-url" name="url" type="url" value="{{ $saved }}" placeholder="https://example.com/menu" maxlength="2048" autocomplete="url" required></div>
@@ -37,9 +37,10 @@
         </div></div>
     </div>
     <noscript><p class="notice warn">The designer needs JavaScript. Please switch it on to make a QR code.</p></noscript>
-</div>
-<section class="section"><div class="container"><div class="section-head"><h2>Make a QR code that scans first time</h2></div><ol class="steps"><li><h3>Keep the contrast strong</h3><p>Dark code, light background. Phones struggle with the reverse.</p></li><li><h3>Leave a quiet border</h3><p>The empty margin is part of the code. Do not let text or pictures touch it.</p></li><li><h3>Say what it does</h3><p>“Scan for the menu” gets more scans than a bare square.</p></li><li><h3>Test on paper</h3><p>Print one copy, then try an old phone in poor light before you print hundreds.</p></li></ol></div></section>
-<section class="section white"><div class="container narrow"><div class="section-head"><h2>QR code questions</h2></div><x-faq :items="$questions"/></div></section>
-<section class="section tight"><div class="container"><div class="section-head"><h2>More free tools</h2></div>@include('partials.tool-tiles')</div></section>
+    </div></x-slot:below>
+</x-page-hero>
+<x-room tone="white" title="Make a QR code that scans first time" lead="Four habits that save a reprint."><ol class="steps tinted"><li><h3>Keep the contrast strong</h3><p>Dark code, light background. Phones struggle with the reverse.</p></li><li><h3>Leave a quiet border</h3><p>The empty margin is part of the code. Do not let text or pictures touch it.</p></li><li><h3>Say what it does</h3><p>“Scan for the menu” gets more scans than a bare square.</p></li><li><h3>Test on paper</h3><p>Print one copy, then try an old phone in poor light before you print hundreds.</p></li></ol></x-room>
+<x-ask :items="$questions" title="QR code questions" tone="iris"/>
+<x-room tone="paper" title="More free tools">@include('partials.tool-tiles')</x-room>
 @endsection
 @section('scripts')<script src="{{ \App\Support\Asset::url('vendor/qrcode/qrcode.js') }}" defer></script><script src="{{ \App\Support\Asset::url('js/qr-designer.js') }}" defer></script>@endsection

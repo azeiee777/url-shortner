@@ -11,8 +11,8 @@
     ];
 @endphp
 @section('content')
-<div class="container">
-    <div class="page-intro"><x-breadcrumbs :trail="['Home' => route('home'), 'Free tools' => route('tools.index'), 'WhatsApp link and QR' => null]"/><h1>WhatsApp link and QR code generator</h1><p>Let customers message you from a counter, a parcel or an Instagram bio, without saving your number first.</p></div>
+<x-page-hero class="with-tool" tone="mint" who="share" title="WhatsApp link and QR code generator" :trail="['Home' => route('home'), 'Free tools' => route('tools.index'), 'WhatsApp link and QR' => null]"><p class="lead">Let customers message you from a counter, a parcel or an Instagram bio, without saving your number first.</p>
+    <x-slot:below><div class="container">
     <div class="designer" data-whatsapp data-open="{{ $open ? 'true' : 'false' }}" data-sign-in="{{ \App\Support\ToolAccess::signInUrl() }}">
         <div class="frame"><div class="card"><form class="stack" style="--gap:20px" novalidate>
             <div class="field"><label for="wa-phone">WhatsApp number with country code</label><input class="input" id="wa-phone" name="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="91 98765 43210" maxlength="26" required aria-describedby="wa-phone-help"><p class="hint" id="wa-phone-help">Use 91 for India. Leave out the zero at the start.</p></div>
@@ -28,13 +28,14 @@
             </div>
         </div></div>
     </div>
-</div>
-<section class="section"><div class="container"><div class="reading" style="grid-template-columns:minmax(0,1fr);padding:0"><article class="prose">
+    </div></x-slot:below>
+</x-page-hero>
+<div class="sheet"><div class="reading solo"><article class="prose">
     <h2>How a WhatsApp link works</h2><p>WhatsApp opens a chat with any number when someone visits <code>https://wa.me/</code> followed by the full number, with the country code and no plus sign, spaces or leading zero. Adding <code>?text=</code> fills in the first message. This tool builds that address for you and draws it as a QR code.</p>
     <h2>Where to put it</h2><ul><li><strong>Shop counter:</strong> “Scan to ask if your size is in stock.”</li><li><strong>Parcel insert:</strong> “Problem with your order? Message us.”</li><li><strong>Visiting card:</strong> saves people typing ten digits.</li><li><strong>Instagram bio:</strong> use the link instead of the code, and shorten it so it looks tidy.</li></ul>
     <p>This tool uses WhatsApp’s public click-to-chat format and is not connected with WhatsApp. <a href="https://faq.whatsapp.com/5913398998672934/" target="_blank" rel="noopener noreferrer">Read their instructions</a>.</p>
-</article></div></div></section>
-<section class="section white"><div class="container narrow"><div class="section-head"><h2>WhatsApp QR questions</h2></div><x-faq :items="$questions"/></div></section>
-<section class="section tight"><div class="container"><div class="section-head"><h2>More free tools</h2></div>@include('partials.tool-tiles')</div></section>
+</article></div></div>
+<x-ask :items="$questions" title="WhatsApp QR questions" tone="marigold"/>
+<x-room tone="paper" title="More free tools">@include('partials.tool-tiles')</x-room>
 @endsection
 @section('scripts')<script src="{{ \App\Support\Asset::url('vendor/qrcode/qrcode.js') }}" defer></script><script src="{{ \App\Support\Asset::url('js/whatsapp-qr.js') }}" defer></script>@endsection

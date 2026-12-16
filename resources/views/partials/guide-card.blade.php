@@ -1,1 +1,2 @@
-<a class="guide-card" href="{{ route('guides.show', $guide['slug']) }}"><small>{{ $guide['topic'] }} · {{ $guide['minutes'] }} min read</small><h3>{{ $guide['title'] }}</h3><p>{{ $guide['summary'] }}</p></a>
+@php([$tone, $host] = ['Short links' => ['iris', 'link'], 'Staying safe' => ['mint', 'shield'], 'Campaigns' => ['marigold', 'chart'], 'QR codes' => ['coral', 'qr']][$guide['topic']] ?? ['iris', 'share'])
+<a class="guide-card" href="{{ route('guides.show', $guide['slug']) }}"><div class="guide-cover tone-{{ $tone }}"><small>{{ $guide['topic'] }}</small><x-buddy :who="$host"/></div><div class="guide-text"><h3>{{ $guide['title'] }}</h3><p>{{ $guide['summary'] }}</p><small>{{ $guide['minutes'] }} min read</small></div></a>

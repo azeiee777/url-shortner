@@ -70,6 +70,47 @@ final class WorkspaceNav
         return $sections;
     }
 
+    /** The character and colour that head each area, so people can tell where they are at a glance. @return array{string, string} */
+    public static function host(): array
+    {
+        $areas = [
+            ['shield', 'coral', ['admin.alerts*', 'admin.unsafe-urls*', 'admin.security-events', 'admin.deleted-records*']],
+            ['chart', 'marigold', ['dashboard.analytics', 'dashboard.link.analytics', 'admin.growth', 'admin.analytics.*', 'admin.dashboard', 'billing.*']],
+            ['share', 'mint', ['dashboard.bulk', 'admin.ads*', 'admin.offers*', 'admin.users*', 'admin.user.*', 'account', 'admin.mail.*']],
+            ['qr', 'coral', ['dashboard.api']],
+        ];
+        foreach ($areas as [$who, $tone, $routes]) {
+            if (request()->routeIs(...$routes)) {
+                return [$who, $tone];
+            }
+        }
+
+        return request()->routeIs('dashboard') && request()->query('tab') === 'qr' ? ['qr', 'coral'] : ['link', 'iris'];
+    }
+
+    /** The five pages within thumb reach on a phone. */
+    public static function tabs(bool $admin): array
+    {
+        if ($admin) {
+            return [
+                self::link('Home', 'layout-dashboard', route('admin.dashboard'), request()->routeIs('admin.dashboard')),
+                self::link('Alerts', 'shield-alert', route('admin.alerts'), request()->routeIs('admin.alerts*')) + ['count' => SecurityAlerts::openCount()],
+                self::link('Links', 'link', route('admin.links'), request()->routeIs('admin.links', 'admin.link.*')),
+                self::link('Users', 'users', route('admin.users'), request()->routeIs('admin.users*', 'admin.user.*')),
+                self::link('Growth', 'trending-up', route('admin.growth'), request()->routeIs('admin.growth')),
+            ];
+        }
+        $qr = request()->query('tab') === 'qr';
+
+        return [
+            self::link('Links', 'link', route('dashboard'), request()->routeIs('dashboard') && !$qr),
+            self::link('QR codes', 'qr-code', route('dashboard', ['tab' => 'qr']), request()->routeIs('dashboard') && $qr),
+            self::link('New link', 'plus', route('dashboard') . '#quick-url', false) + ['main' => true],
+            self::link('Analytics', 'chart-column', route('dashboard.analytics'), request()->routeIs('dashboard.analytics', 'dashboard.link.analytics')),
+            self::link('Account', 'settings', route('account'), request()->routeIs('account', 'billing.*')),
+        ];
+    }
+
     private static function link(string $label, string $icon, string $url, bool $active): array
     {
         return compact('label', 'icon', 'url', 'active');

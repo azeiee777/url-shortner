@@ -33,7 +33,7 @@
                 </div></td>
             </tr>
         @empty
-            <tr><td colspan="6"><div class="empty"><x-sticker icon="users"/><strong>No users found</strong><p>Try the start of a name or email address.</p></div></td></tr>
+            <tr><td colspan="6"><div class="empty"><x-buddy who="share"/><strong>No users found</strong><p>Try the start of a name or email address.</p></div></td></tr>
         @endforelse
         </tbody>
     </table></div>

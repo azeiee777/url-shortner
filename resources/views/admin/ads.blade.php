@@ -5,7 +5,7 @@
 @section('content')
 @unless($clientReady)<x-notice tone="warn">No valid AdSense publisher ID is configured, so ads cannot run. Set ADSENSE_CLIENT on the server.</x-notice>@endunless
 @if(config('app.env') === 'staging')<x-notice>Google ads never run on staging.</x-notice>@endif
-<form method="POST" action="{{ route('admin.ads.update') }}" class="stack" style="--gap:20px;max-width:800px">@csrf @method('PUT')
+<form method="POST" action="{{ route('admin.ads.update') }}" class="stack" style="--gap:20px">@csrf @method('PUT')
     <section class="panel setting-list">
         <label class="switch"><span><b>Google ads</b><small>The main switch. When off, no Google advertising code loads anywhere.</small></span><input type="checkbox" role="switch" name="enabled" value="1" @checked($ads['enabled'])></label>
         <label class="switch"><span><b>Auto ads</b><small>Google chooses where ads go, including the middle of a page. Switch this off to use only the ad units below. Your AdSense account must also have Auto ads off, because Google can add them wherever its code runs.</small></span><input type="checkbox" role="switch" name="auto" value="1" @checked($ads['auto'])></label>

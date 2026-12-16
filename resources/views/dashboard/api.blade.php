@@ -24,7 +24,7 @@
 @endif
 <section class="panel">
     <div class="panel-head"><h2>Your keys</h2><span class="faint small">{{ $tokens->count() }} of 5</span></div>
-    @if($tokens->isEmpty())<div class="empty"><x-sticker icon="key-round" tone="marigold"/><strong>No keys yet</strong><p>Create one when you are ready to connect something.</p></div>
+    @if($tokens->isEmpty())<div class="empty"><x-buddy who="link"/><strong>No keys yet</strong><p>Create one when you are ready to connect something.</p></div>
     @else
     <div class="table-wrap"><table class="table cards"><thead><tr><th scope="col">Name</th><th scope="col">Can do</th><th scope="col">Last used</th><th scope="col">Expires</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>
         @foreach($tokens as $token)<tr><td data-label="Name"><strong>{{ substr($token->name, 6) }}</strong></td><td data-label="Can do">{{ in_array('links:write', $token->abilities, true) ? 'Read, create and edit' : 'Read' }}</td><td data-label="Last used" class="faint">{{ $token->last_used_at?->diffForHumans() ?? 'Never' }}</td><td data-label="Expires" class="faint">{{ $token->expires_at ? ($token->expires_at->isPast() ? 'Expired' : $token->expires_at->format('d M Y')) : 'Never' }}</td><td data-label=""><div class="actions"><form method="POST" action="{{ route('dashboard.api.destroy', $token->id) }}" data-confirm="Anything using this key loses access immediately." data-confirm-title="Revoke this key?" data-confirm-label="Revoke key">@csrf @method('DELETE')<button type="submit" class="icon-btn danger" title="Revoke" aria-label="Revoke {{ substr($token->name, 6) }}"><x-icon name="trash-2"/></button></form></div></td></tr>@endforeach

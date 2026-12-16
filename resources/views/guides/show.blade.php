@@ -5,13 +5,9 @@
 <script type="application/ld+json">{!! \App\Support\Seo::jsonLd(['@type' => 'Article', 'headline' => $guide['title'], 'description' => $guide['description'], 'dateModified' => $guide['updated'], 'datePublished' => $guide['published'] ?? $guide['updated'], 'mainEntityOfPage' => \App\Support\Seo::canonical(), 'image' => \App\Support\Seo::baseUrl() . '/images/tinyurls-social.png', 'author' => ['@type' => 'Organization', 'name' => config('brand.company'), 'url' => \App\Support\Seo::baseUrl() . '/about'], 'publisher' => ['@id' => \App\Support\Seo::baseUrl() . '/#organization']]) !!}</script>
 @endpush
 @section('content')
-<div class="container">
-    <div class="page-intro">
-        <x-breadcrumbs :trail="['Home' => route('home'), 'Guides' => route('guides.index'), ($guide['short'] ?? $guide['title']) => null]"/>
-        <h1 style="max-width:22ch">{{ $guide['title'] }}</h1>
-        <p>{{ $guide['summary'] }}</p>
-        <p class="small faint">Updated {{ $guide['updated_label'] }} · {{ $guide['minutes'] }} min read</p>
-    </div>
+@php([$tone, $host] = ['Short links' => ['iris', 'link'], 'Staying safe' => ['mint', 'shield'], 'Campaigns' => ['marigold', 'chart'], 'QR codes' => ['coral', 'qr']][$guide['topic']] ?? ['iris', 'share'])
+<x-page-hero class="article" :tone="$tone" :who="$host" :title="$guide['title']" :lead="$guide['summary']" :trail="['Home' => route('home'), 'Guides' => route('guides.index'), ($guide['short'] ?? $guide['title']) => null]"><p class="byline">Updated {{ $guide['updated_label'] }} · {{ $guide['minutes'] }} min read</p></x-page-hero>
+<div class="sheet">
     <div class="reading">
         <article class="prose">
             {!! $guide['html'] !!}
@@ -24,5 +20,5 @@
     </div>
 </div>
 @include('components.ad-slot', ['placement' => 'inline'])
-<section class="section tight"><div class="container"><div class="section-head"><h2>Read next</h2></div><div class="tiles">@foreach($related as $guide)@include('partials.guide-card')@endforeach</div></div></section>
+<x-room tone="paper" class="snug" title="Read next"><div class="tiles">@foreach($related as $guide)@include('partials.guide-card')@endforeach</div></x-room>
 @endsection

@@ -21,10 +21,10 @@
     ];
 @endphp
 @section('content')
-<div class="container">
-    <div class="page-intro center"><h1>Free forever. Pro when links are part of your work.</h1><p>Prices are in US dollars before tax. Pricing will be revised after these spots are filled.</p></div>
-    <div class="stack" style="--gap:14px;margin-bottom:14px"><x-flash/>@if($errors->any())<x-notice tone="bad">{{ $errors->first() }}</x-notice>@endif @if($unavailable)<x-notice tone="warn">Paid checkout is coming soon. Free links work as normal.</x-notice>@endif</div>
-    <div class="pricing-grid">
+<x-page-hero class="with-tool" :who="['link', 'chart']" title="Free forever. Pro when links are part of your work." lead="Prices are in US dollars before tax. Pricing will be revised after these spots are filled.">
+    <x-slot:below><div class="container">
+        <div class="stack" style="--gap:14px;margin-bottom:14px"><x-flash/>@if($errors->any())<x-notice tone="bad">{{ $errors->first() }}</x-notice>@endif @if($unavailable)<x-notice tone="warn">Paid checkout is coming soon. Free links work as normal.</x-notice>@endif</div>
+        <div class="pricing-grid">
         <article class="plan-card"><h2>{{ $free['name'] }}</h2><p class="plan-price">$0 <small>forever</small></p><p class="muted">No card. Ads help pay for it.</p><a class="btn quiet block" href="{{ auth()->check() ? route('dashboard') : route('register') }}">{{ auth()->check() ? 'Open your links' : 'Start free' }}</a><ul class="ticks">@foreach($free['features'] as $feature)<li><x-icon name="check"/><span>{{ $feature }}</span></li>@endforeach</ul></article>
         @foreach($options as $interval => $option)
             @php($offer = $offerStatus[$interval] ?? ['known' => false, 'checkout_available' => false, 'sold_out' => false])
@@ -41,10 +41,10 @@
             </article>
         @endforeach
     </div>
-    <p class="small faint center" style="margin-top:18px">A founding place is yours once payment succeeds; an open checkout holds one for a while. Customers in India can pay for lifetime in INR with UPI.</p>
-</div>
-<section class="section"><div class="container narrow" style="--page:860px">
-    <div class="section-head"><h2>Compare plans</h2></div>
+        <p class="small center" style="margin-top:18px">A founding place is yours once payment succeeds; an open checkout holds one for a while. Customers in India can pay for lifetime in INR with UPI.</p>
+    </div></x-slot:below>
+</x-page-hero>
+<x-room tone="white" title="Compare plans" lead="Pro adds control after you share, more volume, and no ads.">
     <div class="card" style="padding:6px 10px"><div class="table-wrap"><table class="table compare"><thead><tr><th scope="col">What you get</th><th scope="col">Free</th><th scope="col">Pro</th></tr></thead><tbody>
         @foreach([
             ['Short links with custom names', 'Unlimited*', 'Unlimited*'], ['QR code designer', true, true], ['Link previews and scam checks', true, true],
@@ -52,10 +52,11 @@
             ['Edit where a link goes', false, true], ['Passwords and end dates', false, true], ['Campaign labels and UTM tags', false, true], ['CSV export', false, true],
             ['Bulk creation', false, $pro['bulk_limit'] . ' at a time'], ['API', false, number_format($pro['api_monthly_limit']) . ' links a month'],
         ] as [$label, $inFree, $inPro])
-            <tr><th scope="row">{{ $label }}</th>@foreach([$inFree, $inPro] as $value)<td>@if($value === true)<x-icon name="check" label="Included" style="color:var(--good)"/>@elseif($value === false)<span class="faint">Not included</span>@else{{ $value }}@endif</td>@endforeach</tr>
+            <tr><th scope="row">{{ $label }}</th>@foreach([$inFree, $inPro] as $value)<td>@if($value === true)<x-icon name="check" label="Included" style="color:var(--good)"/>@elseif($value === false)<x-icon name="x" label="Not included" style="color:#8a8896"/>@else{{ $value }}@endif</td>@endforeach</tr>
         @endforeach
     </tbody></table></div></div>
-    <p class="small faint" style="margin-top:12px">*No monthly limit on links made by hand. Rate limits protect everyone from abuse.</p>
-</div></section>
-<section class="section white"><div class="container narrow"><div class="section-head"><h2>Before you choose</h2></div><x-faq :items="$questions"/><p class="muted" style="margin-top:22px">Something else? <a href="{{ route('contact') }}">Ask us</a>.</p></div></section>
+    <p class="small faint" style="margin-top:14px">*No monthly limit on links made by hand. Rate limits protect everyone from abuse.</p>
+</x-room>
+<x-ask :items="$questions" title="Before you choose" tone="marigold" who="shield"/>
+<x-finale title="Try it before you decide" lead="Make a short link without an account. Upgrade only if you need more."/>
 @endsection

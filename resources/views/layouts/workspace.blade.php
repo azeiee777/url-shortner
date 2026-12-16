@@ -3,6 +3,10 @@
     $account = auth()->user();
     $isAdminArea = request()->routeIs('admin.*');
     $nav = \App\Support\WorkspaceNav::for($account, $isAdminArea);
+    $showsAds = \App\Support\Advertising::providerActive((bool) ($suppressAds ?? false));
+    [$host, $tone] = \App\Support\WorkspaceNav::host();
+    // Ads may pin themselves to the bottom of a phone screen, so the tab bar only appears where there are none.
+    $tabs = $showsAds ? [] : \App\Support\WorkspaceNav::tabs($isAdminArea);
 @endphp
 <!DOCTYPE html>
 <html lang="en-IN">
@@ -11,17 +15,18 @@
     <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/workspace.css') }}">
     @yield('styles')
     @php($cspNonce = app(\App\Support\Csp::class)->nonce())
-    @if(\App\Support\Advertising::providerActive((bool) ($suppressAds ?? false)))
+    @if($showsAds)
     <script async nonce="{{ $cspNonce }}" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ config('ads.client') }}" data-overlays="bottom" crossorigin="anonymous"></script>
     @endif
 </head>
-<body class="app {{ $isAdminArea ? 'app-admin' : '' }}">
+<body class="app {{ $isAdminArea ? 'app-admin' : '' }} {{ $tabs ? 'has-tabs' : '' }}">
     <a class="skip-link" href="#main-content">Skip to main content</a>
     <aside class="sidebar" id="{{ $isAdminArea ? 'adminSidebar' : 'workspaceSidebar' }}" data-sidebar>
         <div class="sidebar-top">
             <a href="{{ $isAdminArea ? route('admin.dashboard') : route('home') }}" class="brand"><span class="brand-mark"><x-icon name="link-2"/></span> TinyUrls @if($isAdminArea)<small>Admin</small>@endif</a>
             <button type="button" class="icon-btn sidebar-close" data-sidebar-close aria-label="Close menu"><x-icon name="x"/></button>
         </div>
+        <button type="button" class="jump-open" data-jump><x-icon name="search"/> <span>Search or jump</span><kbd>Ctrl K</kbd></button>
         <nav aria-label="{{ $isAdminArea ? 'Admin' : 'Workspace' }}">
             @foreach($nav as $heading => $links)
                 @if($heading)<p class="sidebar-heading">{{ $heading }}</p>@endif
@@ -53,11 +58,12 @@
         <header class="app-bar">
             <button type="button" class="icon-btn" data-sidebar-open aria-label="Open menu" aria-controls="{{ $isAdminArea ? 'adminSidebar' : 'workspaceSidebar' }}" aria-expanded="false"><x-icon name="menu"/></button>
             <a href="{{ $isAdminArea ? route('admin.dashboard') : route('dashboard') }}" class="brand"><span class="brand-mark"><x-icon name="link-2"/></span> TinyUrls</a>
+            <button type="button" class="icon-btn" data-jump aria-label="Search or jump to a page" style="margin-left:auto"><x-icon name="search"/></button>
         </header>
         <main id="main-content" tabindex="-1">
-            <div class="page-head">
-                <div><h1>@yield('heading')</h1>@hasSection('lead')<p>@yield('lead')</p>@endif</div>
-                @hasSection('head-actions')<div class="row">@yield('head-actions')</div>@endif
+            <div class="page-head {{ $tone }}">
+                <div class="page-title"><h1>@yield('heading')</h1>@hasSection('lead')<p>@yield('lead')</p>@endif @hasSection('head-actions')<div class="row">@yield('head-actions')</div>@endif</div>
+                <x-buddy :who="$host"/>
             </div>
             <div class="stack" style="--gap:20px">
                 @if(config('app.env') === 'staging')<x-notice tone="warn">Staging preview. Test accounts and sandbox payments only.</x-notice>@endif
@@ -68,6 +74,10 @@
             @include('components.ad-slot', ['placement' => 'bottom'])
         </main>
     </div>
+    @if($tabs)
+    <nav class="tabbar" aria-label="Main pages">@foreach($tabs as $tab)<a href="{{ $tab['url'] }}" @if($tab['active']) aria-current="page" @endif @class(['main' => $tab['main'] ?? false])><x-icon :name="$tab['icon']"/><span>{{ $tab['label'] }}</span>@if(!empty($tab['count']))<b>{{ $tab['count'] > 99 ? '99+' : $tab['count'] }}</b>@endif</a>@endforeach</nav>
+    @endif
+    @include('partials.jump')
     @include('partials.confirm-dialog')
     {{-- Page libraries first: workspace.js uses them as soon as it runs. --}}
     @yield('scripts')

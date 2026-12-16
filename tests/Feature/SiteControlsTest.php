@@ -19,6 +19,30 @@ class SiteControlsTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_homepage_carries_the_scroll_journey_and_works_without_it(): void
+    {
+        $page = $this->get('/')->assertOk()->getContent();
+        foreach (['link', 'shield', 'qr', 'share', 'chart'] as $who) {
+            // Each character needs all three resting places, or it would vanish part of the way down.
+            $this->assertStringContainsString("data-dock=\"$who\"", $page);
+            $this->assertStringContainsString("data-slot=\"$who\"", $page);
+            $this->assertStringContainsString("data-arrive=\"$who\"", $page);
+            $this->assertFileExists(public_path("images/crew/$who.webp"));
+        }
+        $this->assertStringContainsString('check it for scams', strip_tags($page));
+    }
+
+    public function test_phone_tab_bar_never_shares_the_screen_with_google_ads(): void
+    {
+        $user = User::factory()->create();
+        config(['ads.enabled' => true, 'ads.client' => 'ca-pub-1234567890123456']);
+        $withAds = $this->actingAs($user)->get('/dashboard')->assertOk()->getContent();
+        $this->assertSame(str_contains($withAds, 'adsbygoogle.js'), !str_contains($withAds, 'class="tabbar"'));
+
+        config(['ads.enabled' => false]);
+        $this->get('/dashboard')->assertOk()->assertSee('class="tabbar"', false)->assertDontSee('adsbygoogle.js', false);
+    }
+
     private function admin(): User
     {
         return User::factory()->create(['is_admin' => true]);

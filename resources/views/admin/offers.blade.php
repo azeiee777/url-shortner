@@ -10,7 +10,7 @@
     <div class="stat"><span>Homepage offer</span><strong>{{ $live ? 'Showing' : 'Hidden' }}</strong></div>
 </div>
 @if($enabled && !$live)<x-notice tone="warn">The offer is switched on but hidden, because lifetime checkout is not available. Check that the places have not run out, the end date has not passed, and Dodo Payments is set up.</x-notice>@endif
-<form method="POST" action="{{ route('admin.offers.update') }}" class="stack" style="--gap:20px;max-width:800px">@csrf @method('PUT')
+<form method="POST" action="{{ route('admin.offers.update') }}" class="stack" style="--gap:20px">@csrf @method('PUT')
     <section class="panel setting-list"><label class="switch"><span><b>Show the offer on the homepage</b><small>Adds the bar at the top and a pop-up that each visitor sees at most once every three days. Pro members never see it.</small></span><input type="checkbox" role="switch" name="enabled" value="1" @checked($enabled)></label></section>
     <section class="panel"><div class="panel-head"><div><h2>Places and deadline</h2><p>These are real limits. Visitors see the number that is actually left.</p></div></div><div class="panel-body form-grid">
         <x-field name="lifetime_places" type="number" label="Lifetime places" :value="$lifetime['capacity']" min="0" hint="Set this to 3 and the site says 3 places, then closes the offer after 3 sales." required/>

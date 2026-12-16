@@ -3,14 +3,14 @@
 @section('meta_description', 'Confirm or change the email address on your TinyUrls account.')
 @php($verified = $user->hasVerifiedEmail())
 @section('content')
-<div class="container auth single" style="--page:640px"><div class="stack" style="--gap:20px">
+<div class="auth single"><div class="auth-form"><div class="stack" style="--gap:20px">
     <div>
         <h1>{{ $verified ? 'Your email is confirmed' : 'Confirm your email' }}</h1>
         <p class="muted break" style="margin-top:10px">{{ $verified ? 'You can use every tool on your plan with' : (config('account_security.otp_enabled') ? 'Enter the six-digit code we sent to' : 'Open the link we sent to') }} <strong>{{ $user->email }}</strong></p>
     </div>
     <x-flash/>
     @unless($verified)
-    <div class="frame"><div class="card stack" style="--gap:18px">
+    <div class="frame guarded"><x-buddy who="share"/><div class="card stack" style="--gap:18px">
         @if(config('account_security.otp_enabled'))
             <form method="POST" action="{{ route('verification.code') }}" class="stack">
                 @csrf
@@ -42,5 +42,5 @@
         </form>
     </details>
     <p class="small muted">Stuck? Email <a href="mailto:{{ config('brand.support_email') }}">{{ config('brand.support_email') }}</a>.</p>
-</div></div>
+</div></div></div>
 @endsection

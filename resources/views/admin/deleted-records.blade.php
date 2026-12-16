@@ -25,7 +25,7 @@
             </div></td>
         </tr>
     @empty
-        <tr><td colspan="4"><div class="empty"><x-sticker icon="trash-2" tone="ink"/><strong>Nothing here</strong><p>No deleted records match.</p></div></td></tr>
+        <tr><td colspan="4"><div class="empty"><x-buddy who="share"/><strong>Nothing here</strong><p>No deleted records match.</p></div></td></tr>
     @endforelse
     </tbody></table></div>
     {{ $records->links() }}

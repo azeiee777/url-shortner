@@ -197,6 +197,8 @@
         const check = () => {
             const depth = scrollY / Math.max(1, document.body.scrollHeight - innerHeight);
             // Phones wait for real interest; search engines penalise pop-ups that greet mobile visitors.
+            const journey = document.querySelector('[data-journey]')?.parentElement.querySelector('.arrival');
+            if (journey && scrollY > 40 && journey.getBoundingClientRect().bottom > 0) return; // Not in the middle of the scroll animation.
             const ready = innerWidth < 700 ? depth > .45 : Date.now() - started > 9000 || depth > .3;
             if (!ready || busy()) return;
             removeEventListener('scroll', check); clearInterval(timer); open();

@@ -18,6 +18,51 @@
         small.addEventListener('change', () => { sidebar.classList.remove('open'); body.inert = false; opener.setAttribute('aria-expanded', 'false'); });
     }
 
+    /* Jump to any page, action or search */
+    const jump = document.getElementById('jump');
+    if (jump?.showModal) {
+        const input = jump.querySelector('input'), list = jump.querySelector('ul');
+        const pages = [...JSON.parse(jump.dataset.actions).map(([label, url]) => ({ label, url, kind: 'Action' })),
+            ...[...document.querySelectorAll('.sidebar nav a')].map(link => ({ label: link.querySelector('span').textContent, url: link.href, kind: 'Page' }))];
+        const searches = JSON.parse(jump.dataset.searches);
+        let at = 0, items = [];
+        const mark = () => [...list.children].forEach((row, index) => {
+            row.setAttribute('aria-selected', String(index === at));
+            if (index === at) { input.setAttribute('aria-activedescendant', row.id); row.scrollIntoView({ block: 'nearest' }); }
+        });
+        const draw = () => {
+            const text = input.value.trim(), words = text.toLowerCase().split(/\s+/).filter(Boolean);
+            // Names that start with what was typed come first, then words that do, then anything containing it.
+            const rank = page => { const label = page.label.toLowerCase(), start = words[0] || ''; return label.startsWith(start) ? 0 : label.includes(' ' + start) ? 1 : 2; };
+            items = pages.filter(page => words.every(word => page.label.toLowerCase().includes(word))).sort((a, b) => words.length ? rank(a) - rank(b) : 0);
+            if (text) items.push(...searches.map(([label, url]) => ({ label: `${label} “${text}”`, url: url + encodeURIComponent(text), kind: 'Search' })));
+            at = 0;
+            list.replaceChildren(...items.map((item, index) => {
+                const row = document.createElement('li'), link = document.createElement('a');
+                row.id = 'jump-' + index; row.setAttribute('role', 'option');
+                link.href = item.url; link.tabIndex = -1; link.append(Object.assign(document.createElement('span'), { textContent: item.label }), Object.assign(document.createElement('small'), { textContent: item.kind }));
+                link.addEventListener('click', () => jump.close());
+                row.append(link); row.addEventListener('pointermove', () => { if (at !== index) { at = index; mark(); } });
+                return row;
+            }));
+            mark();
+        };
+        const show = () => { if (document.querySelector('dialog[open]')) return; input.value = ''; draw(); jump.showModal(); input.focus(); };
+        document.querySelectorAll('[data-jump]').forEach(button => button.addEventListener('click', show));
+        document.addEventListener('keydown', event => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); jump.open ? jump.close() : show(); } });
+        input.addEventListener('input', draw);
+        input.addEventListener('keydown', event => {
+            const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+            if (step && items.length) { event.preventDefault(); at = (at + step + items.length) % items.length; mark(); }
+            if (event.key === 'Enter') { event.preventDefault(); list.children[at]?.querySelector('a').click(); }
+        });
+        jump.addEventListener('click', event => { if (event.target === jump) jump.close(); });
+        if (/Mac|iPhone|iPad/.test(navigator.platform)) document.querySelectorAll('.jump-open kbd').forEach(key => { key.textContent = '⌘ K'; });
+    }
+    // "New link" opens the form ready to type, from any page.
+    const openComposer = () => { if (location.hash === '#quick-url') document.getElementById('quick-url')?.focus(); };
+    addEventListener('hashchange', openComposer); openComposer();
+
     /* Date presets apply at once; custom dates wait for Apply. */
     document.querySelectorAll('.dashboard-date-filter').forEach(form => {
         const period = form.querySelector('[name=period]'), start = form.querySelector('[name=start_date]'), end = form.querySelector('[name=end_date]');

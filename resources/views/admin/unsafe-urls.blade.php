@@ -18,7 +18,7 @@
             </div></td>
         </tr>
     @empty
-        <tr><td colspan="5"><div class="empty"><x-sticker icon="shield-check" tone="mint"/><strong>{{ $status === 'blocked' ? 'Nothing blocked' : 'No approved addresses yet' }}</strong></div></td></tr>
+        <tr><td colspan="5"><div class="empty"><x-buddy who="shield"/><strong>{{ $status === 'blocked' ? 'Nothing blocked' : 'No approved addresses yet' }}</strong></div></td></tr>
     @endforelse
     </tbody></table></div>
     {{ $unsafeUrls->links() }}

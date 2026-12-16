@@ -2,8 +2,8 @@
 @section('title', 'Create a free account | TinyUrls')
 @section('meta_description', 'Create a free TinyUrls account to shorten links, make QR codes and see your clicks. No card needed.')
 @section('content')
-<div class="container auth">
-    <div class="stack" style="--gap:20px">
+<div class="auth">
+    <div class="auth-form"><div class="stack" style="--gap:20px">
         <h1>{{ session('pending_link') ? 'One step from your short link' : 'Create your free account' }}</h1>
         <x-flash/>
         @if(session('pending_link'))<x-notice icon="link">We saved <strong class="break">{{ \Illuminate\Support\Str::limit(preg_replace('~^https?://~', '', session('pending_link')), 60) }}</strong>. It will be waiting in your workspace.</x-notice>@endif
@@ -24,15 +24,12 @@
             </form>
         </div></div>
         <p class="muted">Already have an account? <a href="{{ route('login') }}">Sign in</a></p>
-    </div>
-    <div class="auth-side">
-        <p class="statement">Free, and useful from the first link.</p>
-        <ul class="ticks">
+    </div></div>
+    <div class="auth-side"><div><h2>Free, and useful from the first link.</h2><ul class="ticks">
             <li><x-icon name="check"/><span>Short links with names you choose</span></li>
             <li><x-icon name="check"/><span>QR codes with your colours and logo</span></li>
             <li><x-icon name="check"/><span>30 days of click analytics</span></li>
             <li><x-icon name="check"/><span>Your name and email are stored encrypted</span></li>
-        </ul>
-    </div>
+        </ul></div><div class="cast" aria-hidden="true">@foreach(['link', 'shield', 'qr', 'share'] as $who)<x-buddy :who="$who"/>@endforeach</div></div>
 </div>
 @endsection

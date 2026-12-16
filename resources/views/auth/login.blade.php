@@ -2,8 +2,8 @@
 @section('title', 'Sign in | TinyUrls')
 @section('meta_description', 'Sign in to manage your short links, QR codes and click analytics.')
 @section('content')
-<div class="container auth">
-    <div class="stack" style="--gap:20px">
+<div class="auth">
+    <div class="auth-form"><div class="stack" style="--gap:20px">
         <h1>Welcome back</h1>
         <x-flash/>
         @if(session('pending_link'))<x-notice icon="link">Your link is saved. Sign in to finish shortening it.</x-notice>@endif
@@ -17,7 +17,7 @@
             </form>
         </div></div>
         <p class="muted">New here? <a href="{{ route('register') }}">Create a free account</a></p>
-    </div>
-    <div class="auth-side"><p class="statement">Your links, <x-sticker icon="qr-code" tone="ink"/> codes and <x-sticker icon="chart-column" tone="mint"/> clicks, right where you left them.</p></div>
+    </div></div>
+    <div class="auth-side"><div><h2>Your links, codes and clicks, right where you left them.</h2></div><div class="cast" aria-hidden="true">@foreach(['link', 'shield', 'qr', 'share'] as $who)<x-buddy :who="$who"/>@endforeach</div></div>
 </div>
 @endsection

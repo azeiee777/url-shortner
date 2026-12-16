@@ -5,7 +5,7 @@
 @section('heading', $isCreate ? 'Add user' : $user->name)
 @section('head-actions')<a class="btn quiet sm" href="{{ route('admin.users') }}"><x-icon name="arrow-left"/> Users</a>@endsection
 @section('content')
-<form method="POST" action="{{ $isCreate ? route('admin.users.store') : route('admin.users.update', $user->id) }}" class="stack" style="--gap:20px;max-width:800px">@csrf @unless($isCreate)@method('PUT')@endunless
+<form method="POST" action="{{ $isCreate ? route('admin.users.store') : route('admin.users.update', $user->id) }}" class="stack" style="--gap:20px">@csrf @unless($isCreate)@method('PUT')@endunless
     <section class="panel"><div class="panel-head"><h2>Details</h2></div><div class="panel-body form-grid">
         <x-field name="name" label="Name" :value="$user->name" maxlength="255" required/>
         <x-field name="email" type="email" label="Email address" :value="$user->email" maxlength="255" required/>

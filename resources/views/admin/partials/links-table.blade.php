@@ -11,7 +11,7 @@
             <td data-label="">@include('admin.partials.link-actions')</td>
         </tr>
     @empty
-        <tr><td colspan="6"><div class="empty"><x-sticker icon="link"/><strong>No links found</strong></div></td></tr>
+        <tr><td colspan="6"><div class="empty"><x-buddy who="link"/><strong>No links found</strong></div></td></tr>
     @endforelse
     </tbody>
 </table></div>

@@ -8,8 +8,8 @@
     ['question' => 'Should I shorten a tagged link?', 'answer' => 'Yes, when people will see it. The tags still reach your website after the redirect, and the link looks much less suspicious.'],
 ])
 @section('content')
-<div class="container">
-    <div class="page-intro"><x-breadcrumbs :trail="['Home' => route('home'), 'Free tools' => route('tools.index'), 'UTM builder' => null]"/><h1>Free UTM builder</h1><p>Tag a link so Google Analytics can tell you which post, email or poster brought each visit.</p></div>
+<x-page-hero class="with-tool" tone="marigold" who="chart" title="Free UTM builder" :trail="['Home' => route('home'), 'Free tools' => route('tools.index'), 'UTM builder' => null]"><p class="lead">Tag a link so Google Analytics can tell you which post, email or poster brought each visit.</p>
+    <x-slot:below><div class="container">
     <div class="designer">
         <div class="frame"><div class="card"><form data-utm class="stack" style="--gap:18px">
             <div class="field"><label for="utm-url">Page address</label><input class="input" id="utm-url" name="url" type="url" placeholder="https://example.com/sale" maxlength="2048" required></div>
@@ -19,9 +19,10 @@
         </form></div></div>
         <div class="designer-preview frame"><div class="card stack"><h2 style="font-size:1.2rem">Tagged link</h2><p class="destination-url" data-utm-output role="status">Your tagged link appears here.</p><p class="hint" data-utm-hint></p><div class="row" style="--gap:8px"><button type="button" class="btn grow" data-utm-copy data-copy="" disabled><x-icon name="copy"/> <span data-copy-label>Copy link</span></button><a class="btn quiet" data-utm-visit target="_blank" rel="noopener noreferrer" hidden><x-icon name="external-link"/> Visit</a><a class="btn quiet" href="{{ auth()->check() ? route('dashboard') : route('home') . '#guest-url' }}">Shorten it</a></div></div></div>
     </div>
-</div>
-<section class="section"><div class="container"><div class="reading" style="grid-template-columns:minmax(0,1fr);padding:0"><article class="prose"><h2>What each tag means</h2><table><thead><tr><th>Tag</th><th>Answers</th><th>Example</th></tr></thead><tbody><tr><td><code>utm_source</code></td><td>Where did the visit come from?</td><td>instagram, newsletter</td></tr><tr><td><code>utm_medium</code></td><td>What kind of channel was it?</td><td>social, email, print</td></tr><tr><td><code>utm_campaign</code></td><td>Which push was it part of?</td><td>diwali-sale</td></tr><tr><td><code>utm_term</code></td><td>Which keyword or audience?</td><td>brass lamps</td></tr><tr><td><code>utm_content</code></td><td>Which version did they click?</td><td>story-2, blue-button</td></tr></tbody></table><p>Agree the spellings once and keep a list. Consistent names matter more than clever ones. Our <a href="{{ route('guides.show', 'utm-parameters-explained') }}">guide to UTM parameters</a> has a naming plan you can copy.</p></article></div></div></section>
-<section class="section white"><div class="container narrow"><div class="section-head"><h2>UTM questions</h2></div><x-faq :items="$questions"/></div></section>
-<section class="section tight"><div class="container"><div class="section-head"><h2>More free tools</h2></div>@include('partials.tool-tiles')</div></section>
+    </div></x-slot:below>
+</x-page-hero>
+<div class="sheet"><div class="reading solo"><article class="prose"><h2>What each tag means</h2><table><thead><tr><th>Tag</th><th>Answers</th><th>Example</th></tr></thead><tbody><tr><td><code>utm_source</code></td><td>Where did the visit come from?</td><td>instagram, newsletter</td></tr><tr><td><code>utm_medium</code></td><td>What kind of channel was it?</td><td>social, email, print</td></tr><tr><td><code>utm_campaign</code></td><td>Which push was it part of?</td><td>diwali-sale</td></tr><tr><td><code>utm_term</code></td><td>Which keyword or audience?</td><td>brass lamps</td></tr><tr><td><code>utm_content</code></td><td>Which version did they click?</td><td>story-2, blue-button</td></tr></tbody></table><p>Agree the spellings once and keep a list. Consistent names matter more than clever ones. Our <a href="{{ route('guides.show', 'utm-parameters-explained') }}">guide to UTM parameters</a> has a naming plan you can copy.</p></article></div></div>
+<x-ask :items="$questions" title="UTM questions" tone="iris"/>
+<x-room tone="paper" title="More free tools">@include('partials.tool-tiles')</x-room>
 @endsection
 @section('scripts')<script src="{{ \App\Support\Asset::url('js/utm-builder.js') }}" defer></script>@endsection

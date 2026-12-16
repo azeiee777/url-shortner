@@ -12,13 +12,13 @@
     ];
 @endphp
 @section('content')
-<div class="container">
-    <div class="page-intro"><h1>Get help from a person</h1><p>Write to <a href="mailto:{{ $email }}">{{ $email }}</a>. Include the short link or your account email and what you expected to happen. Never send passwords, codes or card numbers.</p></div>
+<x-page-hero tone="marigold" who="share" title="Get help from a person"><p class="lead">Write to <a href="mailto:{{ $email }}">{{ $email }}</a>. Include the short link or your account email and what you expected to happen. Never send passwords, codes or card numbers.</p></x-page-hero>
+<x-room tone="white" title="What do you need?">
     <div class="tiles">
-        <a class="tile" href="{{ route('report') }}"><x-sticker icon="flag" tone="coral"/><h3>Report a link</h3><p>Scam, phishing or malware? Tell us and we will review it.</p></a>
-        <a class="tile" href="mailto:{{ $email }}?subject={{ rawurlencode('TinyUrls account or link help') }}"><x-sticker icon="link"/><h3>Links and account</h3><p>Help signing in, or with a link that is not behaving.</p></a>
-        <a class="tile" href="mailto:{{ $email }}?subject={{ rawurlencode('TinyUrls billing help') }}"><x-sticker icon="credit-card" tone="mint"/><h3>Payments</h3><p>Include your receipt or payment ID.</p></a>
+        <a class="tile tone-coral" href="{{ route('report') }}"><x-sticker icon="flag" tone="coral"/><h3>Report a link</h3><p>Scam, phishing or malware? Tell us and we will review it.</p></a>
+        <a class="tile tone-iris" href="mailto:{{ $email }}?subject={{ rawurlencode('TinyUrls account or link help') }}"><x-sticker icon="link"/><h3>Links and account</h3><p>Help signing in, or with a link that is not behaving.</p></a>
+        <a class="tile tone-mint" href="mailto:{{ $email }}?subject={{ rawurlencode('TinyUrls billing help') }}"><x-sticker icon="credit-card" tone="mint"/><h3>Payments</h3><p>Include your receipt or payment ID.</p></a>
     </div>
-</div>
-<section class="section"><div class="container narrow"><div class="section-head"><h2>Quick answers</h2></div><x-faq :items="$questions"/></div></section>
+</x-room>
+<x-ask :items="$questions" title="Quick answers" who="qr">Not covered here?</x-ask>
 @endsection

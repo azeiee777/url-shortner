@@ -42,7 +42,7 @@
     @endif
 </article>
 @empty
-<div class="panel"><div class="empty"><x-sticker icon="shield-check" tone="mint"/><strong>{{ $status === 'open' ? 'Nothing needs review' : 'No alerts here' }}</strong><p>New links are checked as they are created. Anything suspicious shows up on this page.</p></div></div>
+<div class="panel"><div class="empty"><x-buddy who="shield"/><strong>{{ $status === 'open' ? 'Nothing needs review' : 'No alerts here' }}</strong><p>New links are checked as they are created. Anything suspicious shows up on this page.</p></div></div>
 @endforelse
 {{ $alerts->links() }}
 

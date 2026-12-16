@@ -6,7 +6,7 @@
     ];
 @endphp
 <footer class="site-footer">
-    <div class="container"><div class="footer-card">
+    <div class="footer-card"><div class="container">
         <div class="footer-grid">
             <div class="footer-brand">
                 <a class="brand" href="{{ route('home') }}"><span class="brand-mark"><x-icon name="link-2"/></span> TinyUrls</a>

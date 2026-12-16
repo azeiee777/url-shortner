@@ -3,8 +3,8 @@
 @section('meta_description', 'Turn exam results or a milestone into a celebration page with a name, score and photo. Free, with a short link for WhatsApp and Instagram.')
 @php($canSave = \App\Support\ToolAccess::canSave())
 @section('content')
-<div class="container">
-    <div class="page-intro"><x-breadcrumbs :trail="['Home' => route('home'), 'Free tools' => route('tools.index'), 'Celebration pages' => null]"/><h1>A good result deserves its own page</h1><p>Add a name, a score and a photo. Get a short link the whole family can open.</p></div>
+<x-page-hero class="with-tool" tone="marigold" who="chart" title="A good result deserves its own page" lead="Add a name, a score and a photo. Get a short link the whole family can open." :trail="['Home' => route('home'), 'Free tools' => route('tools.index'), 'Celebration pages' => null]">
+    <x-slot:below><div class="container">
     <div class="designer">
         <div class="frame"><div class="card stack" style="--gap:20px"><x-flash/>
             @if($canSave)
@@ -20,9 +20,8 @@
         </div></div>
         <div class="designer-preview frame" aria-hidden="true"><div class="card celebrate" style="padding-block:40px"><img class="celebrate-photo" id="photo-preview" alt="" hidden><p class="muted">Congratulations, Priya</p><p class="celebrate-score" style="font-size:6.5rem">94<small>%</small></p><p class="muted" style="margin-top:14px">12th, CBSE</p></div></div>
     </div>
-    @if($mine->isNotEmpty())
-    <section class="section tight"><h2 style="font-size:1.4rem;margin-bottom:14px">Your pages</h2><div class="card" style="padding:6px 10px"><table class="table cards"><tbody>@foreach($mine as $page)<tr><td data-label="Page"><a href="{{ route('celebration.show', $page->slug) }}"><strong>{{ $page->name }}</strong></a><span class="sub">{{ $page->class_name }}, {{ rtrim(rtrim(number_format($page->score, 2), '0'), '.') }}%</span></td><td data-label=""><div class="actions"><button type="button" class="icon-btn" data-copy="{{ route('celebration.show', $page->slug) }}" aria-label="Copy link"><x-icon name="copy"/></button><form method="POST" action="{{ route('celebration.destroy', $page->slug) }}" data-confirm="Anyone who opens its link will see “page not found”." data-confirm-title="Remove this page?" data-confirm-label="Remove page">@csrf @method('DELETE')<button type="submit" class="icon-btn danger" aria-label="Remove page"><x-icon name="trash-2"/></button></form></div></td></tr>@endforeach</tbody></table></div></section>
-    @endif
-</div>
-<section class="section tight"><div class="container"><div class="section-head"><h2>More free tools</h2></div>@include('partials.tool-tiles')</div></section>
+    </div></x-slot:below>
+</x-page-hero>
+@if($mine->isNotEmpty())<x-room tone="white" class="snug" title="Your pages"><div class="card" style="padding:6px 10px"><table class="table cards"><tbody>@foreach($mine as $page)<tr><td data-label="Page"><a href="{{ route('celebration.show', $page->slug) }}"><strong>{{ $page->name }}</strong></a><span class="sub">{{ $page->class_name }}, {{ rtrim(rtrim(number_format($page->score, 2), '0'), '.') }}%</span></td><td data-label=""><div class="actions"><button type="button" class="icon-btn" data-copy="{{ route('celebration.show', $page->slug) }}" aria-label="Copy link"><x-icon name="copy"/></button><form method="POST" action="{{ route('celebration.destroy', $page->slug) }}" data-confirm="Anyone who opens its link will see “page not found”." data-confirm-title="Remove this page?" data-confirm-label="Remove page">@csrf @method('DELETE')<button type="submit" class="icon-btn danger" aria-label="Remove page"><x-icon name="trash-2"/></button></form></div></td></tr>@endforeach</tbody></table></div></x-room>@endif
+<x-room tone="paper" title="More free tools">@include('partials.tool-tiles')</x-room>
 @endsection

@@ -2,7 +2,8 @@
 @section('title', 'Privacy Policy | TinyUrls')
 @section('meta_description', 'What TinyUrls stores about accounts, links and clicks, how it is encrypted, who processes it, and how to ask for your data.')
 @section('content')
-<div class="container"><div class="page-intro"><h1>Privacy policy</h1><p>What we store, why, and how to have it changed or removed. Updated 16 December 2026.</p></div><div class="reading"><article class="prose stack" style="--gap:34px">
+<x-page-hero class="article" tone="mint" who="shield" title="Privacy policy" lead="What we store, why, and how to have it changed or removed. Updated 16 December 2026."/>
+<div class="sheet"><div class="reading"><article class="prose stack" style="--gap:34px">
 <section id="information"><h2>Information we process</h2>
 <p>TinyUrls is a product of {{ config('brand.company') }}, {{ config('brand.street') }}, {{ config('brand.city') }}, {{ config('brand.region') }}, India. Contact our team using the privacy-request details below.</p>
 <p>When you create an account, we store your name and email address in encrypted form, a one-way password hash, and account information. We store submitted destination URLs, short aliases, and settings such as passwords, expiry dates, and campaign labels when those features are used.</p>

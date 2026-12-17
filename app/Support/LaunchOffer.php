@@ -14,8 +14,13 @@ final class LaunchOffer
     /** @return array{price: int, places: int, taken: int, held: int, left: int, filled: float, ends_at: ?\Illuminate\Support\Carbon}|null */
     public static function current(): ?array
     {
-        if (!Settings::get('offer.enabled', true) || auth()->user()?->isPro()
-            || !app(DodoPaymentsService::class)->checkoutAvailable('pro', 'lifetime')) {
+        return Settings::get('offer.enabled', true) && !auth()->user()?->isPro() ? self::open() : null;
+    }
+
+    /** The same numbers whoever is looking, for places that are not shown to a visitor, such as email. */
+    public static function open(): ?array
+    {
+        if (!app(DodoPaymentsService::class)->checkoutAvailable('pro', 'lifetime')) {
             return null;
         }
         $status = app(FoundingOffers::class)->status('lifetime');

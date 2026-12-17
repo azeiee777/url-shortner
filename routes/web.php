@@ -149,6 +149,9 @@ Route::prefix('admin')->middleware(['auth', 'account.verified', 'admin'])->name(
     Route::put('/ads', [AdsController::class, 'update'])->name('ads.update');
     Route::get('/offers', [OffersController::class, 'index'])->name('offers');
     Route::put('/offers', [OffersController::class, 'update'])->name('offers.update');
+    Route::put('/offers/welcome', [OffersController::class, 'welcome'])->name('offers.welcome');
+    Route::get('/offers/welcome/preview', [OffersController::class, 'previewWelcome'])->name('offers.welcome.preview');
+    Route::post('/offers/welcome/test', [OffersController::class, 'testWelcome'])->middleware('throttle:3,1,welcome-test:')->name('offers.welcome.test');
     Route::get('/security-events', [SecurityEventsController::class, 'index'])->name('security-events');
     Route::get('/user/{id}/analytics', [AdminController::class, 'userAnalytics'])->name('analytics.user');
     Route::delete('/links/{id}', [AdminController::class, 'deleteLink'])->name('link.delete');

@@ -42,6 +42,8 @@ class TrackSiteTraffic
 
     public static function source(Request $request): string
     {
+        // Links in our own emails are labelled, because mail apps rarely say where a visit came from.
+        if ($request->query('utm_medium') === 'email') return 'email';
         $host = strtolower(parse_url((string)$request->header('referer'), PHP_URL_HOST) ?: '');
         $ownHost = strtolower(parse_url(config('app.url'), PHP_URL_HOST) ?: '');
         if (!$host || $host === $ownHost) return 'direct';

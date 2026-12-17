@@ -29,7 +29,7 @@
         @foreach($options as $interval => $option)
             @php($offer = $offerStatus[$interval] ?? ['known' => false, 'checkout_available' => false, 'sold_out' => false])
             @php($available = (bool) data_get($checkoutAvailability ?? [], "pro.$interval", false) && $offer['checkout_available'])
-            <article class="plan-card {{ $interval === 'lifetime' ? 'featured' : '' }}"><h2>{{ $option['name'] }}</h2><p class="plan-price">${{ $option['price'] }} <small>{{ $option['suffix'] }}</small></p><p class="muted">{{ $option['note'] }}</p>
+            <article id="{{ $interval }}" class="plan-card {{ $interval === 'lifetime' ? 'featured' : '' }}"><h2>{{ $option['name'] }}</h2><p class="plan-price">${{ $option['price'] }} <small>{{ $option['suffix'] }}</small></p><p class="muted">{{ $option['note'] }}</p>
                 @include('components.founding-offer-meter', ['offer' => $offer])
                 @if($isPaid)<a class="btn quiet block" href="{{ route('billing.manage') }}">Manage your plan</a>
                 @elseif($offer['sold_out'])<button class="btn block" type="button" disabled>Founding offer filled</button><p class="small muted">Pricing will be revised. Free stays available.</p>

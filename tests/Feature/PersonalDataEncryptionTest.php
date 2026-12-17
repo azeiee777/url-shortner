@@ -90,7 +90,7 @@ class PersonalDataEncryptionTest extends TestCase
     public function test_the_release_can_be_rolled_back_without_losing_accounts(): void
     {
         $this->user();
-        $this->artisan('migrate:rollback', ['--step' => 3])->assertSuccessful();
+        $this->artisan('migrate:rollback', ['--step' => 4])->assertSuccessful();
         $this->assertSame('Asha.Verma@Example.in', DB::table('users')->value('email'));
         $this->artisan('migrate')->assertSuccessful();
         $this->assertTrue(User::whereEmailIs('asha.verma@example.in')->exists());

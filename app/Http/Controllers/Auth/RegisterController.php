@@ -51,6 +51,9 @@ class RegisterController extends Controller
                 : 'Account created, but the verification email could not be sent. Please resend or contact support.');
         }
 
+        // No confirmation step on this site, so this is the moment they join.
+        app(\App\Services\Welcome::class)->later($user);
+
         return redirect()->intended(route('dashboard'))->with('success', 'Welcome to TinyUrls! Your account has been created.');
     }
 }

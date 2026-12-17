@@ -41,6 +41,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'email_verified_at' => 'datetime',
         'verification_due_at' => 'datetime',
         'verification_reminded_at' => 'datetime',
+        'welcomed_at'       => 'datetime',
         'is_admin'          => 'boolean',
         'is_banned'         => 'boolean',
     ];

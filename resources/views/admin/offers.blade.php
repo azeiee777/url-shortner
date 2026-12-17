@@ -1,7 +1,7 @@
 @extends('layouts.workspace')
 @section('title', 'Launch offer | TinyUrls admin')
 @section('heading', 'Launch offer')
-@section('lead', 'The limited lifetime price shown on the homepage. Checkout stops by itself when the places run out.')
+@section('lead', 'The limited lifetime price shown on the homepage and in the welcome email. Checkout stops by itself when the places run out.')
 @section('content')
 <div class="stat-strip">
     <div class="stat"><span>Lifetime places left</span><strong>{{ number_format(max(0, $lifetime['remaining'] - $lifetime['in_progress'])) }}</strong><small>of {{ number_format($lifetime['capacity']) }}</small></div>
@@ -19,4 +19,15 @@
     </div></section>
     <div><button class="btn iris" type="submit" data-busy="Saving…"><span>Save offer</span></button></div>
 </form>
+<section class="panel">
+    <div class="panel-head"><div><h2>Welcome email</h2><p>Goes to each new member once, as soon as they confirm their address. It sells Pro with the price and places above.</p></div><span class="badge {{ $welcome ? 'good' : '' }}">{{ $welcome ? 'On' : 'Off' }}</span></div>
+    <div class="panel-body stack" style="--gap:18px">
+        <p>{{ $welcomed === 1 ? '1 new member was welcomed' : number_format($welcomed) . ' new members were welcomed' }} in the last 7 days. Visits that come from it are listed as "email" in <a href="{{ route('admin.growth') }}">Website growth</a>.</p>
+        <div class="row">
+            <a class="btn" href="{{ route('admin.offers.welcome.preview') }}" target="_blank" rel="noopener"><x-icon name="eye"/> See the email</a>
+            <form method="POST" action="{{ route('admin.offers.welcome.test') }}">@csrf<button class="btn quiet" type="submit" data-busy="Sending…"><x-icon name="mail"/> <span>Send it to me</span></button></form>
+            <form method="POST" action="{{ route('admin.offers.welcome') }}">@csrf @method('PUT')<input type="hidden" name="enabled" value="{{ $welcome ? 0 : 1 }}"><button class="btn quiet" type="submit">{{ $welcome ? 'Turn it off' : 'Turn it on' }}</button></form>
+        </div>
+    </div>
+</section>
 @endsection

@@ -2,7 +2,7 @@
 @section('title', 'Privacy Policy | TinyUrls')
 @section('meta_description', 'What TinyUrls stores about accounts, links and clicks, how it is encrypted, who processes it, and how to ask for your data.')
 @section('content')
-<x-page-hero class="article" tone="mint" who="shield" title="Privacy policy" lead="What we store, why, and how to have it changed or removed. Updated 16 December 2026."/>
+<x-page-hero class="article" tone="mint" who="shield" title="Privacy policy" lead="What we store, why, and how to have it changed or removed. Updated 17 December 2026."/>
 <div class="sheet"><div class="reading"><article class="prose stack" style="--gap:34px">
 <section id="information"><h2>Information we process</h2>
 <p>TinyUrls is a product of {{ config('brand.company') }}, {{ config('brand.street') }}, {{ config('brand.city') }}, {{ config('brand.region') }}, India. Contact our team using the privacy-request details below.</p>
@@ -11,6 +11,7 @@
 <p>We also process support messages, security logs, API token metadata, and payment-provider references and subscription status. Do not place confidential credentials or sensitive personal information in a destination URL.</p><p>Link reports from visitors store the reason, any details you add and a keyed hash of your IP address, which stops repeat reports being counted twice. To look up an approximate country and city, the IP address of a visitor may be sent to a location service.</p></section>
 <section id="purposes"><h2>How the information is used</h2>
 <p>We use this information to create and redirect links, authenticate accounts, provide analytics and reporting, enforce access to paid features, prevent abuse, troubleshoot problems, and respond to support requests.</p>
+<p>We email you about your account, such as confirmation codes and password resets. New members also get one welcome email that explains the service and describes Pro.</p>
 <p>Short URLs are shareable identifiers. Anyone with an unprotected short link can open its destination. Password protection adds an access check but is not a replacement for secure access controls on the destination website.</p></section>
 <section id="providers"><h2>Service providers and external destinations</h2>
 <p>Dodo Payments processes paid subscriptions. Checkout is hosted by the payment provider; TinyUrls does not receive your full card number. The provider receives information needed for checkout, billing, taxes, fraud prevention, and receipts, including your account name and email address.</p>

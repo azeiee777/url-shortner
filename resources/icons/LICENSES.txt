@@ -1,0 +1,2 @@
+Interface icons: Lucide (https://lucide.dev), ISC License. Copyright (c) Lucide Contributors.
+brand-*.svg: Font Awesome Free 6.5.1 brands (https://fontawesome.com), CC BY 4.0. Trademarks belong to their owners.

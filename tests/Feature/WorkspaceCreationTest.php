@@ -40,7 +40,7 @@ class WorkspaceCreationTest extends TestCase
         $this->actingAs(User::factory()->create(['is_admin' => true]));
         $data = ['name' => 'Test User', 'email' => 'eight@example.test', 'password' => 'eight123', 'password_confirmation' => 'eight123'];
         $this->post('/admin/users', $data)->assertRedirect('/admin/users');
-        $user = User::where('email', $data['email'])->firstOrFail();
+        $user = User::whereEmailIs($data['email'])->firstOrFail();
         $this->assertTrue(Hash::check('eight123', $user->password));
         $data['password'] = $data['password_confirmation'] = 'new12345';
         $this->put('/admin/users/'.$user->id, $data)->assertRedirect('/admin/users');

@@ -44,7 +44,7 @@ class PruneUnverifiedAccounts extends Command
                         $user->remember_token = null;
                         $user->save();
                         $user->delete(); // Recoverable; links/QR ownership and stats remain.
-                        DB::table(config('auth.passwords.users.table', 'password_resets'))->where('email', $user->email)->delete();
+                        DB::table(config('auth.passwords.users.table', 'password_resets'))->where('email', $user->getEmailForPasswordReset())->delete();
                     });
                 }
             });

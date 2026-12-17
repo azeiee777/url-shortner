@@ -26,9 +26,16 @@ class AccountSecurityTest extends TestCase
         $this->postJson('/shorten', ['url' => 'https://example.com'])->assertUnauthorized();
         $user = User::factory()->unverified()->create();
         $this->actingAs($user)->postJson('/shorten', ['url' => 'https://example.com'])->assertForbidden();
-        foreach (['/dashboard', '/tools/qr-code', '/tools/whatsapp-qr-code', '/billing/manage', '/admin'] as $path) {
+        foreach (['/dashboard', '/account', '/billing/manage', '/admin'] as $path) {
             $this->get($path)->assertRedirect(route('verification.notice'));
         }
+        // Tool pages are readable by everyone, including search engines; creating is what needs verification.
+        foreach (['/tools/qr-code', '/tools/whatsapp-qr-code', '/celebration'] as $path) {
+            $this->get($path)->assertOk();
+        }
+        $this->get('/tools/qr-code')->assertSee('data-can-save="false"', false)->assertSee('data-open="false"', false);
+        $this->postJson('/tools/qr-code/generate', ['url' => 'https://example.com'])->assertForbidden();
+        $this->post('/start', ['url' => 'https://example.com'])->assertRedirect(route('dashboard'));
         $this->get('/email/verify')->assertOk()->assertSee('Verification code')->assertDontSee('Continue to workspace');
         $this->assertDatabaseCount('links', 0);
     }
@@ -45,7 +52,7 @@ class AccountSecurityTest extends TestCase
         $this->assertNull($user->fresh()->email_verified_at);
         $this->put('/email', ['email' => 'correct@example.test', 'password' => 'secret-password'])->assertRedirect(route('verification.notice'));
         $this->assertFalse(app(EmailVerificationCode::class)->confirm($user->fresh(), $old));
-        $this->assertDatabaseHas('email_verification_codes', ['user_id' => $user->id, 'email' => 'correct@example.test']);
+        $this->assertDatabaseHas('email_verification_codes', ['user_id' => $user->id, 'email' => \App\Support\Pii::email('correct@example.test')]);
     }
 
     public function test_expiry_and_resend_revoke_previous_code(): void
@@ -118,7 +125,7 @@ class AccountSecurityTest extends TestCase
             ->postJson('/shorten', ['url' => 'https://example.com', 'password' => 'do-not-record'])
             ->assertSuccessful();
         $link = DB::table('links')->first();
-        $this->assertDatabaseHas('security_events', ['event' => 'link.created', 'user_id' => $user->id, 'link_id' => $link->id, 'ip_address' => '127.0.0.1']);
+        $this->assertDatabaseHas('security_events', ['event' => 'link.created', 'user_id' => $user->id, 'link_id' => $link->id, 'ip_index' => \App\Support\Pii::ip('127.0.0.1')]);
         $this->assertStringNotContainsString('do-not-record', json_encode(DB::table('security_events')->get()));
     }
 

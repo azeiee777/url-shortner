@@ -27,7 +27,8 @@ config([
     'database.connections.sqlite.url' => null, 'session.driver' => 'file', 'session.cookie' => 'tinyurls_preview',
     'session.domain' => null, 'session.secure' => false, 'cache.default' => 'array', 'mail.default' => 'log',
     'services.google.safe_browsing_key' => null, 'services.google_analytics.id' => null,
-    'services.dodo.api_key' => null, 'services.dodo.webhook_key' => null, 'ads.enabled' => false,
+    'services.dodo.api_key' => 'preview-only', 'services.dodo.webhook_key' => 'preview-only', 'services.dodo.base_url' => 'https://test.dodopayments.com',
+    'services.dodo.pro_monthly_product_id' => 'preview_monthly', 'services.dodo.pro_lifetime_product_id' => 'preview_lifetime', 'ads.enabled' => false,
 ]);
 $app['db']->purge('sqlite');
 if (PHP_SAPI === 'cli') {
@@ -35,10 +36,13 @@ if (PHP_SAPI === 'cli') {
     if (!file_exists($previewDatabase)) { touch($previewDatabase); }
     \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
     \Illuminate\Support\Facades\DB::beginTransaction();
-    $admin = \App\Models\User::firstOrCreate(['email' => 'admin@preview.test'], ['name' => 'Preview Administrator', 'password' => \Illuminate\Support\Facades\Hash::make('preview-only-password')]);
+    // Addresses are encrypted, so accounts are found through the keyed index.
+    $account = fn (string $email, string $name) => \App\Models\User::whereEmailIs($email)->first()
+        ?? \App\Models\User::create(['email' => $email, 'name' => $name, 'password' => \Illuminate\Support\Facades\Hash::make('preview-only-password')]);
+    $admin = $account('admin@preview.test', 'Preview Administrator');
     $admin->forceFill(['is_admin' => true])->save();
     foreach (['free', 'pro'] as $plan) {
-        $user = \App\Models\User::firstOrCreate(['email' => $plan . '@preview.test'], ['name' => 'Alex Morgan', 'password' => \Illuminate\Support\Facades\Hash::make('preview-only-password')]);
+        $user = $account($plan . '@preview.test', $plan === 'pro' ? 'Asha Verma' : 'Rohan Mehta');
         if ($plan !== 'free') {
             \App\Models\Subscription::updateOrCreate(['user_id' => $user->id, 'provider_subscription_id' => 'preview_' . $plan], ['plan' => $plan, 'status' => 'active', 'current_period_ends_at' => now()->addMonth(), 'billing_interval' => 'monthly']);
         }
@@ -64,6 +68,11 @@ if (PHP_SAPI === 'cli') {
     }
     \App\Models\UnsafeUrl::firstOrCreate(['url' => 'https://paypal-login.example.com/a-long-destination-for-review?campaign=sample'], ['user_id' => $admin->id, 'reason' => 'Possible brand impersonation detected (paypal)', 'source' => 'local', 'status' => 'blocked', 'ip_address' => '2402:a00:192:2bbd:1530:37a7:9e4:ead7']);
     \App\Models\UnsafeUrl::firstOrCreate(['url' => 'https://example.com/reviewed-destination'], ['reason' => 'Detected as unsafe by Google Safe Browsing', 'source' => 'google', 'status' => 'blocked', 'ip_address' => '203.0.113.10']);
+    foreach (['https://sbi-kyc-update.web.app/verify/otp' => 'sbi-offer', 'https://paypa1-account.example.top/login' => 'refund-help', 'https://docs.google.com/forms/d/e/claim-prize-winner/viewform' => 'lucky-draw'] as $url => $alias) {
+        if (!\App\Models\Link::where('shortened_url', $alias)->exists()) {
+            app(\App\Services\SecurityAlerts::class)->inspect(\App\Models\Link::create(['url' => $url, 'shortened_url' => $alias, 'user_id' => $account('free@preview.test', 'Rohan Mehta')->id]));
+        }
+    }
     \Illuminate\Support\Facades\DB::commit();
     echo "Isolated preview prepared. Accounts: free@preview.test, pro@preview.test. Password: preview-only-password\n";
     exit;

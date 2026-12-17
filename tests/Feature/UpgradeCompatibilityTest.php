@@ -77,7 +77,7 @@ class UpgradeCompatibilityTest extends TestCase
             'is_admin' => '1',
         ])->assertRedirect('/admin/users');
 
-        $managedUser = User::where('email', 'support-admin@example.test')->firstOrFail();
+        $managedUser = User::whereEmailIs('support-admin@example.test')->firstOrFail();
         $this->assertTrue($managedUser->is_admin);
 
         $this->actingAs($admin)->put('/admin/users/' . $managedUser->id, [

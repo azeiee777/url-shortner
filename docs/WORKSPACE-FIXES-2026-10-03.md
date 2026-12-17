@@ -9,6 +9,6 @@ Deployed to production with a scoped seven-file backup. No database migrations, 
 
 Verification: 131 tests passed (1,612 assertions). Production owner session confirmed `/` redirects to `/dashboard`, custom-key input renders, and admin creation/confirmation fields both specify `minlength="8"`. No live test accounts or links were created.
 
-Rollback backup (private, outside web root): `/home/u481666576/.codex-deploy/tinyurls-mail/workspace-before-20261003.tar.gz`. Release: `workspace-release-20261003.tar.gz`. PHP syntax checks passed on Hostinger; compiled views cleared after deployment.
+Rollback backup (private, outside web root): `/home/<hosting-user>/.codex-deploy/tinyurls-mail/workspace-before-20261003.tar.gz`. Release: `workspace-release-20261003.tar.gz`. PHP syntax checks passed on Hostinger; compiled views cleared after deployment.
 
 This is a focused regression check of creation, password and navigation flows, not a claim that every possible application issue has been eliminated.

@@ -1,27 +1,50 @@
-@extends('layouts.master')
-@section('title', 'Developer API — TinyUrls')
-@section('robots', 'noindex, nofollow')
-@section('styles')
-@include('dashboard.partials.link-tools-style')
-@endsection
+@extends('layouts.workspace', ['suppressAds' => true])
+@php($limit = (int) config('plans.tiers.pro.api_monthly_limit', 1000))
+@section('title', 'API keys | TinyUrls')
+@section('heading', 'API keys')
+@section('lead', 'Create and manage links from your own software.')
 @section('content')
-<section class="tools-page"><div class="container"><div class="tools-wrap">
-    <a class="tools-back" href="{{ route('dashboard') }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to your workspace</a>
-    <div class="tools-hero"><span class="tools-eyebrow">Pro / Developer API</span><h1>Make links part of your workflow.</h1><p>Create, read, and update links from your own applications. Your API keys stay scoped to your account and the permissions you choose.</p><div class="tools-limits"><span><i class="fas fa-code" aria-hidden="true"></i> {{ number_format(config('plans.tiers.pro.api_monthly_limit', 1000)) }} creations / month</span><span><i class="fas fa-tachometer-alt" aria-hidden="true"></i> 60 requests / minute</span><span><i class="fas fa-key" aria-hidden="true"></i> Up to 5 active keys</span></div></div>
-    @if(session('success'))<div class="alert alert-success" role="status">{{ session('success') }}</div>@endif
-    @if($errors->any())<div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>@endif
-    @if(session('api_token'))<div class="tools-panel"><h2>Copy your new API key</h2><p class="tools-description">This is the only time we show the full key. Keep it on your server, and never include it in browser code or public repositories.</p><label class="visually-hidden" for="new-api-key">New API key</label><input class="tools-input" id="new-api-key" value="{{ session('api_token') }}" readonly autocomplete="off" spellcheck="false"><button class="tools-button-secondary mt-3" id="copy-api-key" type="button"><i class="fas fa-copy" aria-hidden="true"></i> Copy key</button><span id="copy-status" class="tools-help ms-2" role="status"></span></div>@endif
-    @if(auth()->user()->hasFeature('api_access'))
-    <div class="tools-panel"><h2>Create an API key</h2><p class="tools-description">{{ number_format($used) }} / {{ number_format(config('plans.tiers.pro.api_monthly_limit', 1000)) }} successful API creations used this calendar month. Resets on the first day of the month (UTC). Deleting links does not restore usage. Reading and updating links do not use the creation allowance.</p><form method="POST" action="{{ route('dashboard.api.store') }}">@csrf<div class="tools-grid"><div><label class="tools-label" for="key-name">Key name</label><input id="key-name" name="name" class="tools-input" maxlength="60" placeholder="e.g. Newsletter automation" value="{{ old('name') }}" required></div><div><label class="tools-label" for="key-access">Permissions</label><select id="key-access" name="access" class="tools-input"><option value="read" {{ old('access') === 'read' ? 'selected' : '' }}>Read links only</option><option value="write" {{ old('access') === 'write' ? 'selected' : '' }}>Read, create, and update links</option></select></div></div><button class="btn-brand mt-4" type="submit"><i class="fas fa-plus" aria-hidden="true"></i> Create API key</button></form></div>
-    @else<div class="tools-note mb-4">API access is included with Pro. You can revoke existing keys on any plan. <a href="{{ route('pricing') }}" class="fw-bold">Explore Pro</a></div>@endif
-    <div class="tools-panel"><h2>Your API keys</h2><p class="tools-description">Revoking a key takes effect immediately. Keys cannot be used while your account is on a plan without API access.</p>@if($tokens->isEmpty())<p class="tools-help mb-0">No API keys yet. Create one when you are ready to connect your workflow.</p>@else<div class="tools-table-wrap"><table data-table-pager class="tools-table"><thead><tr><th scope="col">Name</th><th scope="col">Access</th><th scope="col">Last used</th><th scope="col">Action</th></tr></thead><tbody>@foreach($tokens as $token)<tr><td>{{ substr($token->name, 6) }}</td><td>{{ in_array('links:write', $token->abilities, true) ? 'Read and write' : 'Read only' }}</td><td>{{ $token->last_used_at ? $token->last_used_at->diffForHumans() : 'Not used yet' }}</td><td><form method="POST" action="{{ route('dashboard.api.destroy', $token->id) }}" onsubmit="return confirm('Revoke this API key? Applications using it will lose access immediately.')">@csrf @method('DELETE')<button type="submit" class="btn btn-sm btn-outline-danger tiny-icon-control" title="Revoke API key" aria-label="Revoke API key"><i class="fas fa-ban" aria-hidden="true"></i></button></form></td></tr>@endforeach</tbody></table></div>@endif</div>
-    <div class="tools-panel"><h2>Start with one request</h2><p class="tools-description">Send JSON with an Authorization header. Keep your API key in a server environment variable.</p><pre class="tools-code">curl --request POST '{{ url('/api/v1/links') }}' \
+@if(session('api_token'))
+<div class="key-once" role="status"><strong>Copy this key now. It is shown only once.</strong><code>{{ session('api_token') }}</code><div><button type="button" class="btn quiet sm" data-copy="{{ session('api_token') }}"><x-icon name="copy"/> <span data-copy-label>Copy key</span></button></div></div>
+@endif
+@if(auth()->user()->hasFeature('api_access'))
+<form method="POST" action="{{ route('dashboard.api.store') }}" class="panel">@csrf
+    <div class="panel-head"><div><h2>New key</h2><p>{{ number_format($used) }} of {{ number_format($limit) }} links created by API this month. Resets on the 1st, UTC.</p></div></div>
+    <div class="panel-body stack">
+        <div class="form-grid">
+            <x-field name="name" id="key-name" label="Name" maxlength="60" placeholder="Newsletter tool" required/>
+            <div class="field"><label for="key-access">Can do</label><select class="input" id="key-access" name="access"><option value="read" @selected(old('access') === 'read')>Read links</option><option value="write" @selected(old('access') === 'write')>Read, create and edit links</option></select></div>
+            <div class="field"><label for="key-expires">Stops working after</label><select class="input" id="key-expires" name="expires"><option value="90">90 days</option><option value="365" selected>1 year</option><option value="never">Never</option></select></div>
+        </div>
+        <div><button class="btn" type="submit"><x-icon name="key-round"/> Create key</button></div>
+    </div>
+</form>
+@else
+<x-notice>API access comes with Pro. You can still revoke keys you made earlier. <a href="{{ route('pricing') }}">See Pro</a></x-notice>
+@endif
+<section class="panel">
+    <div class="panel-head"><h2>Your keys</h2><span class="faint small">{{ $tokens->count() }} of 5</span></div>
+    @if($tokens->isEmpty())<div class="empty"><x-buddy who="link"/><strong>No keys yet</strong><p>Create one when you are ready to connect something.</p></div>
+    @else
+    <div class="table-wrap"><table class="table cards"><thead><tr><th scope="col">Name</th><th scope="col">Can do</th><th scope="col">Last used</th><th scope="col">Expires</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>
+        @foreach($tokens as $token)<tr><td data-label="Name"><strong>{{ substr($token->name, 6) }}</strong></td><td data-label="Can do">{{ in_array('links:write', $token->abilities, true) ? 'Read, create and edit' : 'Read' }}</td><td data-label="Last used" class="faint">{{ $token->last_used_at?->diffForHumans() ?? 'Never' }}</td><td data-label="Expires" class="faint">{{ $token->expires_at ? ($token->expires_at->isPast() ? 'Expired' : $token->expires_at->format('d M Y')) : 'Never' }}</td><td data-label=""><div class="actions"><form method="POST" action="{{ route('dashboard.api.destroy', $token->id) }}" data-confirm="Anything using this key loses access immediately." data-confirm-title="Revoke this key?" data-confirm-label="Revoke key">@csrf @method('DELETE')<button type="submit" class="icon-btn danger" title="Revoke" aria-label="Revoke {{ substr($token->name, 6) }}"><x-icon name="trash-2"/></button></form></div></td></tr>@endforeach
+    </tbody></table></div>@endif
+</section>
+<section class="panel">
+    <div class="panel-head"><h2>Make your first request</h2></div>
+    <div class="panel-body stack">
+        <pre class="code-block">curl --request POST '{{ url('/api/v1/links') }}' \
   --header 'Authorization: Bearer YOUR_API_KEY' \
   --header 'Accept: application/json' \
   --header 'Content-Type: application/json' \
-  --data '{"url":"https://example.com/launch","campaign":"Launch"}'</pre><div class="tools-table-wrap"><table data-table-pager class="tools-table"><thead><tr><th scope="col">Request</th><th scope="col">What it does</th><th scope="col">Permission</th></tr></thead><tbody><tr><td><code>GET /api/v1/links?page=1</code></td><td>List your links, 50 per page</td><td>Read</td></tr><tr><td><code>GET /api/v1/links/{id}</code></td><td>Read a link you own</td><td>Read</td></tr><tr><td><code>POST /api/v1/links</code></td><td>Create a short link</td><td>Write</td></tr><tr><td><code>PATCH /api/v1/links/{id}</code></td><td>Update a link you own</td><td>Write</td></tr></tbody></table></div><h3 class="h6 fw-bold mt-4">Create and update fields</h3><p class="tools-description"><code>url</code> is required (HTTP/HTTPS; maximum 255 characters including UTM parameters). Optional fields: <code>expires_at</code> (ISO 8601 date with timezone), <code>password</code> (8–100 characters), <code>remove_password</code> (boolean), <code>campaign</code> (80 characters), <code>direct</code> (boolean, default <code>false</code>: when <code>true</code>, visitors go straight to the destination instead of the preview page, but only for HTTPS destinations that pass safety checks and have no password; expired, blocked, password-protected and HTTP links still show their usual page), and <code>utm_source</code>, <code>utm_medium</code>, <code>utm_campaign</code>, <code>utm_term</code>, <code>utm_content</code> (100 characters each). On creation, <code>alias</code> accepts 3–80 letters, numbers, hyphens, or underscores. Omitted controls are preserved on update; set <code>expires_at</code> or <code>campaign</code> to null to clear them.</p><h3 class="h6 fw-bold">Responses</h3><p class="tools-description mb-0">Success returns a <code>data</code> object (or an array with pagination <code>meta</code>). Errors use HTTP <code>401</code> for invalid authentication, <code>403</code> for missing permission or plan access, <code>404</code> for a link you cannot access, <code>422</code> for validation, and <code>429</code> for rate or monthly limits. Never retry creation automatically after an uncertain network response; first check your links to avoid duplicates.</p></div>
-</div></div></section>
-@endsection
-@section('scripts')
-@if(session('api_token'))<script>document.getElementById('copy-api-key').addEventListener('click',async function(){var input=document.getElementById('new-api-key');try{await navigator.clipboard.writeText(input.value);document.getElementById('copy-status').textContent='Copied.';}catch(error){input.focus();input.select();document.getElementById('copy-status').textContent='Select and copy the key manually.';}});</script>@endif
+  --data '{"url":"https://example.com/launch","alias":"launch"}'</pre>
+        <div class="table-wrap"><table class="table"><thead><tr><th scope="col">Request</th><th scope="col">What it does</th><th scope="col">Needs</th></tr></thead><tbody>
+            @foreach([['GET /api/v1/links?page=1', 'List your links, 50 at a time', 'Read'], ['GET /api/v1/links/{id}', 'Read one link', 'Read'], ['POST /api/v1/links', 'Create a link', 'Edit'], ['PATCH /api/v1/links/{id}', 'Change a link', 'Edit']] as [$request, $what, $needs])<tr><td><code>{{ $request }}</code></td><td>{{ $what }}</td><td>{{ $needs }}</td></tr>@endforeach
+        </tbody></table></div>
+        <details><summary><strong>Fields</strong></summary><div class="table-wrap" style="margin-top:10px"><table class="table"><tbody>
+            @foreach([['url', 'Required. HTTP or HTTPS, up to 2,048 characters.'], ['alias', 'On creation only. 3–80 letters, numbers, hyphens or underscores.'], ['campaign', 'Up to 80 characters. Null clears it.'], ['expires_at', 'ISO 8601 date with a time zone. Null clears it.'], ['password', '8–100 characters. Send remove_password: true to remove it.'], ['direct', 'True skips the preview page. Works only for HTTPS destinations that pass every safety check and have no password.'], ['utm_source, utm_medium, utm_campaign, utm_term, utm_content', 'Up to 100 characters each. Added to the destination.']] as [$name, $about])<tr><td style="max-width:230px"><code>{{ $name }}</code></td><td>{{ $about }}</td></tr>@endforeach
+        </tbody></table></div></details>
+        <details><summary><strong>Errors and limits</strong></summary><p class="muted" style="margin-top:10px">Up to 60 requests a minute. Responses use 401 for a bad key, 403 for a missing permission or plan, 404 for a link that is not yours, 422 for invalid fields and 429 when you reach a limit. After a network error, list your links before retrying a creation, so you do not make duplicates.</p></details>
+    </div>
+</section>
 @endsection

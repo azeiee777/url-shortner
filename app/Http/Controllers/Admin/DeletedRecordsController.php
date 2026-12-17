@@ -16,9 +16,11 @@ class DeletedRecordsController extends Controller
         $request->validate(['type' => 'nullable|in:'.implode(',', array_keys(self::TYPES)), 'q' => 'nullable|string|max:200']);
         $type = $request->input('type', 'links');
         $query = self::TYPES[$type]::onlyTrashed();
-        if ($request->filled('q')) {
+        if ($request->filled('q') && $type === 'users') {
+            $query->matching($request->input('q'));
+        } elseif ($request->filled('q')) {
             $query->where(function ($query) use ($request, $type) {
-                $columns = $type === 'users' ? ['name', 'email'] : ($type === 'celebrations' ? ['name', 'slug'] : ['url']);
+                $columns = $type === 'celebrations' ? ['name', 'slug'] : ['url'];
                 foreach ($columns as $column) $query->orWhere($column, 'like', '%'.$request->input('q').'%');
                 if ($type === 'links') $query->orWhere('shortened_url', 'like', '%'.$request->input('q').'%');
             });

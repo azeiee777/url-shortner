@@ -5,6 +5,8 @@ return [
         'enabled' => env('EMAIL_VERIFICATION_ENABLED', false),
         'cleanup_enabled' => env('EMAIL_VERIFICATION_CLEANUP_ENABLED', false),
     ],
+    'google_analytics' => ['id' => env('GOOGLE_ANALYTICS_ID')],
+    'search_console' => ['verification' => env('GOOGLE_SITE_VERIFICATION')],
     'site_analytics' => ['enabled' => env('SITE_ANALYTICS_ENABLED', true)],
     /*
     |--------------------------------------------------------------------------

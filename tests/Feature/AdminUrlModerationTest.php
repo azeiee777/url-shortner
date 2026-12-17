@@ -35,7 +35,7 @@ class AdminUrlModerationTest extends TestCase
         $this->assertFalse(SafeUrl::check($url)['safe']);
         $attempt = UnsafeUrl::firstOrFail();
         $admin = User::factory()->create(['is_admin' => true]);
-        $this->actingAs($admin)->get(route('admin.unsafe-urls'))->assertOk()->assertSee('Unblock URL');
+        $this->actingAs($admin)->get(route('admin.unsafe-urls'))->assertOk()->assertSee('Approve this address?');
         $this->from(route('admin.unsafe-urls'))->patch(route('admin.unsafe-urls.status', $attempt), ['status' => 'unblocked'])
             ->assertRedirect(route('admin.unsafe-urls'))->assertSessionHas('success');
         $this->assertSame(2, UnsafeUrl::where('status', 'unblocked')->count());

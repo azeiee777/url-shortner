@@ -4,13 +4,13 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Rules\AvailableEmail;
 use App\Services\AccountVerification;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 
 class EmailVerificationController extends Controller
 {
@@ -67,7 +67,7 @@ class EmailVerificationController extends Controller
     public function changeEmail(Request $request, AccountVerification $verification)
     {
         $data = $request->validate([
-            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($request->user()->id)],
+            'email' => ['required', 'email', 'max:255', new AvailableEmail($request->user()->id)],
             'password' => ['required', 'string', 'max:4096', 'current_password:web'],
         ]);
         DB::transaction(function () use ($request, $data) {

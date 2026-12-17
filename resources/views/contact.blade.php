@@ -1,59 +1,24 @@
 @extends('layouts.master')
-@section('title', 'Contact TinyUrls Support | Zehn Technology')
-@section('meta_description', 'Contact Zehn Technology, Sector 132, Noida, for TinyUrls account, link and billing support. Report unsafe links or send privacy requests to our team.')
-
+@section('title', 'Contact TinyUrls Support')
+@section('meta_description', 'Get help with your TinyUrls links, account or payment, or report an unsafe link. Email support from Zehn Technology in Noida, India.')
+@php
+    $email = config('brand.support_email');
+    $questions = [
+        ['question' => 'Can I edit or delete a short link?', 'answer' => 'You can delete your links from the workspace on any plan. Pro also lets you change where a link goes, add a password or set an end date.'],
+        ['question' => 'I paid but my account still says Free.', 'answer' => 'Open Plan and billing and choose Refresh payment status. If it has not changed after a few minutes, email us the receipt or payment ID. Please do not pay twice.'],
+        ['question' => 'How do I cancel Pro?', 'answer' => 'Open Plan and billing, then the billing portal, and switch off renewal. Pro stays on until the end of the period you paid for.'],
+        ['question' => 'My verification code did not arrive.', 'answer' => 'Check your spam folder and that the address is spelled correctly, then ask for a new code after a minute. You can also change the address on the same page.'],
+        ['question' => 'How do I ask for my data to be deleted?', 'answer' => 'Email us from the address on your account and tell us what you want removed. We will confirm it is you, then explain anything we must keep by law.'],
+    ];
+@endphp
 @section('content')
-<section class="ui-hero text-center">
-    <div class="container">
-        <span class="ui-kicker"><i class="fas fa-comments" aria-hidden="true"></i> Here to help</span>
-        <h1>Let's get you<br><span class="text-aurora">back to sharing.</span></h1>
-        <p class="ui-lead mx-auto mb-0">Need a hand with a link, your account, or a payment? Pick a topic below and send us the details.</p>
+<x-page-hero tone="marigold" who="share" title="Get help from a person"><p class="lead">Write to <a href="mailto:{{ $email }}">{{ $email }}</a>. Include the short link or your account email and what you expected to happen. Never send passwords, codes or card numbers.</p></x-page-hero>
+<x-room tone="white" title="What do you need?">
+    <div class="tiles">
+        <a class="tile tone-coral" href="{{ route('report') }}"><x-sticker icon="flag" tone="coral"/><h3>Report a link</h3><p>Scam, phishing or malware? Tell us and we will review it.</p></a>
+        <a class="tile tone-iris" href="mailto:{{ $email }}?subject={{ rawurlencode('TinyUrls account or link help') }}"><x-sticker icon="link"/><h3>Links and account</h3><p>Help signing in, or with a link that is not behaving.</p></a>
+        <a class="tile tone-mint" href="mailto:{{ $email }}?subject={{ rawurlencode('TinyUrls billing help') }}"><x-sticker icon="credit-card" tone="mint"/><h3>Payments</h3><p>Include your receipt or payment ID.</p></a>
     </div>
-</section>
-<section class="ui-overlap">
-    <div class="container">
-        <div class="row g-4">
-            @foreach([
-                ['icon' => 'fa-link', 'title' => 'Links & account', 'body' => 'Tell us which link or account needs attention and what you expected to happen.', 'subject' => 'TinyUrls account or link help'],
-                ['icon' => 'fa-credit-card', 'title' => 'Billing & subscriptions', 'body' => 'Include your account email and payment or receipt ID. Never send full card details.', 'subject' => 'TinyUrls billing help'],
-                ['icon' => 'fa-shield-halved', 'title' => 'Report an unsafe link', 'body' => 'Send the short URL and why it concerns you. Avoid opening a destination you do not trust.', 'subject' => 'TinyUrls unsafe link report'],
-            ] as $topic)
-                <div class="col-md-4">
-                    <article class="ui-card">
-                        <span class="ui-icon"><i class="fas {{ $topic['icon'] }}" aria-hidden="true"></i></span>
-                        <h2>{{ $topic['title'] }}</h2>
-                        <p>{{ $topic['body'] }}</p>
-                        <a href="mailto:{{ config('brand.support_email') }}?subject={{ rawurlencode($topic['subject']) }}">Email us <i class="fas fa-arrow-up-right-from-square ms-1" aria-hidden="true"></i></a>
-                    </article>
-                </div>
-            @endforeach
-        </div>
-    </div>
-</section>
-<section class="ui-section ui-section-white">
-    <div class="container">
-        <div class="row g-5">
-            <div class="col-lg-5">
-                <p class="ui-eyebrow">Direct support</p>
-                <address class="ui-muted"><strong>{{ config('brand.company') }}</strong><br>{{ config('brand.street') }}, {{ config('brand.city') }}<br>{{ config('brand.region') }}, India</address>
-                <h2>A useful message gets<br>you useful help.</h2>
-                <p class="ui-muted mt-3">Include the short URL, your account email, and any error message. A brief description of the steps you tried helps us investigate.</p>
-                <div class="ui-notice mt-4">
-                    <strong>{{ config('brand.support_email') }}</strong><br>
-                    Support is handled by email. We cannot promise an immediate response, but each request helps us understand what needs attention.
-                </div>
-                <p class="small ui-muted mt-3">Please never include your password, API key, or full card number.</p>
-                <a href="mailto:{{ config('brand.support_email') }}" class="ui-btn ui-btn-primary mt-2"><i class="fas fa-envelope" aria-hidden="true"></i> Open your email app</a>
-            </div>
-            <div class="col-lg-7">
-                <p class="ui-eyebrow">A quick answer might help</p>
-                <details class="ui-faq" open><summary>Can I edit or delete a short link?</summary><p>You can delete links owned by your account from the dashboard. Pro can also change destinations, set passwords, and add expiry dates. Guest links are not automatically assigned to a new account.</p></details>
-                <details class="ui-faq"><summary>How do I cancel my subscription?</summary><p>Sign in, open <a href="{{ route('billing.manage') }}">Billing &amp; plan</a>, and use the billing portal to cancel renewal. Paid access continues until the end of the confirmed paid period. For payment questions, <a href="{{ route('refunds') }}">read our refund information</a> or email us.</p></details>
-                <details class="ui-faq"><summary>I paid but my account still shows Free.</summary><p>Payment confirmation can take a moment. Refresh your billing page. If the charge completed and the plan is still missing, send your receipt or payment ID and account email. Do not submit another payment while we check.</p></details>
-                <details class="ui-faq"><summary>Is there an API?</summary><p>Pro includes API access and 1,000 API link creations per month. You can create and revoke your keys from your account. Keep keys private and revoke any key you suspect was exposed.</p></details>
-                <details class="ui-faq"><summary>How do I make a privacy request?</summary><p>Email us from the address associated with your account. Describe the data or account involved and the request you want us to review. See our <a href="{{ route('privacy') }}">privacy policy</a> for details about the data we process.</p></details>
-            </div>
-        </div>
-    </div>
-</section>
+</x-room>
+<x-ask :items="$questions" title="Quick answers" who="qr">Not covered here?</x-ask>
 @endsection

@@ -14,4 +14,4 @@ Changes deployed:
 
 Validation: 135 tests passed, 1,646 assertions, including inclusive date boundaries, invalid dates, rolling windows, zero activity, bounded aggregation and ownership. Browser verified date edits select Custom Date and reload the matching chart. Live Last 7 Days and custom 28 September–1 October graphs changed to the selected ranges. Production PHP syntax checks passed; compiled views cleared.
 
-Private rollback backup: `/home/u481666576/.codex-deploy/tinyurls-mail/date-filter-before-20261003.tar.gz`. Two new files absent before deployment: `app/Support/LinkCreationChart.php` and `public/js/dashboard-date-filter.js`. No database/configuration/account changes.
+Private rollback backup: `/home/<hosting-user>/.codex-deploy/tinyurls-mail/date-filter-before-20261003.tar.gz`. Two new files absent before deployment: `app/Support/LinkCreationChart.php` and `public/js/dashboard-date-filter.js`. No database/configuration/account changes.

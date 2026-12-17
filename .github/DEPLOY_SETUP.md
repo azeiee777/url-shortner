@@ -1,6 +1,6 @@
 # Hostinger Auto-Deploy Setup
 
-Every push to `master` deploys automatically. Follow these steps once.
+Pushes to `master` run tests only. Deployment is a manual workflow run; see docs/LAUNCH.md.
 
 ---
 
@@ -33,7 +33,7 @@ Go to your repo → **Settings → Secrets and variables → Actions → New rep
 | `SSH_HOST`          | Your server IP or hostname (e.g. `123.456.789.0`) |
 | `SSH_USER`          | Your SSH username (shown in hPanel SSH Access) |
 | `SSH_PRIVATE_KEY`   | Full contents of `~/.ssh/hostinger_deploy` (the private key) |
-| `SSH_PORT`          | `22` (Hostinger VPS) or `65002` (some shared plans) |
+| `SSH_PORT`          | `22` (Hostinger VPS) or `<ssh-port>` (some shared plans) |
 | `DEPLOY_PATH`       | Absolute path to your Laravel root on the server<br>(e.g. `/home/username/domains/tinyurls.in/public_html`) |
 
 ---

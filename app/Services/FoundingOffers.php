@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\BillingCheckout;
 use App\Models\Subscription;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use RuntimeException;
@@ -31,12 +32,15 @@ class FoundingOffers
             ->whereNull('provider_subscription_id')->whereNotNull('checkout_url')
             ->where('created_at', '>', now()->subHours(self::SESSION_HOLD_HOURS))->count();
         $remaining = max(0, (int) $offer->capacity - $purchased);
+        $endsAt = !empty($offer->ends_at) ? Carbon::parse($offer->ends_at) : null;
+        $ended = $endsAt !== null && $endsAt->isPast();
 
         return [
             'known' => true, 'capacity' => (int) $offer->capacity,
             'purchased' => $purchased, 'remaining' => $remaining,
-            'in_progress' => $inProgress, 'sold_out' => $remaining === 0,
-            'checkout_available' => $purchased + $inProgress < (int) $offer->capacity,
+            'in_progress' => $inProgress, 'sold_out' => $remaining === 0 || $ended,
+            'checkout_available' => !$ended && $purchased + $inProgress < (int) $offer->capacity,
+            'ends_at' => $endsAt,
         ];
     }
 
@@ -51,7 +55,7 @@ class FoundingOffers
 
         $status = $this->status($interval);
         if ($status['sold_out']) {
-            throw new RuntimeException('The founding offer is fully claimed. Pricing will be revised after these slots are filled.');
+            throw new RuntimeException('The founding offer is closed. Pricing will be revised after these slots are filled.');
         }
         if (!$status['checkout_available']) {
             throw new RuntimeException('All remaining founding spots are currently held in active checkouts. Please try again later.');

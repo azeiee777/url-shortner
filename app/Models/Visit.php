@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Pii;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -15,6 +16,11 @@ class Visit extends Model
     // Define the columns that are mass assignable
     protected $fillable = ['ip_address'];
 
-    // Optional: If you don't want the 'created_at' and 'updated_at' timestamps to be handled automatically, you can disable it
-    public $timestamps = true;
+    /** Counts a first visit without keeping the address itself: only its keyed hash is stored. */
+    public static function remember(?string $ip): void
+    {
+        if ($index = Pii::ip($ip)) {
+            static::firstOrCreate(['ip_address' => $index]);
+        }
+    }
 }

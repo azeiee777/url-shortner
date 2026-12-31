@@ -10,6 +10,7 @@ class SecurityAlert extends Model
         'risky_link' => 'Suspicious link',
         'unsafe_destination' => 'Destination flagged unsafe',
         'visitor_report' => 'Reported by visitors',
+        'card_report' => 'Greeting card reported',
         'click_spike' => 'Sudden click spike',
         'login_attack' => 'Sign-in attack',
     ];

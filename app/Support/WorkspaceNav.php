@@ -32,6 +32,7 @@ final class WorkspaceNav
                 self::link('QR code designer', 'palette', route('tools.qr-code'), false),
                 self::link('WhatsApp QR', 'message-circle', route('tools.whatsapp-qr'), false),
                 self::link('UTM builder', 'tag', route('tools.utm-builder'), false),
+                self::link('Greeting cards', 'gift', route('cards.index'), false),
             ],
             'Account' => [
                 self::link('Plan and billing', 'credit-card', route('billing.manage'), request()->routeIs('billing.*')),
@@ -57,6 +58,7 @@ final class WorkspaceNav
             'Manage' => [
                 self::link('Users', 'users', route('admin.users'), request()->routeIs('admin.users*', 'admin.user.*', 'admin.analytics.user')),
                 self::link('Links', 'link', route('admin.links'), request()->routeIs('admin.links', 'admin.link.*')),
+                self::link('Greeting cards', 'mail', route('admin.cards'), request()->routeIs('admin.cards*')),
                 self::link('Launch offer', 'gift', route('admin.offers'), request()->routeIs('admin.offers*')),
                 self::link('Google Ads', 'megaphone', route('admin.ads'), request()->routeIs('admin.ads*')),
                 self::link('Deleted records', 'trash-2', route('admin.deleted-records'), request()->routeIs('admin.deleted-records*')),

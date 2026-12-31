@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\AdsController;
 use App\Http\Controllers\Admin\DeletedRecordsController;
+use App\Http\Controllers\Admin\GreetingCardsController;
 use App\Http\Controllers\Admin\GrowthController;
 use App\Http\Controllers\Admin\LinkAnalyticsController;
 use App\Http\Controllers\Admin\OffersController;
@@ -18,6 +19,7 @@ use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\CelebrationController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GreetingCardController;
 use App\Http\Controllers\LinkController;
 use App\Http\Controllers\LinkReportController;
 use App\Http\Controllers\OnboardingController;
@@ -112,6 +114,25 @@ Route::prefix('celebration')->name('celebration.')->group(function () {
     Route::delete('/{slug}', [CelebrationController::class, 'destroy'])->middleware(['auth', 'account.verified'])->name('destroy');
 });
 
+// Greeting cards. Writing one needs no account; whoever made a card is recognised by account or browser session.
+Route::prefix('cards')->name('cards.')->controller(GreetingCardController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::post('/', 'store')->middleware('throttle:cards')->name('store');
+    Route::where(['slug' => '[A-Za-z0-9]{10}'])->group(function () {
+        Route::get('/{slug}', 'show')->middleware('throttle:card-view')->name('show');
+        Route::put('/{slug}', 'update')->middleware('throttle:cards')->name('update');
+        Route::delete('/{slug}', 'destroy')->name('destroy');
+        Route::get('/{slug}/share', 'share')->name('share');
+        Route::get('/{slug}/edit', 'edit')->name('edit');
+        Route::post('/{slug}/copy', 'copy')->middleware('throttle:cards')->name('copy');
+        Route::get('/{slug}/cover.jpg', 'cover')->middleware('throttle:card-view')->name('cover');
+        Route::get('/{slug}/{kind}', 'media')->whereIn('kind', ['photo', 'voice'])->middleware('throttle:card-view')->name('media');
+        Route::post('/{slug}/opened', 'opened')->middleware('throttle:card-view')->name('opened');
+        Route::post('/{slug}/reply', 'reply')->middleware('throttle:cards')->name('reply');
+        Route::post('/{slug}/report', 'report')->middleware('throttle:report')->name('report');
+    });
+});
+
 Route::prefix('tools')->name('tools.')->group(function () {
     Route::view('/', 'tools.index')->name('index');
     Route::view('/whatsapp-qr-code', 'tools.whatsapp-qr')->name('whatsapp-qr');
@@ -145,6 +166,8 @@ Route::prefix('admin')->middleware(['auth', 'account.verified', 'admin'])->name(
     Route::get('/alerts', [SecurityAlertsController::class, 'index'])->name('alerts');
     Route::post('/alerts/{alert}/resolve', [SecurityAlertsController::class, 'resolve'])->name('alerts.resolve');
     Route::put('/alerts/notifications', [SecurityAlertsController::class, 'notifications'])->name('alerts.notifications');
+    Route::get('/cards', [GreetingCardsController::class, 'index'])->name('cards');
+    Route::post('/cards/{id}/block', [GreetingCardsController::class, 'block'])->whereNumber('id')->name('cards.block');
     Route::get('/ads', [AdsController::class, 'index'])->name('ads');
     Route::put('/ads', [AdsController::class, 'update'])->name('ads.update');
     Route::get('/offers', [OffersController::class, 'index'])->name('offers');

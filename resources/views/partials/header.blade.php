@@ -4,6 +4,7 @@
         ['tools.whatsapp-qr', 'message-circle', 'mint', 'WhatsApp link and QR', 'Open a chat with one scan'],
         ['tools.utm-builder', 'tag', 'marigold', 'UTM builder', 'Tag campaign links correctly'],
         ['tools.campaign-links', 'megaphone', 'coral', 'Campaign links', 'One link for every placement'],
+        ['cards.index', 'gift', 'coral', 'Greeting cards', 'Music, fireworks and their name'],
         ['celebration.index', 'party-popper', 'iris', 'Celebration pages', 'Share a result or milestone'],
     ];
 @endphp
@@ -14,7 +15,7 @@
             <button type="button" class="nav-menu-toggle" aria-expanded="false" aria-controls="site-menu" data-menu-toggle><x-icon name="menu"/> Menu</button>
             <div class="nav-links">
                 <button type="button" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>Tools <x-icon name="chevron-down"/></button>
-                @foreach(['guides.index' => 'Guides', 'pricing' => 'Pricing', 'about' => 'About'] as $route => $label)
+                @foreach(['cards.index' => 'Cards', 'guides.index' => 'Guides', 'pricing' => 'Pricing', 'about' => 'About'] as $route => $label)
                     <a href="{{ route($route) }}" @if(request()->routeIs($route, str_replace('.index', '.*', $route))) aria-current="page" @endif>{{ $label }}</a>
                 @endforeach
             </div>

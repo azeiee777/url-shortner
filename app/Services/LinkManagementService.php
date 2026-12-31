@@ -19,7 +19,7 @@ class LinkManagementService
     public const MAX_URL = 2048;
 
     // These paths belong to the application, so an alias here could never resolve.
-    public const RESERVED_ALIASES = ['about', 'account', 'admin', 'ads', 'api', 'billing', 'celebration', 'contact', 'dashboard', 'email', 'forgot-password', 'guides', 'help', 'legal', 'login', 'logout', 'preview', 'pricing', 'privacy-policy', 'public', 'register', 'report', 'reset-password', 'robots', 'server', 'session', 'shorten', 'sitemap', 'start', 'terms', 'terms-of-service', 'refund-policy', 'tools', 'storage', 'up'];
+    public const RESERVED_ALIASES = ['about', 'account', 'admin', 'ads', 'api', 'billing', 'cards', 'celebration', 'contact', 'dashboard', 'email', 'forgot-password', 'guides', 'help', 'legal', 'login', 'logout', 'preview', 'pricing', 'privacy-policy', 'public', 'register', 'report', 'reset-password', 'robots', 'server', 'session', 'shorten', 'sitemap', 'start', 'terms', 'terms-of-service', 'refund-policy', 'tools', 'storage', 'up'];
 
     /** @param array $system Values decided by the application, never by the request. */
     public function create(array $input, ?User $user = null, bool $advanced = false, array $system = []): Link

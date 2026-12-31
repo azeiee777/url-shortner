@@ -1,6 +1,6 @@
 @php
     $columns = [
-        'Free tools' => ['home' => 'URL shortener', 'tools.qr-code' => 'QR code generator', 'tools.whatsapp-qr' => 'WhatsApp link and QR', 'tools.utm-builder' => 'UTM builder', 'tools.campaign-links' => 'Campaign links', 'celebration.index' => 'Celebration pages'],
+        'Free tools' => ['home' => 'URL shortener', 'tools.qr-code' => 'QR code generator', 'tools.whatsapp-qr' => 'WhatsApp link and QR', 'tools.utm-builder' => 'UTM builder', 'tools.campaign-links' => 'Campaign links', 'cards.index' => 'Greeting cards', 'celebration.index' => 'Celebration pages'],
         'Company' => ['about' => 'About TinyUrls', 'pricing' => 'Plans and pricing', 'contact' => 'Contact and support', 'report' => 'Report a link'],
         'Legal' => ['privacy' => 'Privacy policy', 'terms' => 'Terms of service', 'refunds' => 'Cancellations and refunds'],
     ];

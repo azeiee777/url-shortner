@@ -5,7 +5,7 @@
 @section('content')
 <section class="panel">
     <div class="panel-head"><form method="GET" class="toolbar grow" role="search">
-        <label class="sr-only" for="deleted-type">Record type</label><select class="input" id="deleted-type" name="type" data-autosubmit>@foreach($counts as $name => $count)<option value="{{ $name }}" @selected($type === $name)>{{ ['users' => 'Users', 'links' => 'Links', 'qr_codes' => 'QR codes', 'unsafe_urls' => 'Blocked URLs', 'celebrations' => 'Celebrations'][$name] }} ({{ number_format($count) }})</option>@endforeach</select>
+        <label class="sr-only" for="deleted-type">Record type</label><select class="input" id="deleted-type" name="type" data-autosubmit>@foreach($counts as $name => $count)<option value="{{ $name }}" @selected($type === $name)>{{ ['users' => 'Users', 'links' => 'Links', 'qr_codes' => 'QR codes', 'unsafe_urls' => 'Blocked URLs', 'celebrations' => 'Celebrations', 'greeting_cards' => 'Greeting cards'][$name] }} ({{ number_format($count) }})</option>@endforeach</select>
         <div class="search"><x-icon name="search"/><input class="input" type="search" name="q" value="{{ request('q') }}" placeholder="Search deleted records" aria-label="Search deleted records" maxlength="200"></div>
     </form></div>
     <div class="table-wrap"><table class="table cards"><thead><tr><th scope="col">Record</th><th scope="col">Deleted, UTC</th><th scope="col">History</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>
@@ -14,6 +14,7 @@
             <td data-label="Record" class="break" style="max-width:420px">
                 @if($type === 'users')<strong>{{ $record->name }}</strong><span class="sub">{{ $record->email }}</span>
                 @elseif($type === 'celebrations')<strong>{{ $record->name }}</strong><span class="sub">/celebration/{{ $record->slug }}</span>
+                @elseif($type === 'greeting_cards')<strong>For {{ $record->to_name }}</strong><span class="sub">/cards/{{ $record->slug }}</span>
                 @else @if($type === 'links')<strong class="mono">/{{ $record->shortened_url }}</strong>@endif<span class="sub">{{ $record->url }}</span>@endif
             </td>
             <td data-label="Deleted" class="faint num">{{ $record->deleted_at->utc()->format('d M Y, H:i') }}</td>

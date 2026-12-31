@@ -95,6 +95,10 @@ class RouteServiceProvider extends ServiceProvider
                 });
         });
 
+        // Greeting cards. Phones on one mobile network share an address, so the address limits are generous.
+        RateLimiter::for('cards', fn (Request $request) => [Limit::perMinute(20)->by('cards:' . ($request->user()?->id ?: $request->session()->getId())), Limit::perMinute(120)->by('cards-ip:' . $request->ip())]);
+        RateLimiter::for('card-view', fn (Request $request) => Limit::perMinute(900)->by('card-view:' . $request->ip()));
+
         // QR code generation: 15 per minute per user/IP
         RateLimiter::for('qr-code', function (Request $request) {
             return Limit::perMinute(15)->by(optional($request->user())->id ?: $request->ip());

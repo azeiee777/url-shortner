@@ -5,7 +5,7 @@ namespace App\Support;
 class Seo
 {
     public const PUBLIC_ROUTES = ['home', 'about', 'contact', 'pricing', 'privacy', 'terms', 'refunds', 'report', 'tools.index', 'tools.qr-code',
-        'tools.whatsapp-qr', 'tools.campaign-links', 'tools.utm-builder', 'celebration.index', 'guides.index', 'guides.show'];
+        'tools.whatsapp-qr', 'tools.campaign-links', 'tools.utm-builder', 'celebration.index', 'cards.index', 'guides.index', 'guides.show'];
 
     public static function publicPage(): bool
     {

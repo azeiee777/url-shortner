@@ -74,6 +74,12 @@
     </ul></div>
 </section>
 
+@php($newYear = \App\Services\GreetingCards::newYear())
+<section class="home-cards" aria-labelledby="home-cards-title">
+    <picture><source media="(max-width: 700px)" srcset="{{ \App\Support\Asset::url('images/cards/home-tall.jpg') }}"><img src="{{ \App\Support\Asset::url('images/cards/home.jpg') }}" alt="Fireworks over a city at night, with the name Priya written in golden lights" width="1600" height="800" loading="lazy"></picture>
+    <div class="container"><h2 id="home-cards-title">Send a New Year {{ $newYear }} card that says their name</h2><p>Fireworks that spell it out, music, your words and your voice. Free, and ready for WhatsApp in a minute.</p><a class="btn lg" href="{{ route('cards.index') }}">Make a card <x-icon name="arrow-right"/></a></div>
+</section>
+
 @if($totals['links'] >= 100)
 <dl class="totals">
     <div><dt>links made with TinyUrls</dt><dd>{{ number_format($totals['links']) }}</dd></div>

@@ -8,7 +8,7 @@ class Advertising
     /** Page groups an administrator can switch individually. Everything else never shows ads. */
     public const GROUPS = [
         'home' => ['label' => 'Homepage', 'routes' => ['home'], 'default' => false],
-        'tools' => ['label' => 'Free tools and celebration pages', 'routes' => ['tools.*', 'celebration.index'], 'default' => true],
+        'tools' => ['label' => 'Free tools and celebration pages', 'routes' => ['tools.*', 'celebration.index', 'cards.index'], 'default' => true],
         'guides' => ['label' => 'Guides', 'routes' => ['guides.*'], 'default' => true],
         'workspace' => ['label' => 'Free users’ workspace', 'routes' => ['dashboard', 'dashboard.analytics', 'dashboard.link.analytics'], 'default' => true],
     ];

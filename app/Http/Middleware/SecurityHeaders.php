@@ -42,7 +42,7 @@ class SecurityHeaders
         if ($request->is('forgot-password', 'reset-password*')) {
             $response->headers->set('Referrer-Policy', 'no-referrer');
         }
-        $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+        $response->headers->set('Permissions-Policy', 'camera=(), microphone=' . ($request->routeIs('cards.index', 'cards.edit') ? '(self)' : '()') . ', geolocation=(), payment=(), usb=()');
 
         // HSTS only in production
         if (config('app.env') === 'production') {

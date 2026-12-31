@@ -3,6 +3,9 @@
     $seoDescription = trim(strip_tags(html_entity_decode($__env->yieldContent('meta_description', 'Free URL shortener with custom links, QR codes and click analytics. Every link shows where it leads before it opens.'), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
     $seoCanonical = \App\Support\Seo::canonical();
     $seoBase = \App\Support\Seo::baseUrl();
+    $seoImage = trim($__env->yieldContent('social_image')) ?: $seoBase . '/images/tinyurls-social.png';
+    $seoImageAlt = trim(html_entity_decode($__env->yieldContent('social_image_alt'), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?: 'TinyUrls: free short links and QR codes';
+    $seoUrl = trim($__env->yieldContent('social_url')) ?: (\App\Support\Seo::publicPage() ? $seoCanonical : $seoBase . '/');
 @endphp
 <title>{{ $seoTitle }}</title>
 <meta name="description" content="{{ $seoDescription }}">
@@ -13,18 +16,18 @@
 <meta property="og:type" content="{{ request()->routeIs('guides.show') ? 'article' : 'website' }}">
 <meta property="og:title" content="{{ $seoTitle }}">
 <meta property="og:description" content="{{ $seoDescription }}">
-<meta property="og:url" content="{{ \App\Support\Seo::publicPage() ? $seoCanonical : $seoBase . '/' }}">
+<meta property="og:url" content="{{ $seoUrl }}">
 <meta property="og:site_name" content="{{ config('brand.product') }}">
 <meta property="og:locale" content="en_IN">
-<meta property="og:image" content="{{ $seoBase }}/images/tinyurls-social.png">
+<meta property="og:image" content="{{ $seoImage }}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="TinyUrls: free short links and QR codes">
+<meta property="og:image:alt" content="{{ $seoImageAlt }}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ $seoTitle }}">
 <meta name="twitter:description" content="{{ $seoDescription }}">
-<meta name="twitter:image" content="{{ $seoBase }}/images/tinyurls-social.png">
-<meta name="twitter:image:alt" content="TinyUrls: free short links and QR codes">
+<meta name="twitter:image" content="{{ $seoImage }}">
+<meta name="twitter:image:alt" content="{{ $seoImageAlt }}">
 <link rel="icon" type="image/svg+xml" href="{{ asset('images/tinyurls-mark.svg') }}">
 <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/apple-touch-icon.png') }}">
 <meta name="theme-color" content="#f7f7f9">

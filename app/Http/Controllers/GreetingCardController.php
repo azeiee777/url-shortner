@@ -5,13 +5,16 @@ namespace App\Http\Controllers;
 use App\Models\GreetingCard;
 use App\Models\GreetingCardReply;
 use App\Rules\PlainWords;
+use App\Services\CardAlerts;
 use App\Services\GreetingCards;
 use App\Services\SecurityAlerts;
 use App\Support\CardCover;
 use App\Support\Pii;
 use App\Support\ToolAccess;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\Rule;
 
 class GreetingCardController extends Controller
@@ -24,6 +27,8 @@ class GreetingCardController extends Controller
 
     public function index(Request $request)
     {
+        $this->cards->refresh($request);
+
         return view('cards.index', ['card' => null, 'mine' => $this->cards->mine($request), 'year' => GreetingCards::newYear()]);
     }
 
@@ -55,7 +60,68 @@ class GreetingCardController extends Controller
     /** What the sender sees after making a card: ways to send it, whether it was opened, and replies. */
     public function share(Request $request, string $slug)
     {
-        return view('cards.share', ['card' => $this->owned($request, $slug)->load('replies')]);
+        $card = $this->owned($request, $slug)->load('replies');
+        $this->cards->refresh($request);
+        $fresh = $this->seen($card);
+
+        return view('cards.share', ['card' => $card, 'fresh' => $fresh, 'alerts' => CardAlerts::address($card)]);
+    }
+
+    /** Asked for by the sender's page every few seconds, so a reaction shows up while they watch. */
+    public function activity(Request $request, string $slug)
+    {
+        $card = $this->owned($request, $slug)->load('replies');
+        $fresh = $this->seen($card);
+
+        Cache::put(CardAlerts::watching($card), true, 40);
+
+        return response()->json(['opens' => $card->opens, 'fresh' => $fresh, 'html' => view('cards.answers-list', ['card' => $card])->render()])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function alerts(Request $request, string $slug)
+    {
+        $card = $this->owned($request, $slug);
+        $data = $request->validate(['email' => ['nullable', 'string', 'email:rfc', 'max:190']], ['email.email' => 'That email address does not look right.']);
+        $email = $data['email'] ?? null;
+        $this->quietly($card, ['alert_email' => $email === $card->user?->email ? null : $email, 'alerts_off' => !$email]);
+
+        return $request->expectsJson() ? response()->json(['email' => CardAlerts::address($card)]) : back()->with('success', $email ? 'Done. We will email you when someone answers.' : 'Emails about this card are off.');
+    }
+
+    /** Opened from an alert email, on any device and without signing in: the answers and nothing else. */
+    public function answers(string $slug)
+    {
+        $card = GreetingCard::live()->where('slug', $slug)->with('replies')->first();
+        if (!$card) {
+            return response()->view('cards.gone', [], 404);
+        }
+        $this->seen($card);
+
+        return view('cards.answers', ['card' => $card, 'on' => CardAlerts::address($card) !== null, 'stop' => URL::signedRoute('cards.quiet', $card->slug, null, false)]);
+    }
+
+    public function quiet(string $slug)
+    {
+        $this->quietly(GreetingCard::where('slug', $slug)->firstOrFail(), ['alerts_off' => true, 'alert_email' => null]);
+
+        return back()->with('success', 'Emails about this card are off.');
+    }
+
+    /** Marks the answers as read and returns how many were new. */
+    private function seen(GreetingCard $card): int
+    {
+        $fresh = $card->replies->filter(fn ($reply) => !$card->replies_seen_at || $reply->updated_at->gt($card->replies_seen_at))->count();
+        if ($fresh) {
+            $this->quietly($card, ['replies_seen_at' => $card->replies->max('updated_at')]);
+        }
+
+        return $fresh;
+    }
+
+    /** Saves without touching updated_at, which names the version of the cover picture. */
+    private function quietly(GreetingCard $card, array $changes): void
+    {
+        GreetingCard::withoutTimestamps(fn () => $card->fill($changes)->save());
     }
 
     public function copy(Request $request, string $slug)
@@ -115,7 +181,7 @@ class GreetingCardController extends Controller
         return response()->noContent();
     }
 
-    public function reply(Request $request, string $slug)
+    public function reply(Request $request, string $slug, CardAlerts $alerts)
     {
         $card = $this->openable($slug);
         $request->merge(['note' => is_string($request->input('note')) ? PlainWords::clean($request->input('note'), lines: true) ?: null : null]);
@@ -125,7 +191,13 @@ class GreetingCardController extends Controller
         ]);
         if (!$this->cards->owns($request, $card)) {
             // One reply per person; sending another replaces it.
-            GreetingCardReply::updateOrCreate(['greeting_card_id' => $card->id, 'visitor' => GreetingCards::visitor($request)], $data);
+            $who = ['greeting_card_id' => $card->id, 'visitor' => GreetingCards::visitor($request)];
+            $before = GreetingCardReply::where($who)->first();
+            // Changing the reaction alone keeps the words that were already sent.
+            $reply = GreetingCardReply::updateOrCreate($who, ['reaction' => $data['reaction'], 'note' => $data['note'] ?? $before?->note]);
+            if (!$before || ($reply->note && $reply->note !== $before->note)) {
+                $alerts->later($reply);
+            }
         }
 
         return response()->noContent();

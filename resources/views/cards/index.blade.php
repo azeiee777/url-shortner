@@ -14,7 +14,7 @@
         ['question' => 'Is it free?', 'answer' => 'Yes. Writing and sending cards is free, and no account is needed. A free account lets you add a photo and your voice, and keeps your cards for good. Cards made without one stay up for ' . $catalogue['guest_days'] . ' days.'],
         ['question' => 'Who can see my card?', 'answer' => 'Only people who have its link. Cards are kept out of search engines, the names and your message are stored encrypted, and location data is removed from photos. You can delete a card at any time.'],
         ['question' => 'Can it open exactly at midnight?', 'answer' => 'Yes. Choose “Keep it sealed until midnight” and send the link early. They see the envelope and a countdown, and nobody can read the message before then.'],
-        ['question' => 'Will I know when they open it?', 'answer' => 'Yes. Your card’s page shows whether it was opened, and any reaction or note they send back.'],
+        ['question' => 'Will I know when they open it?', 'answer' => 'Yes. Your card’s page shows it the moment they open it or react. You can also leave an email address there and we will tell you, with no account needed.'],
         ['question' => 'Can I write in Hindi or another language?', 'answer' => 'Yes. Write in any language your keyboard can type, and their name appears in lights in the same script. Ready-made New Year wishes come in ' . count($catalogue['languages']) . ' languages.'],
         ['question' => 'Where does the music come from?', 'answer' => 'We made it. “Auld Lang Syne” is a traditional melody, and the other five pieces were written for these cards, so nothing gets muted for copyright.'],
     ];
@@ -45,7 +45,7 @@
 
         <fieldset class="studio-block who"><legend>Who is it for?</legend>
             <div class="form-grid">
-                <x-field name="to_name" label="Their name" :value="$value('to_name', $prefill('to'))" placeholder="Priya, Maa, Team Sunrise" :maxlength="$catalogue['limits']['name']" autocomplete="off" hint="This is what the sky spells." required/>
+                <x-field name="to_name" label="Their name" :value="$value('to_name', $prefill('to'))" placeholder="Aziz, Maa, Team Sunrise" :maxlength="$catalogue['limits']['name']" autocomplete="off" hint="This is what the sky spells." required/>
                 <x-field name="from_name" label="Your name" :value="$value('from_name', $prefill('from'))" placeholder="Rahul" :maxlength="$catalogue['limits']['name']" autocomplete="name" required/>
             </div>
             <div class="field"><span class="label" id="occasion-label">What is it for?</span><div class="chips" role="radiogroup" aria-labelledby="occasion-label">@foreach($catalogue['occasions'] as $key => $item)<label><input type="radio" name="occasion" value="{{ $key }}" @checked($occasion === $key)><span>{{ $item['name'] }}</span></label>@endforeach</div></div>
@@ -63,6 +63,10 @@
 
         <fieldset class="studio-block scenes"><legend>Where does it happen?</legend>
             <div class="scene-grid">@foreach($catalogue['scenes'] as $key => $item)<label style="--c:{{ $item['colour'] }}"><input type="radio" name="scene" value="{{ $key }}" data-song="{{ $item['music'] }}" @checked($scene === $key)><span><img src="{{ \App\Support\Asset::url("images/cards/$key-tall.jpg") }}" alt="" width="360" height="480" loading="lazy"><b>{{ $item['name'] }}</b><small>{{ $item['copy'] }}</small></span></label>@endforeach</div>
+            <div class="field"><span class="label" id="colour-label">Colours for the envelope, the card and their name</span><div class="swatches" role="radiogroup" aria-labelledby="colour-label">
+                <label><input type="radio" name="colour" value="match" @checked($value('colour', 'match') === 'match')><span><i data-own-colours style="--e:{{ $catalogue['scenes'][$scene]['look']['env'] }};--p:{{ $catalogue['scenes'][$scene]['look']['paper'] }};--w:{{ $catalogue['scenes'][$scene]['look']['wax'] }}"></i>Match the scene</span></label>
+                @foreach($catalogue['colours'] as $key => $item)<label><input type="radio" name="colour" value="{{ $key }}" @checked($value('colour', 'match') === $key)><span><i style="--e:{{ $item['env'] }};--p:{{ $item['paper'] }};--w:{{ $item['wax'] }}"></i>{{ $item['title'] }}</span></label>@endforeach
+            </div></div>
         </fieldset>
 
         <fieldset class="studio-block songs"><legend>What is playing?</legend>
@@ -98,15 +102,15 @@
 </div></section>
 
 @if($mine->isNotEmpty())
-<x-room tone="white" class="snug" title="Cards you made"><div class="my-cards">@foreach($mine as $made)<a href="{{ route('cards.share', $made->slug) }}"><img src="{{ \App\Support\Asset::url("images/cards/{$made->scene}-tall.jpg") }}" alt="" width="90" height="120" loading="lazy"><span><b>{{ $made->to_name }}</b><small>{{ $made->sealed() ? 'Sealed until ' . $made->opens_at->timezone('Asia/Kolkata')->format('j M, g:i a') . ' IST' : ($made->opens ? 'Opened' : 'Not opened yet') }}{{ $made->replies_count ? ', ' . $made->replies_count . ' ' . \Illuminate\Support\Str::plural('reply', $made->replies_count) : '' }}</small></span><x-icon name="arrow-right"/></a>@endforeach</div></x-room>
+<div id="yours"></div><x-room tone="white" class="snug" title="Cards you made"><div class="my-cards">@foreach($mine as $made)<a href="{{ route('cards.share', $made->slug) }}"><img src="{{ \App\Support\Asset::url("images/cards/{$made->scene}-tall.jpg") }}" alt="" width="90" height="120" loading="lazy"><span><b>{{ $made->to_name }}</b><small>{{ $made->sealed() ? 'Sealed until ' . $made->opens_at->timezone('Asia/Kolkata')->format('j M, g:i a') . ' IST' : ($made->opens ? 'Opened' : 'Not opened yet') }}{{ $made->replies_count ? ', ' . $made->replies_count . ' ' . \Illuminate\Support\Str::plural('reply', $made->replies_count) : '' }}@if($made->fresh_count) <em class="nav-news">{{ $made->fresh_count }} new</em>@endif</small></span><x-icon name="arrow-right"/></a>@endforeach</div></x-room>
 @endif
 
 @unless($editing)
 <x-room tone="ink" class="story" title="What happens when they tap" lead="Around thirty seconds they will want to show someone.">
     <ol class="story-row">
-        <li><img src="{{ \App\Support\Asset::url('images/cards/story-1.jpg') }}" alt="A sealed envelope with a wax seal and the name Priya above it" width="360" height="640" loading="lazy"><b>An envelope with their name</b><span>Sealed in wax with your initial.</span></li>
+        <li><img src="{{ \App\Support\Asset::url('images/cards/story-1.jpg') }}" alt="A sealed envelope with a wax seal and the name Aziz above it" width="360" height="640" loading="lazy"><b>An envelope with their name</b><span>Sealed in wax with your initial.</span></li>
         <li><img src="{{ \App\Support\Asset::url('images/cards/story-2.jpg') }}" alt="A large number three over a city skyline" width="360" height="640" loading="lazy"><b>Three, two, one</b><span>The music builds to midnight.</span></li>
-        <li><img src="{{ \App\Support\Asset::url('images/cards/story-3.jpg') }}" alt="Golden lights spelling Priya among fireworks" width="360" height="640" loading="lazy"><b>The sky says their name</b><span>They can tap to set off more.</span></li>
+        <li><img src="{{ \App\Support\Asset::url('images/cards/story-3.jpg') }}" alt="Golden lights spelling Aziz among fireworks" width="360" height="640" loading="lazy"><b>The sky says their name</b><span>They can tap to set off more.</span></li>
         <li><img src="{{ \App\Support\Asset::url('images/cards/story-4.jpg') }}" alt="An open letter under the fireworks" width="360" height="640" loading="lazy"><b>Then your letter opens</b><span>With your photo and your voice.</span></li>
     </ol>
 </x-room>
@@ -116,7 +120,7 @@
 
 <dialog class="card-stage" id="card-preview" aria-label="Card preview"><x-card-player preview/></dialog>
 <script type="application/json" id="card-music">{!! json_encode(\App\Services\GreetingCards::tracks(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR) !!}</script>
-<script type="application/json" id="studio-data">{!! json_encode(['year' => $year, 'languages' => $catalogue['languages'], 'occasions' => $catalogue['occasions'], 'editing' => $editing, 'replyTo' => $prefill('to') !== '', 'photo' => $card?->toPlayer()['photo'], 'voice' => $card?->toPlayer()['voice'], 'voiceSeconds' => $card?->voice_seconds, 'opensAt' => $card?->opens_at?->toIso8601String()], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_THROW_ON_ERROR) !!}</script>
+<script type="application/json" id="studio-data">{!! json_encode(['looks' => array_map(fn ($item) => $item['look'], $catalogue['scenes']), 'day' => array_filter(array_map(fn ($item) => $item['day'] ?? false, $catalogue['scenes'])), 'colours' => $catalogue['colours'], 'year' => $year, 'languages' => $catalogue['languages'], 'occasions' => $catalogue['occasions'], 'editing' => $editing, 'replyTo' => $prefill('to') !== '', 'photo' => $card?->toPlayer()['photo'], 'voice' => $card?->toPlayer()['voice'], 'voiceSeconds' => $card?->voice_seconds, 'opensAt' => $card?->opens_at?->toIso8601String()], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_THROW_ON_ERROR) !!}</script>
 @endsection
 @section('scripts')@foreach(['scenes', 'sound', 'player', 'studio'] as $script)<script nonce="{{ app(\App\Support\Csp::class)->nonce() }}" src="{{ \App\Support\Asset::url("js/cards-$script.js") }}" defer></script>
 @endforeach @endsection

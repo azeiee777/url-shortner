@@ -20,7 +20,7 @@
                 @case('tools.whatsapp-qr')<span>Hi, is the blue one in stock in M?</span><span>Yes! Shall I keep one for you?</span>@break
                 @case('tools.utm-builder')@foreach(['source' => 'instagram', 'medium' => 'social', 'campaign' => 'diwali'] as $tag => $value)<span><b>utm_{{ $tag }}</b>={{ $value }}</span>@endforeach @break
                 @case('tools.campaign-links')@foreach(['/diwali-story' => '86%', '/diwali-poster' => '41%'] as $name => $width)<span style="--w:{{ $width }}">{{ $name }}<i></i></span>@endforeach @break
-                @case('celebration.index')<b>94%</b><small>Congratulations, Priya</small>@break
+                @case('celebration.index')<b>94%</b><small>Congratulations, Aziz</small>@break
             @endswitch
         </div>
     </a>

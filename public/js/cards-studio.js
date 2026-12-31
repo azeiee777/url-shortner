@@ -8,7 +8,7 @@
     /* Hero: whatever name is typed appears in the sky. */
     const hero = $('[data-hero]');
     if (hero) {
-        const stage = new Stage($('canvas', hero), 'midnight'), input = $('#hero-name'), names = ['Priya', 'माँ', data.year, 'Rahul', 'Papa', 'আম্মু', 'Best friend']; let turn = 0, timer = 0;
+        const stage = new Stage($('canvas', hero), 'midnight'), input = $('#hero-name'), names = ['Aziz', 'माँ', data.year, 'Rahul', 'Papa', 'আম্মু', 'Best friend']; let turn = 0, timer = 0;
         const show = () => { clearTimeout(timer); const own = input.value.trim(); stage.clear(); stage.write(own || names[turn++ % names.length], { hold: own ? 0 : 3.4, top: innerWidth < 700 ? .13 : .1, tall: innerWidth < 700 ? .2 : .26, from: [stage.w / 2, stage.h * .5] }); if (!own) timer = setTimeout(show, 4700); };
         new IntersectionObserver(([entry]) => { if (entry.isIntersecting) stage.start(); else stage.stop(); }).observe(hero);
         document.fonts.load("50px 'Rozha One'").finally(() => setTimeout(show, 500));
@@ -18,7 +18,7 @@
     }
 
     /* Drafts stay on this device, so signing up for a photo never loses the words. */
-    const DRAFT = 'tinyurls-card-draft', KEPT = ['to_name', 'from_name', 'occasion', 'headline', 'message', 'scene', 'music', 'lettering'];
+    const DRAFT = 'tinyurls-card-draft', KEPT = ['to_name', 'from_name', 'occasion', 'headline', 'message', 'scene', 'music', 'lettering', 'colour'];
     const save = () => { if (data.editing) return; try { localStorage.setItem(DRAFT, JSON.stringify({ at: Date.now(), ...Object.fromEntries(KEPT.map(name => [name, field[name].value])) })); } catch (_) { /* Storage may be blocked. */ } };
     if (!data.editing && !$('.studio-form .error:not([hidden])')) {
         try { const draft = JSON.parse(localStorage.getItem(DRAFT)); if (draft && Date.now() - draft.at < 3 * 864e5) KEPT.forEach(name => { if (draft[name] && !(data.replyTo && ['to_name', 'from_name', 'message'].includes(name))) field[name].value = draft[name]; }); } catch (_) { /* Start fresh. */ }
@@ -61,6 +61,10 @@
     $$('[data-play]').forEach(button => button.addEventListener('click', () => { const name = button.dataset.play; if (listening === name) listen(null); else { field.music.value = name; songTouched = true; save(); listen(name); } }));
     let songTouched = data.editing;
     $$('[name=music]', form).forEach(input => input.addEventListener('change', () => { songTouched = true; if (input.value === 'none') listen(null); else if (listening) listen(input.value); }));
+    /* Colours: the scene's own, or a set of their choice. */
+    const lookNow = () => { const own = data.looks[field.scene.value], set = data.colours[field.colour.value]; return set ? { ...set, name: field.scene.value in data.day ? set.day : set.name } : own; };
+    const showOwn = () => { const look = data.looks[field.scene.value], swatch = $('[data-own-colours]'); [['--e', 'env'], ['--p', 'paper'], ['--w', 'wax']].forEach(([name, key]) => swatch.style.setProperty(name, look[key])); };
+    $$('[name=scene]', form).forEach(input => input.addEventListener('change', showOwn)); showOwn();
     $$('[name=scene]', form).forEach(input => input.addEventListener('change', () => { if (!songTouched) field.music.value = input.dataset.song; save(); }));
     document.addEventListener('visibilitychange', () => { if (document.hidden && listening) listen(null); });
 
@@ -108,7 +112,7 @@
     const text = (name, spare) => field[name].value.trim() || spare;
     $('[data-preview]').addEventListener('click', () => {
         listen(null); sound.hush(); dialog.showModal(); document.documentElement.style.overflow = 'hidden'; player = player || new Player($('.gc', dialog), { tracks, onClose: () => dialog.close() });
-        player.load({ to: text('to_name', 'Priya'), from: text('from_name', 'You'), headline: text('headline', 'Happy New Year'), message: text('message', 'Your message will appear here, one word at a time.'), occasion: field.occasion.value, sky: field.occasion.value === 'new-year' ? data.year : null, scene: field.scene.value, music: field.music.value, lettering: field.lettering.value, photo: photoUrl, voice: voice ? voice.buffer : removeVoice ? null : data.voice, voiceSeconds: voice ? voice.seconds : data.voiceSeconds });
+        player.load({ to: text('to_name', 'Aziz'), from: text('from_name', 'You'), headline: text('headline', 'Happy New Year'), message: text('message', 'Your message will appear here, one word at a time.'), occasion: field.occasion.value, sky: field.occasion.value === 'new-year' ? data.year : null, scene: field.scene.value, music: field.music.value, lettering: field.lettering.value, look: lookNow(), art: $(`[name=scene][value=${field.scene.value}] + span img`).src, photo: photoUrl, voice: voice ? voice.buffer : removeVoice ? null : data.voice, voiceSeconds: voice ? voice.seconds : data.voiceSeconds });
     });
     dialog.addEventListener('close', () => { player?.close(); document.documentElement.style.overflow = ''; });
 

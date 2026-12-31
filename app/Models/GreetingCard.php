@@ -9,14 +9,17 @@ class GreetingCard extends Model
 {
     use \App\Models\Concerns\RecoverableDeletion;
 
-    protected $fillable = ['slug', 'user_id', 'occasion', 'to_name', 'from_name', 'headline', 'message', 'sky', 'scene', 'music', 'lettering',
-        'photo_path', 'voice_path', 'voice_seconds', 'opens_at', 'expires_at'];
+    protected $fillable = ['slug', 'user_id', 'occasion', 'to_name', 'from_name', 'headline', 'message', 'sky', 'scene', 'music', 'lettering', 'colour',
+        'photo_path', 'voice_path', 'voice_seconds', 'opens_at', 'expires_at', 'alert_email', 'alerts_off', 'replies_seen_at'];
 
     protected $casts = [
         'to_name' => EncryptedString::class,
         'from_name' => EncryptedString::class,
         'headline' => EncryptedString::class,
         'message' => EncryptedString::class,
+        'alert_email' => EncryptedString::class,
+        'alerts_off' => 'boolean',
+        'replies_seen_at' => 'datetime',
         'opens_at' => 'datetime',
         'expires_at' => 'datetime',
         'first_opened_at' => 'datetime',
@@ -63,12 +66,18 @@ class GreetingCard extends Model
         return route('cards.show', $this->slug);
     }
 
+    /** @return array<string, string|list<string>> The colours of the envelope, the paper and the name in the sky. */
+    public function look(): array
+    {
+        return \App\Services\GreetingCards::look((string) $this->scene, $this->colour);
+    }
+
     /** What the card player needs. Never send this for a sealed card. */
     public function toPlayer(): array
     {
         return [
             'to' => $this->to_name, 'from' => $this->from_name, 'headline' => $this->headline, 'message' => $this->message,
-            'sky' => $this->sky, 'occasion' => $this->occasion, 'scene' => $this->scene, 'music' => $this->music, 'lettering' => $this->lettering,
+            'sky' => $this->sky, 'occasion' => $this->occasion, 'scene' => $this->scene, 'music' => $this->music, 'lettering' => $this->lettering, 'look' => $this->look(), 'art' => \App\Support\Asset::url("images/cards/{$this->scene}-tall.jpg"),
             'photo' => $this->photo_path ? route('cards.media', [$this->slug, 'photo']) . '?v=' . substr(md5($this->photo_path), 0, 8) : null,
             'voice' => $this->voice_path ? route('cards.media', [$this->slug, 'voice']) . '?v=' . substr(md5($this->voice_path), 0, 8) : null,
             'voiceSeconds' => $this->voice_seconds,

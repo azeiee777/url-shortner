@@ -19,19 +19,23 @@
             this.find('voice').addEventListener('click', () => this.voice());
             this.find('close')?.addEventListener('click', () => onClose?.());
             // The sky answers every tap that is not on the letter.
-            root.addEventListener('pointerdown', event => {
+            // Release, not press: a finger that scrolls never releases on the sky.
+            root.addEventListener('pointerup', event => {
                 if (!['playing', 'letter'].includes(root.dataset.state) || event.target.closest('.gc-letter, button, a, input, dialog')) return;
                 const box = this.canvas.getBoundingClientRect(); this.stage.tap(event.clientX - box.left, event.clientY - box.top);
                 if (!this.sound.muted && this.card.scene !== 'midnight') this.sound.tone([880, 988, 1175, 1319, 1480][Math.floor(Math.random() * 5)], 1.1, .07);
             });
+            // On its own page the letter scrolls with the page, which phones do best. The preview scrolls inside its window.
+            this.page = root.hasAttribute('data-card-page');
+            (this.page ? window : this.find('scroll')).addEventListener('scroll', () => { if (this.stage) this.stage.fade = root.dataset.state === 'letter' ? Math.max(0, 1 - (this.page ? scrollY : this.find('scroll').scrollTop) / (innerHeight * .13)) : 1; }, { passive: true });
             this.visibility = () => { if (document.hidden) this.sound.rest(); else if (this.root.dataset.state !== 'closed') this.sound.wake(); };
             document.addEventListener('visibilitychange', this.visibility);
         }
         load(card) {
             this.card = card; this.canvas = this.find('sky'); const { root } = this;
-            root.className = root.className.replace(/\bscene-\S+/g, '').trim() + ' scene-' + card.scene; root.style.setProperty('--hand', FONTS[card.lettering] || FONTS.hand);
+            root.className = root.className.replace(/\bscene-\S+/g, '').trim() + ' scene-' + card.scene; Object.entries({ '--paper-c': 'paper', '--ink-c': 'ink', '--gold': 'accent', '--env': 'env', '--env-deep': 'deep', '--env-in': 'lining', '--wax': 'wax', '--wax-ink': 'stamp' }).forEach(([name, key]) => root.style.setProperty(name, card.look[key])); root.style.setProperty('--hand', FONTS[card.lettering] || FONTS.hand);
             const put = (name, text) => { const element = this.find(name); element.textContent = text; element.dir = RIGHT_TO_LEFT.test(text) ? 'rtl' : 'auto'; };
-            put('for', card.to); this.find('for').style.setProperty('--long', longest(card.to)); put('initial', [...card.from.trim()][0]?.toUpperCase() || '♥'); put('dear', card.to); put('headline', card.headline); put('from', card.from);
+            put('for', card.to); this.find('for').style.setProperty('--long', longest(card.to)); put('initial', [...card.from.trim()][0]?.toUpperCase() || '♥'); put('dear', card.to); put('headline', card.headline); put('from', card.from); put('cover-title', card.sky || card.headline); put('cover-for', `For ${card.to}`); this.find('art').src = card.art;
             const message = this.find('message'); message.replaceChildren(); message.dir = RIGHT_TO_LEFT.test(card.message) ? 'rtl' : 'auto'; let count = 0;
             card.message.split('\n').forEach((line, index) => {
                 if (index) message.append(document.createElement('br'));
@@ -40,22 +44,22 @@
             root.style.setProperty('--pace', Math.max(28, Math.min(110, 5200 / Math.max(1, count))) + 'ms'); root.style.setProperty('--words', count);
             const photo = this.find('photo'); photo.hidden = !card.photo; if (card.photo) photo.querySelector('img').src = card.photo;
             this.find('voice').hidden = !card.voice; this.find('voice-length').textContent = card.voiceSeconds ? `0:${String(Math.round(card.voiceSeconds)).padStart(2, '0')}` : '';
-            if (this.stage) this.stage.use(card.scene); else this.stage = new Stage(this.canvas, card.scene);
+            if (this.stage) this.stage.use(card.scene, card.look.name); else this.stage = new Stage(this.canvas, card.scene, { ink: card.look.name });
             this.stage.onBurst = at => this.sound.audio && !this.sound.muted && this.sound.boom(at * 1.6 - .8, root.dataset.state === 'letter' ? .1 : .26);
             this.stage.onLaunch = quick => quick && this.sound.whistle();
             this.sound.prepare(card.music).catch(() => { /* A card without its music still works. */ });
             document.fonts?.load("40px 'Rozha One'"); document.fonts?.load('20px Kalam');
             this.reset();
         }
-        reset() { this.timers.forEach(clearTimeout); this.timers = []; this.root.dataset.state = 'closed'; this.find('scroll').scrollTop = 0; this.find('line').classList.remove('on'); this.find('count').textContent = ''; this.stage.written = []; this.stage.quiet = true; this.stage.start(); this.sound.stop(.2); this.showSound(); }
+        reset() { this.timers.forEach(clearTimeout); this.timers = []; this.root.dataset.state = 'closed'; this.find('scroll').scrollTop = 0; if (this.page) scrollTo({ top: 0, behavior: 'instant' }); this.stage.fade = 1; this.find('line').classList.remove('on'); this.find('count').textContent = ''; this.stage.written = []; this.stage.quiet = true; this.stage.start(); this.sound.stop(.2); this.showSound(); }
         at(seconds, action) { this.timers.push(setTimeout(action, seconds * 1000)); }
         async open() {
             if (this.root.dataset.state !== 'closed') return;
             const { root, card, stage, sound } = this, track = this.tracks[card.music] || this.tracks.none; root.dataset.state = 'opening'; sound.unlock(); this.onOpen?.();
-            const began = performance.now(); sound.wake(); sound.crack(); setTimeout(() => sound.paper(), 260);
+            const began = performance.now(); sound.wake(); sound.crack(); navigator.vibrate?.([14, 50, 26]); setTimeout(() => sound.paper(), 420); if (!this.calm) this.spill();
             // Give the song a moment to arrive; the envelope is opening anyway.
             await Promise.race([sound.prepare(card.music).catch(() => {}), new Promise(done => setTimeout(done, 2500))]);
-            await new Promise(done => setTimeout(done, Math.max(0, (this.calm ? 300 : 1500) - (performance.now() - began))));
+            await new Promise(done => setTimeout(done, Math.max(0, (this.calm ? 300 : 2250) - (performance.now() - began))));
             if (root.dataset.state !== 'opening') return;
             root.dataset.state = 'playing'; sound.play(card.music, { since: performance.now() }).catch(() => {}); this.pulse(); this.find('skip').focus({ preventScroll: true });
             const drop = track.drop, newYear = card.occasion === 'new-year' && card.sky, line = this.find('line'), say = text => { line.classList.remove('on'); void line.offsetWidth; line.textContent = text; line.classList.add('on'); };
@@ -68,12 +72,17 @@
             if (newYear) this.at(drop + 4, () => { stage.write(card.to, { hold: 3.6, tall: .22 }); stage.climax(); });
             this.at(drop + (newYear ? 8.6 : 5), () => this.letter());
         }
+        /** Light and gold dust pour out of the envelope as it opens. */
+        spill() {
+            const box = this.find('open').getBoundingClientRect(), sky = this.canvas.getBoundingClientRect(), x = box.left - sky.left + box.width / 2, y = box.top - sky.top + box.height * .2;
+            for (let i = 0; i < 12; i++) this.at(.5 + i * .1, () => this.stage.spout(x + (Math.random() - .5) * box.width * .7, y, 13));
+        }
         letter() {
             if (this.root.dataset.state === 'letter') return;
             this.timers.forEach(clearTimeout); this.timers = []; this.root.dataset.state = 'letter'; this.stage.quiet = false; this.find('line').classList.remove('on'); this.find('count').classList.remove('on'); this.stage.clear();
             this.find('scroll').focus({ preventScroll: true });
             // Their name stays in the sky above the letter.
-            this.at(.9, () => this.stage.write(this.card.to, { hold: 0, top: .075, tall: .115 }));
+            this.at(this.calm ? .3 : 1.5, () => this.stage.write(this.card.to, { hold: 0, top: .075, tall: .115 }));
         }
         voice() {
             const button = this.find('voice'); if (this.sound.voice) { this.sound.hush(); return; }
@@ -88,11 +97,17 @@
     /* The card's own page */
     const root = document.querySelector('[data-card-page]');
     if (!root) return;
-    const { card, urls, wait } = JSON.parse(document.getElementById('card-data').textContent), token = document.querySelector('meta[name=csrf-token]').content;
-    const send = (url, body) => fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-TOKEN': token, Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+    const { card, urls, wait, ink } = JSON.parse(document.getElementById('card-data').textContent), meta = document.querySelector('meta[name=csrf-token]');
+    const post = (url, body) => fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-TOKEN': meta.content, Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+    // Cards stay open in a tab for hours. When the page has gone stale, it fetches a new token and tries once more.
+    const send = async (url, body) => {
+        const first = await post(url, body); if (first.status !== 419) return first;
+        const page = new DOMParser().parseFromString(await (await fetch(location.href, { credentials: 'same-origin' })).text(), 'text/html').querySelector('meta[name=csrf-token]'); if (page) meta.content = page.content;
+        return post(url, body);
+    };
 
     if (wait !== null) { // Sealed: the words are not in this page. It fetches them when the time comes.
-        const stage = new Stage(root.querySelector('[data-gc=sky]'), root.dataset.scene); stage.quiet = true; stage.start();
+        const stage = new Stage(root.querySelector('[data-gc=sky]'), root.dataset.scene, { ink }); stage.quiet = true; stage.start();
         const until = performance.now() + wait * 1000, clock = root.querySelector('[data-wait]'), seal = root.querySelector('[data-gc=open]'); let last = '';
         const when = root.querySelector('[data-when]'); when.textContent = new Date(Date.now() + wait * 1000).toLocaleString(undefined, { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
         seal.addEventListener('click', () => { seal.classList.remove('nudge'); void seal.offsetWidth; seal.classList.add('nudge'); });

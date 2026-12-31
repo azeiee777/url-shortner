@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\GreetingCard;
+use App\Models\GreetingCardReply;
 use App\Models\User;
 use App\Rules\PlainWords;
 use App\Support\Asset;
@@ -13,6 +14,7 @@ use App\Support\VoiceNote;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -27,6 +29,9 @@ class GreetingCards
 {
     private const SESSION = 'greeting_cards';
 
+    /** Sessions end after two hours, but people come back for replies for weeks. The cookie is encrypted, so it cannot be forged. */
+    private const COOKIE = 'my_cards';
+
     public function rules(): array
     {
         $limits = config('cards.limits');
@@ -40,6 +45,7 @@ class GreetingCards
             'scene' => ['required', Rule::in(array_keys(config('cards.scenes')))],
             'music' => ['required', Rule::in(array_keys(config('cards.music')))],
             'lettering' => ['required', Rule::in(array_keys(config('cards.lettering')))],
+            'colour' => ['nullable', Rule::in(['match', ...array_keys(config('cards.colours'))])],
             'opens_at' => ['nullable', 'date', 'before:+400 days'],
             'photo' => ['nullable', 'image', 'mimes:jpeg,png,gif,webp', 'max:8192', 'dimensions:max_width=6000,max_height=6000'],
             'voice' => ['nullable', 'file', 'max:' . (int) ceil(($limits['voice_seconds'] + 1) * VoiceNote::RATE * 2 / 1024)],
@@ -95,7 +101,7 @@ class GreetingCards
     public function copy(Request $request, GreetingCard $card, string $name): GreetingCard
     {
         $this->spend($request);
-        $copy = $card->replicate(['slug', 'opens', 'first_opened_at', 'blocked_at', 'deleted_at']);
+        $copy = $card->replicate(['slug', 'opens', 'first_opened_at', 'blocked_at', 'deleted_at', 'replies_seen_at']);
         $copy->fill(['slug' => $this->slug(), 'to_name' => $name] + $this->ownership($request))->save();
         $this->remember($request, $copy);
 
@@ -105,17 +111,48 @@ class GreetingCards
     public function owns(Request $request, GreetingCard $card): bool
     {
         return ($request->user() && (int) $card->user_id === (int) $request->user()->id)
-            || ($card->user_id === null && in_array($card->id, (array) $request->session()->get(self::SESSION, []), true));
+            || ($card->user_id === null && in_array($card->id, $this->remembered($request), true));
+    }
+
+    /** @return list<int> Cards this browser made without an account. */
+    private function remembered(Request $request): array
+    {
+        $kept = json_decode((string) $request->cookie(self::COOKIE), true);
+
+        return array_slice(array_values(array_unique(array_map('intval', [...(array) $request->session()->get(self::SESSION, []), ...(is_array($kept) ? $kept : [])]))), 0, 60);
+    }
+
+    /** Extends the memory whenever someone comes back to their cards. */
+    public function refresh(Request $request): void
+    {
+        if (!$request->user() && ($ids = $this->remembered($request))) {
+            $request->session()->put(self::SESSION, $ids);
+            Cookie::queue(self::COOKIE, json_encode($ids), 60 * 24 * 180);
+        }
+    }
+
+    /** Answers that arrived since the owner last looked, for the badge in the menu. */
+    public function unseen(Request $request): int
+    {
+        $ids = $request->user() ? [] : $this->remembered($request);
+        if (!$request->user() && !$ids) {
+            return 0;
+        }
+
+        return GreetingCardReply::query()->join('greeting_cards as c', 'c.id', '=', 'greeting_card_replies.greeting_card_id')
+            ->where(fn ($query) => $request->user() ? $query->where('c.user_id', $request->user()->id) : $query->whereIn('c.id', $ids)->whereNull('c.user_id'))
+            ->whereNull('c.deleted_at')->whereNull('c.blocked_at')
+            ->where(fn ($query) => $query->whereNull('c.replies_seen_at')->orWhereColumn('greeting_card_replies.updated_at', '>', 'c.replies_seen_at'))->count();
     }
 
     public function mine(Request $request, int $limit = 24): Collection
     {
-        $ids = (array) $request->session()->get(self::SESSION, []);
+        $ids = $this->remembered($request);
         if (!$request->user() && !$ids) {
             return collect();
         }
 
-        return GreetingCard::withCount('replies')->live()
+        return GreetingCard::withCount(['replies', 'replies as fresh_count' => fn ($query) => $query->where(fn ($query) => $query->whereNull('greeting_cards.replies_seen_at')->orWhereColumn('greeting_card_replies.updated_at', '>', 'greeting_cards.replies_seen_at'))])->live()
             ->where(fn ($query) => $request->user() ? $query->where('user_id', $request->user()->id) : $query->whereKey($ids)->whereNull('user_id'))
             ->latest('id')->limit($limit)->get();
     }
@@ -123,8 +160,10 @@ class GreetingCards
     /** Cards made before signing in belong to the visitor as soon as they have an account. */
     public function claim(User $user): void
     {
-        $ids = request()->hasSession() ? request()->session()->pull(self::SESSION, []) : [];
+        $ids = request()->hasSession() ? $this->remembered(request()) : [];
         if ($ids) {
+            request()->session()->forget(self::SESSION);
+            Cookie::queue(Cookie::forget(self::COOKIE));
             GreetingCard::whereKey($ids)->whereNull('user_id')->update(['user_id' => $user->id]);
             if (!config('account_security.enforce_verified') || $user->hasVerifiedEmail()) {
                 $this->keep($user);
@@ -153,6 +192,25 @@ class GreetingCards
         ])->all();
     }
 
+    /** The colours of one card: the ones that belong to its scene, or a set the sender chose. */
+    public static function look(string $scene, ?string $colour = 'match'): array
+    {
+        $scenes = config('cards.scenes');
+        $home = $scenes[$scene] ?? $scenes['midnight'];
+        $look = config('cards.colours')[$colour] ?? null;
+        if (!$look) {
+            return $home['look'];
+        }
+        // On a daylight sky the name needs dark letters.
+        return ['name' => empty($home['day']) ? $look['name'] : $look['day']] + \Illuminate\Support\Arr::except($look, ['title', 'day']);
+    }
+
+    /** Those colours as CSS variables for the player. */
+    public static function style(array $look): string
+    {
+        return "--paper-c:{$look['paper']};--ink-c:{$look['ink']};--gold:{$look['accent']};--env:{$look['env']};--env-deep:{$look['deep']};--env-in:{$look['lining']};--wax:{$look['wax']};--wax-ink:{$look['stamp']}";
+    }
+
     public static function visitor(Request $request): string
     {
         return (string) Pii::index('card-visitor', $request->user() ? 'user:' . $request->user()->id : $request->session()->getId());
@@ -167,6 +225,7 @@ class GreetingCards
     {
         $opens = empty($data['opens_at']) ? null : Carbon::parse($data['opens_at'])->utc();
         $card->fill(collect($data)->only(['to_name', 'from_name', 'headline', 'message', 'occasion', 'scene', 'music', 'lettering'])->all() + [
+            'colour' => $data['colour'] ?? $card->colour ?? 'match',
             'sky' => $data['occasion'] === 'new-year' ? self::newYear($opens?->copy()->addHours(12)) : null,
             // A moment that has already passed simply means the card is open.
             'opens_at' => $opens?->isFuture() ? $opens : null,
@@ -207,7 +266,8 @@ class GreetingCards
     private function remember(Request $request, GreetingCard $card): void
     {
         if (!$request->user()) {
-            $request->session()->put(self::SESSION, array_slice([$card->id, ...(array) $request->session()->get(self::SESSION, [])], 0, 60));
+            $request->session()->put(self::SESSION, array_slice([$card->id, ...$this->remembered($request)], 0, 60));
+            $this->refresh($request);
         }
     }
 

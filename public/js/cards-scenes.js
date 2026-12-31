@@ -123,7 +123,7 @@ window.Cards = window.Cards || {};
         return lanternArt = image;
     };
     const lanterns = {
-        words: ['#ffc46b', '#fff0c4'], horizon: .74,
+        words: ['#ffb35c', '#ffe2ae'], horizon: .74,
         paint(ctx, w, h) {
             const random = seeded(41), lake = h * this.horizon;
             wash(ctx, w, h, [[0, '#130f36'], [.36, '#3b1a52'], [.68, '#8f3454'], [.88, '#df6a48'], [1, '#ffbd73']], 0, lake);
@@ -354,24 +354,102 @@ window.Cards = window.Cards || {};
         climax(stage) { this.blast(stage, 0, stage.h * .82, 80, -1.05, .38); this.blast(stage, stage.w, stage.h * .82, 80, -Math.PI + 1.05, .38); },
     };
 
-    const SCENES = { midnight, lanterns, rangoli, snow, sunrise, party };
+    /* Black and gold: art-deco rays, falling glitter, and bubbles rising as in a glass. */
+    const GOLD = ['#ffe9a8', '#e8b64a', '#fff7dd', '#c98f2b', '#ffd36b'];
+    const gala = {
+        words: ['#ffd36b', '#fff2c2'],
+        paint(ctx, w, h) {
+            const random = seeded(23), base = ctx.createRadialGradient(w / 2, h * .2, 0, w / 2, h * .3, Math.hypot(w, h) * .8);
+            base.addColorStop(0, '#5a3f14'); base.addColorStop(.32, '#2a1c0a'); base.addColorStop(1, '#080502'); ctx.fillStyle = base; ctx.fillRect(0, 0, w, h);
+            const x = w / 2, y = h * 1.02, reach = Math.hypot(w, h) * 1.1, rays = 34;
+            for (let i = 0; i <= rays; i++) { const angle = -Math.PI + i / rays * Math.PI, beam = ctx.createLinearGradient(x, y, x + Math.cos(angle) * reach, y + Math.sin(angle) * reach); beam.addColorStop(0, '#f1c66600'); beam.addColorStop(.25, '#f1c66655'); beam.addColorStop(.8, '#f1c66606'); ctx.strokeStyle = beam; ctx.lineWidth = i % 2 ? 1 : 2.4; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(angle) * reach, y + Math.sin(angle) * reach); ctx.stroke(); }
+            const u = Math.min(w, h * .7); [.2, .27, .36, .385, .5].forEach((size, i) => { ctx.strokeStyle = '#f4cf7c'; ctx.globalAlpha = .75 - i * .12; ctx.lineWidth = i === 2 ? 5 : 1.6; ctx.beginPath(); ctx.arc(x, h, u * size, Math.PI, TAU); ctx.stroke(); });
+            const sun = ctx.createRadialGradient(x, h, 0, x, h, u * .2); sun.addColorStop(0, '#fff0c0'); sun.addColorStop(1, '#c98a2a'); ctx.globalAlpha = 1; ctx.fillStyle = sun; ctx.beginPath(); ctx.arc(x, h, u * .185, Math.PI, TAU); ctx.fill();
+            for (let i = 0; i < w * h / 1500; i++) { ctx.globalAlpha = random() * .5; ctx.fillStyle = '#ffe2a0'; ctx.fillRect(random() * w, random() * h, 1.3, 1.3); } ctx.globalAlpha = 1;
+        },
+        start(stage) { stage.bits = Array.from({ length: stage.calm ? 20 : 70 }, () => this.flake(stage, rand(-.1, 1))); stage.fizz = Array.from({ length: stage.calm ? 12 : 34 }, () => this.bubble(stage, rand())); },
+        flake(stage, y, x = rand()) { return { x: x * stage.w, y: y * stage.h, vx: rand(-9, 9), vy: rand(24, 70) * stage.unit, turn: rand(TAU), spin: rand(-4, 4), size: rand(1.8, 5.4) * stage.unit, colour: pick(GOLD) }; },
+        bubble(stage, y) { return { x: rand() * stage.w, y: y * stage.h, size: rand(1.5, 5) ** 1.3 * stage.unit, sway: rand(TAU), speed: rand(24, 72) * stage.unit }; },
+        move(stage, dt) {
+            stage.bits.forEach(one => { one.vy += ((one.guest ? 80 : 46) * stage.unit - one.vy) * dt * 1.5; one.vx *= 1 - dt * .8; one.y += one.vy * dt; one.x += (one.vx + Math.sin(stage.t * 1.4 + one.turn) * 11) * dt; one.turn += one.spin * dt; if (one.y > stage.h + 9) one.guest ? one.gone = true : Object.assign(one, this.flake(stage, -.03)); }); stage.bits = stage.bits.filter(one => !one.gone);
+            stage.fizz.forEach(one => { one.y -= one.speed * dt * (1 + stage.energy); one.x += Math.sin(stage.t * 2 + one.sway) * 9 * dt; if (one.y < -10) Object.assign(one, this.bubble(stage, 1.03)); });
+        },
+        back(ctx, stage) {
+            const { w, h, t } = stage; ctx.globalCompositeOperation = 'lighter';
+            for (let i = 0; i < 9; i++) { const x = w * (.5 + .62 * Math.sin(i * 2.4 + t * .05)), y = h * (.12 + .72 * ((i * .37) % 1)) + Math.sin(t * .3 + i) * 14, size = (70 + i % 4 * 46) * stage.unit; ctx.globalAlpha = .1 + .07 * Math.sin(t + i * 2) + stage.energy * .13; ctx.drawImage(puff('#e2a63c'), x - size, y - size, size * 2, size * 2); }
+            ctx.globalCompositeOperation = 'source-over'; ctx.lineWidth = 1.1; stage.fizz.forEach(one => { ctx.globalAlpha = .62; ctx.strokeStyle = '#ffe5a6'; ctx.beginPath(); ctx.arc(one.x, one.y, one.size, 0, TAU); ctx.stroke(); ctx.globalAlpha = .9; ctx.fillStyle = '#fffbe8'; ctx.beginPath(); ctx.arc(one.x - one.size * .34, one.y - one.size * .34, one.size * .2, 0, TAU); ctx.fill(); }); ctx.globalAlpha = 1;
+        },
+        front(ctx, stage) { stage.bits.forEach(one => { const face = Math.cos(one.turn * 1.9); ctx.save(); ctx.translate(one.x, one.y); ctx.rotate(one.turn); ctx.scale(1, face); ctx.fillStyle = Math.abs(face) > .9 ? '#fffdf0' : one.colour; ctx.fillRect(-one.size, -one.size * .6, one.size * 2, one.size * 1.2); ctx.restore(); }); },
+        spray(stage, x, y, count, angle, spread, force = 1) { for (let i = 0; i < count; i++) { const a = angle + rand(-spread, spread), speed = rand(120, 640) * stage.unit * force; stage.bits.push({ ...this.flake(stage, 0), x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, guest: true }); } },
+        tap(stage, x, y) { this.spray(stage, x, y, 26, -Math.PI / 2, Math.PI, .7); stage.embers(x, y, 22, '#ffd36b'); },
+        climax(stage) { this.spray(stage, stage.w / 2, stage.h * .96, 170, -Math.PI / 2, .75, 1.5); [.2, .5, .8].forEach((x, i) => stage.later(.1 + i * .22, () => stage.burst(stage.w * x, stage.h * rand(.16, .34), 'willow'))); },
+    };
+
+    /* A full moon between two flowering branches. */
+    const PETALS = ['#ffd3e2', '#ffb3cf', '#ff9cc4', '#fff0f5', '#f57fae'];
+    const blossom = {
+        words: ['#ffb3d1', '#fff0f6'], horizon: .82,
+        paint(ctx, w, h, stage) {
+            const random = seeded(61), lake = h * this.horizon, u = Math.min(w, h * .62);
+            wash(ctx, w, h, [[0, '#1b1446'], [.45, '#4a2468'], [.8, '#a84a86'], [1, '#f19ab4']], 0, lake); stars(ctx, w, lake * .5, Math.round(w * h / 9000), random);
+            const mx = w * .5, my = h * .3, r = u * .3, halo = ctx.createRadialGradient(mx, my, r * .7, mx, my, r * 3); halo.addColorStop(0, '#ffe3e8aa'); halo.addColorStop(.4, '#ffb7cc33'); halo.addColorStop(1, '#ffb7cc00'); ctx.fillStyle = halo; ctx.fillRect(0, 0, w, lake);
+            const face = ctx.createRadialGradient(mx - r * .3, my - r * .3, r * .1, mx, my, r); face.addColorStop(0, '#e9b9c9'); face.addColorStop(1, '#a56a94'); ctx.fillStyle = face; ctx.beginPath(); ctx.arc(mx, my, r, 0, TAU); ctx.fill();
+            ctx.save(); ctx.clip(); [[-.35, -.2, .24], [.3, .18, .3], [-.1, .5, .18], [.36, -.42, .15], [-.6, .3, .16]].forEach(([x, y, s]) => { ctx.globalAlpha = .2; ctx.fillStyle = '#7b4676'; ctx.beginPath(); ctx.ellipse(mx + x * r, my + y * r, s * r, s * r * .8, .4, 0, TAU); ctx.fill(); }); ctx.restore(); ctx.globalAlpha = 1;
+            ridge(ctx, w, lake - h * .02, h * .13, '#7a3b7a', random); ridge(ctx, w, lake + h * .004, h * .07, '#4a2460', random);
+            wash(ctx, w, h, [[0, '#d97fa4'], [.25, '#7a3a7c'], [1, '#1d1240']], lake, h); ctx.globalAlpha = .35; ctx.fillStyle = '#ffe9ee'; for (let i = 0; i < 26; i++) { const y = lake + (h - lake) * random(), wide = u * .3 * (1 - (y - lake) / (h - lake) * .4) * (.3 + random()); ctx.fillRect(mx - wide / 2 + (random() - .5) * 30, y, wide, 1.4); } ctx.globalAlpha = 1;
+            const tips = [], grow = (x, y, angle, length, thick) => { const ex = x + Math.cos(angle) * length, ey = y + Math.sin(angle) * length; ctx.strokeStyle = '#2a1230'; ctx.lineWidth = thick; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo((x + ex) / 2 + (random() - .5) * length * .3, (y + ey) / 2 + (random() - .5) * length * .3, ex, ey); ctx.stroke(); tips.push([ex, ey, thick]); if (thick < 1.6 || length < u * .035) return; grow(ex, ey, angle + (random() - .5) * .55, length * .8, thick * .7); if (random() > .2) grow(ex, ey, angle + (random() > .5 ? 1 : -1) * (.5 + random() * .5), length * .66, thick * .55); };
+            grow(-w * .03, h * .04, .42, u * .2, u * .03); grow(w * 1.03, h * .015, Math.PI - .5, u * .17, u * .026); grow(w * 1.03, h * .6, Math.PI + .4, u * .13, u * .02); grow(-w * .03, h * .7, -.4, u * .12, u * .018);
+            // The middle stays clear, because the name is written there.
+            const flower = (x, y, s) => { if (Math.abs(x / w - .5) < .29 && y > h * .05 && y < h * .62) return; const turn = random() * TAU; ctx.fillStyle = PETALS[Math.floor(random() * 5)]; for (let i = 0; i < 5; i++) { ctx.save(); ctx.translate(x, y); ctx.rotate(turn + i / 5 * TAU); ctx.beginPath(); ctx.ellipse(0, -s * .62, s * .42, s * .62, 0, 0, TAU); ctx.fill(); ctx.restore(); } ctx.fillStyle = '#c2356e'; ctx.beginPath(); ctx.arc(x, y, s * .22, 0, TAU); ctx.fill(); };
+            tips.forEach(([x, y, thick]) => { for (let i = 0; i < (thick < u * .012 ? 4 : 1); i++) flower(x + (random() - .5) * u * .075, y + (random() - .5) * u * .075, u * (.014 + random() * .015)); });
+            stage.tips = tips.map(([x, y]) => [x, y]);
+        },
+        start(stage) { stage.petals = Array.from({ length: stage.calm ? 12 : 38 }, () => this.petal(stage, rand(-.1, 1))); stage.wind = 0; },
+        petal(stage, y, x = rand(-.2, 1)) { return { x: x * stage.w, y: y * stage.h, vx: rand(6, 26), vy: rand(20, 48) * stage.unit, turn: rand(TAU), spin: rand(-1.8, 1.8), size: rand(4, 9) * stage.unit, colour: pick(PETALS) }; },
+        move(stage, dt) { stage.wind = Math.max(0, stage.wind - dt * .5); stage.petals.forEach(one => { one.y += (one.vy + Math.sin(stage.t * 1.6 + one.turn) * 14) * dt; one.x += (one.vx + stage.wind * 190 + Math.sin(stage.t + one.turn) * 16) * dt; one.turn += one.spin * dt * (1 + stage.wind * 2); if (one.y > stage.h + 16 || one.x > stage.w + 30) one.guest ? one.gone = true : Object.assign(one, this.petal(stage, rand(-.1, .5), rand(-.25, -.02))); }); stage.petals = stage.petals.filter(one => !one.gone); },
+        back(ctx, stage) { const { w, h, t } = stage, size = Math.min(w, h * .62) * (.62 + stage.energy * .16); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .2 + .05 * Math.sin(t * .8) + stage.energy * .15; ctx.drawImage(puff('#ff9cbc'), w / 2 - size, h * .3 - size, size * 2, size * 2); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; },
+        front(ctx, stage) { stage.petals.forEach(one => { ctx.save(); ctx.translate(one.x, one.y); ctx.rotate(one.turn); ctx.scale(1, .35 + .6 * Math.abs(Math.sin(one.turn * 1.4))); ctx.fillStyle = one.colour; ctx.beginPath(); ctx.moveTo(0, one.size * .9); ctx.bezierCurveTo(one.size, one.size * .3, one.size * .7, -one.size, 0, -one.size * .7); ctx.bezierCurveTo(-one.size * .7, -one.size, -one.size, one.size * .3, 0, one.size * .9); ctx.fill(); ctx.restore(); }); },
+        shake(stage, x, y, count) { for (let i = 0; i < count; i++) { const angle = rand(TAU), speed = rand(20, 130); stage.petals.push({ ...this.petal(stage, 0), x: x + Math.cos(angle) * speed * .2, y: y + Math.sin(angle) * speed * .2, vx: Math.cos(angle) * speed, guest: true }); } },
+        tap(stage, x, y) { this.shake(stage, x, y, 18); stage.wind = Math.min(1, stage.wind + .25); },
+        climax(stage) { stage.wind = 1; const tips = stage.tips || []; for (let i = 0; i < 90 && tips.length; i++) stage.later(i * .02, () => { const [x, y] = pick(tips); this.shake(stage, x, y, 1); }); },
+    };
+
+    /* Deep space: a band of stars, a ringed planet, and shooting stars. */
+    const galaxy = {
+        words: ['#8fd3ff', '#e9dcff'],
+        paint(ctx, w, h) {
+            const random = seeded(88), u = Math.min(w, h * .62); wash(ctx, w, h, [[0, '#070420'], [.5, '#150b46'], [1, '#2a1266']]);
+            ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 46; i++) { const k = random(), x = w * (-.1 + k * 1.2), y = h * (.86 - k * .78) + (random() - .5) * h * .22, size = u * (.16 + random() * .3); ctx.globalAlpha = .1 + random() * .13; ctx.drawImage(puff(['#6a3bff', '#ff4fa3', '#2f8dff', '#22c8c0', '#a24bff'][Math.floor(random() * 5)]), x - size, y - size, size * 2, size * 2); }
+            for (let i = 0; i < w * h / 420; i++) { const k = random(), spread = (random() + random() + random() - 1.5) * h * .2; ctx.globalAlpha = random() * .8; ctx.fillStyle = random() > .7 ? '#ffd9c0' : '#dbe6ff'; const s = random() ** 4 * 1.7 + .4; ctx.fillRect(w * (-.05 + k * 1.1), h * (.82 - k * .72) + spread, s, s); } ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; stars(ctx, w, h, Math.round(w * h / 2600), random);
+            const x = w * .8, y = h * .8, r = u * .2, ring = back => { ctx.save(); ctx.translate(x, y); ctx.rotate(-.38); ctx.scale(1, .26); [[1.55, 9, '#ffcfa6'], [1.78, 14, '#c79bff'], [2.02, 5, '#8fd3ff']].forEach(([size, thick, colour]) => { ctx.strokeStyle = colour; ctx.globalAlpha = .72; ctx.lineWidth = thick * u / 390; ctx.beginPath(); ctx.arc(0, 0, r * size, back ? Math.PI : 0, back ? TAU : Math.PI); ctx.stroke(); }); ctx.restore(); ctx.globalAlpha = 1; };
+            ring(true); const ball = ctx.createLinearGradient(x - r, y - r, x + r * .8, y + r); ball.addColorStop(0, '#ffd9b0'); ball.addColorStop(.35, '#ff8f8a'); ball.addColorStop(.7, '#8a3fb5'); ball.addColorStop(1, '#22104f'); ctx.fillStyle = ball; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.save(); ctx.clip(); ctx.translate(x, y); ctx.rotate(-.38); for (let i = 0; i < 6; i++) { ctx.globalAlpha = .13; ctx.fillStyle = i % 2 ? '#fff' : '#5a1a6e'; ctx.fillRect(-r, -r + i * r * .36, r * 2, r * .15); } ctx.restore(); ctx.globalAlpha = 1; ring(false);
+        },
+        start(stage) { stage.points = Array.from({ length: stage.calm ? 20 : 64 }, () => ({ x: rand() * stage.w, y: rand() * stage.h, size: rand(3, 11) * stage.unit, phase: rand(TAU), colour: pick(['#8fd3ff', '#ffd9c0', '#d9c4ff', '#9fffe8']) })); stage.next = 1.4; },
+        move(stage, dt) { stage.points.forEach(one => { one.x -= dt * one.size * .22; if (one.x < -12) one.x = stage.w + 12; }); if (!stage.calm && (stage.next -= dt) < 0) { stage.next = rand(1.6, 4.2); stage.shooting(); } stage.points = stage.points.filter(one => !one.until || one.until > stage.t); },
+        back(ctx, stage) { ctx.globalCompositeOperation = 'lighter'; stage.points.forEach(one => { const size = one.size * (1 + stage.energy * .8) * 1.6; ctx.globalAlpha = .5 + .5 * Math.sin(stage.t * 1.8 + one.phase); const art = glow(one.colour); ctx.drawImage(art, one.x - size / 2, one.y - size / 2, size, size); if (one.size > 8) { ctx.drawImage(art, one.x - size * 1.5, one.y - .9, size * 3, 1.8); ctx.drawImage(art, one.x - .9, one.y - size * 1.5, 1.8, size * 3); } }); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; },
+        tap(stage, x, y) { stage.points.push({ x, y, size: 26 * stage.unit, phase: 1.5 - stage.t * 1.8, colour: '#ffe9c4', until: stage.t + 9 }); stage.embers(x, y, 30, '#a9dcff'); },
+        climax(stage) { stage.burst(stage.w * .5, stage.h * .32, 'ring'); stage.later(.15, () => stage.burst(stage.w * .5, stage.h * .32, 'double')); for (let i = 0; i < 9; i++) stage.later(.2 + i * .19, () => stage.shooting()); },
+    };
+
+    const SCENES = { midnight, gala, lanterns, rangoli, snow, sunrise, party, blossom, galaxy };
 
     /* ───────────── Stage ───────────── */
     class Stage {
         /** still: drawn frame by frame by the caller, for pictures and videos. */
-        constructor(canvas, scene, { still = false, width, height } = {}) {
+        constructor(canvas, scene, { still = false, width, height, ink } = {}) {
             this.canvas = canvas; this.ctx = canvas.getContext('2d', { alpha: false }); this.still = still;
             this.calm = !still && matchMedia('(prefers-reduced-motion: reduce)').matches;
-            this.quality = 1; this.energy = 0; this.t = 0; this.quiet = false;
+            this.quality = 1; this.fade = 1; this.energy = 0; this.t = 0; this.quiet = false;
             this.fixed = still ? [width, height] : null;
             this.tick = this.tick.bind(this);
-            this.use(scene);
+            this.use(scene, ink);
             if (!still) {
                 this.watcher = new ResizeObserver(() => { clearTimeout(this.resizing); this.resizing = setTimeout(() => this.fit(), 120); }); this.watcher.observe(canvas);
                 this.sleeper = () => document.hidden ? this.pause() : this.running && this.resume(); document.addEventListener('visibilitychange', this.sleeper);
             }
         }
-        use(name) { this.scene = SCENES[name] || midnight; this.sparks = []; this.rockets = []; this.written = []; this.waiting = []; this.fit(true); }
+        /** ink: the light, deep and halo colours of the names, from the card's chosen look. */
+        use(name, ink) { this.ink = ink; this.scene = SCENES[name] || midnight; this.sparks = []; this.rockets = []; this.written = []; this.waiting = []; this.fit(true); }
         fit(force) {
             const box = this.fixed ? { width: this.fixed[0], height: this.fixed[1] } : { width: this.canvas.clientWidth, height: this.canvas.clientHeight };
             if (!box.width || !box.height) { this.w = this.w || 0; return; }
@@ -388,16 +466,17 @@ window.Cards = window.Cards || {};
             if (!this.running) this.draw();
         }
         start() { if (this.running) return; this.running = true; if (!this.w) this.fit(true); this.resume(); }
-        resume() { cancelAnimationFrame(this.frame); this.last = performance.now(); this.slow = this.counted = 0; this.frame = requestAnimationFrame(this.tick); }
+        resume() { cancelAnimationFrame(this.frame); this.last = performance.now(); this.slow = this.spent = this.counted = 0; this.frame = requestAnimationFrame(this.tick); }
         pause() { cancelAnimationFrame(this.frame); }
         stop() { this.running = false; this.pause(); }
         destroy() { this.stop(); this.watcher?.disconnect(); clearTimeout(this.resizing); if (this.sleeper) document.removeEventListener('visibilitychange', this.sleeper); }
         tick(now) {
             if (!this.running) return;
-            const gap = now - this.last; this.last = now;
+            const gap = now - this.last, began = performance.now(); this.last = now;
             if (this.w) { this.step(Math.min(gap / 1000, .05)); this.draw(); }
             // An older phone that cannot keep up gets a slightly softer picture instead of a stutter.
-            if (gap < 200) { this.slow += gap; if (++this.counted === 50) { if (this.slow / 50 > 27 && this.quality > .5) { this.quality *= .75; this.fit(true); } this.slow = this.counted = 0; } }
+            // Battery savers halve the frame rate on purpose, so the work itself is timed as well as the gap between frames.
+            if (gap < 400) { this.slow += gap; this.spent += performance.now() - began; if (++this.counted === 50) { if ((this.slow / 50 > 48 || this.spent / 50 > 20) && this.scale * .8 >= 1.2) { this.quality *= .8; this.fit(true); } this.slow = this.spent = this.counted = 0; } }
             this.frame = requestAnimationFrame(this.tick);
         }
         later(delay, action) { this.waiting.push([this.t + delay, action]); }
@@ -427,6 +506,7 @@ window.Cards = window.Cards || {};
             this.onBurst?.(x / this.w);
         }
         embers(x, y, count, colour) { for (let i = 0; i < count; i++) { const angle = rand(TAU), speed = rand(20, 130) * this.unit; this.sparks.push({ x, y, px: x, py: y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, age: 0, life: rand(.6, 1.4), size: 1.7, colour, pull: 26, drag: .95 }); } }
+        spout(x, y, count) { for (let i = 0; i < count; i++) { const speed = rand(150, 520) * this.unit, angle = -Math.PI / 2 + rand(-.75, .75); this.sparks.push({ x, y, px: x, py: y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, age: 0, life: rand(.7, 1.7), size: rand(1.2, 2.6), colour: pick(['#ffe9a8', '#ffcf6b', '#fff7dd', ...(this.ink && !this.scene.solid ? [this.ink[1]] : [])]), pull: 210, drag: .975, blink: rand() > .6 }); } }
         shooting() { const x = rand(.1, .9) * this.w, y = rand(.04, .34) * this.h, toward = pick([-1, 1]); for (let i = 0; i < 12; i++) this.sparks.push({ x: x - toward * i * 5, y: y - i * 2, px: x, py: y, vx: toward * 520 * this.unit, vy: 190 * this.unit, age: 0, life: .75 - i * .03, size: 2.3 - i * .12, colour: '#d8fff2', pull: 0, drag: .985 }); }
         tap(x, y) { this.scene.tap(this, x, y); }
         climax() { this.scene.climax?.(this); }
@@ -448,30 +528,45 @@ window.Cards = window.Cards || {};
             const xs = points.map(([x]) => x), spanX = points.length ? Math.max(...xs) - Math.min(...xs) : 0;
             // Letters this small cannot be made of lights, so they are written in one glowing line with a few lights around them.
             if (small) points = points.filter((_, i) => i % 9 === 0);
-            const word = { small: small && { lines, font: `${size}px ${font}`, size }, wide: spanX + size * .5, high: lines.length * size, y: y0 + image.height / 2, born: this.t, until: hold ? this.t + hold : 0, left: 0, step, dots: points.map(([x, y]) => ({ x, y: y + y0, fx: origin[0], fy: origin[1], bend: rand(-90, 90), wait: rand(.35), colour: pick(this.scene.words), phase: rand(TAU), vx: rand(-60, 60), vy: rand(-40, 30) })) };
+            const word = { lines, font: `${size}px ${font}`, size, small: small && { lines, font: `${size}px ${font}`, size }, wide: spanX + size * .5, high: lines.length * size, y: y0 + image.height / 2, born: this.t, until: hold ? this.t + hold : 0, left: 0, step, dots: points.map(([x, y]) => ({ x, y: y + y0, fx: origin[0], fy: origin[1], bend: rand(-90, 90), wait: rand(.35), colour: pick(this.ink ? [this.ink[0], this.ink[1]] : this.scene.words), phase: rand(TAU), vx: rand(-60, 60), vy: rand(-40, 30) })) };
             this.written.push(word); return word;
         }
         clear() { this.written.forEach(word => { word.left = word.left || this.t; }); }
         drawWords(ctx) {
             const solid = this.scene.solid;
             // A soft shadow behind the words keeps them readable over a busy picture.
-            if (!solid) this.written.forEach(word => { const shown = clamp((this.t - word.born) / 1.2) * (word.left ? clamp(1 - (this.t - word.left) / 1.2) : 1); ctx.globalAlpha = shown * (this.scene.busy || .3); ctx.drawImage(puff('#0b0418'), this.w / 2 - word.wide * .78, word.y - word.high * 1.05, word.wide * 1.56, word.high * 2.1); });
+            if (!solid) this.written.forEach(word => { const shown = clamp((this.t - word.born) / 1.2) * (word.left ? clamp(1 - (this.t - word.left) / 1.2) : 1); ctx.globalAlpha = shown * this.fade * (this.scene.busy || .3); ctx.drawImage(puff('#0b0418'), this.w / 2 - word.wide * .78, word.y - word.high * 1.05, word.wide * 1.56, word.high * 2.1); });
             ctx.globalAlpha = 1; ctx.globalCompositeOperation = solid ? 'source-over' : 'lighter';
             this.written.forEach(word => {
                 const age = this.t - word.born, gone = word.left ? this.t - word.left : 0, base = clamp(word.step * 1.1, 2.6, 13);
-                if (word.small) { ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = clamp((age - .5) / .9) * (word.left ? clamp(1 - gone / 1.2) : 1); ctx.font = word.small.font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = solid ? word.dots[0]?.colour || '#c2185b' : '#fff3d6'; if (!solid) { ctx.shadowColor = '#ffb84d'; ctx.shadowBlur = 14; } word.small.lines.forEach((line, i) => ctx.fillText(line, this.w / 2, word.y + (i - (word.small.lines.length - 1) / 2) * word.small.size * 1.02)); ctx.restore(); }
+                if (word.small) { ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = this.fade * clamp((age - .5) / .9) * (word.left ? clamp(1 - gone / 1.2) : 1); ctx.font = word.small.font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = solid ? word.dots[0]?.colour || '#c2185b' : '#fff3d6'; if (!solid) { ctx.shadowColor = '#ffb84d'; ctx.shadowBlur = 14; } word.small.lines.forEach((line, i) => ctx.fillText(line, this.w / 2, word.y + (i - (word.small.lines.length - 1) / 2) * word.small.size * 1.02)); ctx.restore(); }
                 word.dots.forEach(dot => {
                     const k = ease((age - dot.wait) / 1.05); if (!k) return;
                     let x = dot.fx + (dot.x - dot.fx) * k + Math.sin(k * Math.PI) * dot.bend, y = dot.fy + (dot.y - dot.fy) * k - Math.sin(k * Math.PI) * 40, alpha = Math.min(1, k * 1.6);
                     x += Math.sin(this.t * 1.7 + dot.phase) * .7; y += Math.cos(this.t * 1.4 + dot.phase) * .7;
                     if (gone) { x += dot.vx * gone; y += dot.vy * gone + 70 * gone * gone; alpha *= clamp(1 - gone / 1.8); }
                     const twinkle = .74 + .26 * Math.sin(this.t * 6 + dot.phase * 3), size = base * (solid ? 1.25 : 2.1) * (.8 + twinkle * .3);
-                    ctx.globalAlpha = alpha * (solid ? 1 : twinkle * .8);
+                    ctx.globalAlpha = alpha * this.fade * (solid ? 1 : twinkle * .8) * (1 - .55 * clamp((age - .9) / .7));
                     if (solid) { ctx.fillStyle = dot.colour; ctx.beginPath(); ctx.arc(x, y, size * .42, 0, TAU); ctx.fill(); }
                     else ctx.drawImage(glow(dot.colour), x - size / 2, y - size / 2, size, size);
                 });
             });
             ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+            // Once the lights have gathered, the letters fill with the scene's own colour, so the name is easy to read.
+            this.written.forEach(word => {
+                if (word.small) return; const age = this.t - word.born, gone = word.left ? this.t - word.left : 0, shown = clamp((age - .75) / .7) * (word.left ? clamp(1 - gone / .5) : 1); if (!shown) return;
+                word.face ||= this.face(word); const { image } = word.face; ctx.globalAlpha = shown * this.fade; ctx.drawImage(image, 0, word.y - image.height / this.scale / 2, this.w, image.height / this.scale);
+            });
+            ctx.globalAlpha = 1;
+        }
+        /** The filled letters, drawn once and reused for every frame. */
+        face(word) {
+            const { size, lines } = word, tall = lines.length * size * 1.02 + size * 1.1, image = sheet(this.w * this.scale, tall * this.scale), ctx = image.getContext('2d'), [light, deep, halo] = this.ink || (this.scene.solid ? ['#b3145a', '#6a1b8f', '#fff1dc'] : ['#fff4cf', '#ffb93f', '#0a0c33']);
+            ctx.scale(this.scale, this.scale); ctx.font = word.font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+            const at = i => tall / 2 + (i - (lines.length - 1) / 2) * size * 1.02, every = action => lines.forEach((line, i) => action(line, at(i)));
+            ctx.shadowColor = halo; ctx.shadowBlur = size * .34 * this.scale; ctx.fillStyle = halo; every((line, y) => ctx.fillText(line, this.w / 2, y)); ctx.shadowBlur = size * .12 * this.scale; every((line, y) => ctx.fillText(line, this.w / 2, y)); ctx.shadowColor = 'transparent';
+            every((line, y) => { const fill = ctx.createLinearGradient(0, y - size * .42, 0, y + size * .42); fill.addColorStop(0, light); fill.addColorStop(.52, light); fill.addColorStop(1, deep); ctx.fillStyle = fill; ctx.fillText(line, this.w / 2, y); });
+            return { image };
         }
         draw() {
             if (!this.w) return;

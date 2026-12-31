@@ -1,0 +1,4 @@
+{{-- Who opened the card and what they sent back. The sender's page asks for this again every few seconds. --}}
+<h2>{{ $card->opens ? ($card->opens === 1 ? 'Opened once' : 'Opened by ' . number_format($card->opens) . ' people') : ($card->replies->isEmpty() ? 'Not opened yet' : 'They answered') }}</h2>
+<p>@if($card->opens && $card->first_opened_at)First opened {{ $card->first_opened_at->diffForHumans() }}.@elseif($card->replies->isEmpty())Reactions and notes appear here the moment they are sent.@endif</p>
+@if($card->replies->isNotEmpty())<ul class="replies">@foreach($card->replies->take(50) as $reply)<li data-answer="{{ $reply->id }}-{{ $reply->updated_at->timestamp }}"><b aria-hidden="true">{{ $reply->emoji() }}</b><span>{{ $reply->note ?: 'Sent ' . $reply->said() }}<small>{{ $reply->updated_at->diffForHumans() }}</small></span></li>@endforeach</ul>@endif

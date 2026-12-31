@@ -9,7 +9,7 @@
         <div class="frame"><div class="card stack" style="--gap:20px"><x-flash/>
             @if($canSave)
             <form action="{{ route('celebration.store') }}" method="POST" enctype="multipart/form-data" class="stack" style="--gap:20px">@csrf
-                <x-field name="name" id="inp-name" label="Name" placeholder="Priya" maxlength="100" hint="A first name is enough. Anyone with the link can see this page." required/>
+                <x-field name="name" id="inp-name" label="Name" placeholder="Aziz" maxlength="100" hint="A first name is enough. Anyone with the link can see this page." required/>
                 <div class="form-grid"><x-field name="class_name" id="inp-class" label="Class or exam" placeholder="12th, CBSE" maxlength="30" required/><x-field name="score" id="inp-score" type="number" label="Score in %" placeholder="86.7" min="0" max="100" step="0.01" required/></div>
                 <div class="field"><label for="photo-input">Photo (optional)</label><input class="input" type="file" id="photo-input" name="photo" accept="image/jpeg,image/png,image/webp,image/gif" data-preview="photo-preview">@error('photo')<p class="error"><x-icon name="circle-alert"/> {{ $message }}</p>@enderror<p class="hint">Up to 4 MB. We remove location data from photos.</p></div>
                 <button class="btn iris lg" type="submit" data-busy="Making your page…"><span>Create the page</span></button>
@@ -18,7 +18,7 @@
             <h2 style="font-size:1.4rem">Make yours in a minute</h2><p class="muted">Celebration pages show a name and a photo, so we ask for a free account first. You can remove the page at any time.</p><div class="row"><a class="btn iris" href="{{ \App\Support\ToolAccess::signInUrl() }}">Create a free account</a><a class="btn quiet" href="{{ route('login') }}">Sign in</a></div>
             @endif
         </div></div>
-        <div class="designer-preview frame" aria-hidden="true"><div class="card celebrate" style="padding-block:40px"><img class="celebrate-photo" id="photo-preview" alt="" hidden><p class="muted">Congratulations, Priya</p><p class="celebrate-score" style="font-size:6.5rem">94<small>%</small></p><p class="muted" style="margin-top:14px">12th, CBSE</p></div></div>
+        <div class="designer-preview frame" aria-hidden="true"><div class="card celebrate" style="padding-block:40px"><img class="celebrate-photo" id="photo-preview" alt="" hidden><p class="muted">Congratulations, Aziz</p><p class="celebrate-score" style="font-size:6.5rem">94<small>%</small></p><p class="muted" style="margin-top:14px">12th, CBSE</p></div></div>
     </div>
     </div></x-slot:below>
 </x-page-hero>

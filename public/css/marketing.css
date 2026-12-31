@@ -406,3 +406,6 @@ a.tile:hover { translate: 0 -4px; }
 .home-cards h2 { max-width: 17ch; font-size: clamp(2.1rem, 1.2rem + 3.4vw, 4.2rem); letter-spacing: -.055em; line-height: .98; }
 .home-cards p { max-width: 46ch; margin: 14px 0 22px; color: #dcd9f2; font-size: clamp(1.04rem, 1rem + .25vw, 1.2rem); line-height: 1.5; } .home-cards .btn { background: #ffc24d; color: #2c1600; } .home-cards .btn:hover { background: #ffd27a; }
 @media (max-width: 700px) { .home-cards img { height: 620px; object-position: 50% 0; } }
+
+/* New answers to a greeting card */
+.nav-news { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: #ff4d6d; color: #28000a; font-size: .78rem; font-style: normal; font-weight: 700; line-height: 1; }

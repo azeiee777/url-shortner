@@ -15,9 +15,9 @@
     <link rel="preload" href="{{ asset('fonts/rozha.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/cards.css') }}">
 </head>
-<body class="card-page">
+<body class="card-page scene-{{ $card->scene }}">
 <main>
-    <x-card-player data-card-page :scene="$card->scene" :to="$card->to_name" :from="$card->from_name" :wait="$wait">
+    <x-card-player data-card-page :scene="$card->scene" :to="$card->to_name" :from="$card->from_name" :wait="$wait" :look="$card->look()">
         @unless($mine)
         <section class="gc-reply" data-reply aria-label="Reply to {{ $card->from_name }}">
             <h2>Send {{ $card->from_name }} a reaction</h2>
@@ -38,7 +38,7 @@
     <form class="stack" data-report-form><fieldset class="gc-reasons"><legend class="label">What is wrong with it?</legend>@foreach(\App\Http\Controllers\GreetingCardController::REPORT_REASONS as $key => $label)<label><input type="radio" name="reason" value="{{ $key }}" required> {{ $label }}</label>@endforeach</fieldset>
     <div class="field"><label for="report-details">Anything else? (optional)</label><textarea class="input" id="report-details" name="details" maxlength="500"></textarea></div><button class="btn danger" type="submit">Send report</button></form>
 </div></dialog>
-<script type="application/json" id="card-data">{!! json_encode(['card' => $sealed ? null : $card->toPlayer(), 'wait' => $wait, 'urls' => ['opened' => route('cards.opened', $card->slug), 'reply' => route('cards.reply', $card->slug), 'report' => route('cards.report', $card->slug)]], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) !!}</script>
+<script type="application/json" id="card-data">{!! json_encode(['card' => $sealed ? null : $card->toPlayer(), 'wait' => $wait, 'ink' => $card->look()['name'], 'urls' => ['opened' => route('cards.opened', $card->slug), 'reply' => route('cards.reply', $card->slug), 'report' => route('cards.report', $card->slug)]], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) !!}</script>
 <script type="application/json" id="card-music">{!! json_encode(\App\Services\GreetingCards::tracks(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR) !!}</script>
 @foreach(['scenes', 'sound', 'player'] as $script)<script nonce="{{ app(\App\Support\Csp::class)->nonce() }}" src="{{ \App\Support\Asset::url("js/cards-$script.js") }}" defer></script>
 @endforeach

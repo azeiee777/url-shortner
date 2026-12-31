@@ -124,6 +124,10 @@ Route::prefix('cards')->name('cards.')->controller(GreetingCardController::class
         Route::delete('/{slug}', 'destroy')->name('destroy');
         Route::get('/{slug}/share', 'share')->name('share');
         Route::get('/{slug}/edit', 'edit')->name('edit');
+        Route::get('/{slug}/activity', 'activity')->middleware('throttle:card-view')->name('activity');
+        Route::post('/{slug}/alerts', 'alerts')->middleware('throttle:cards')->name('alerts');
+        Route::get('/{slug}/answers', 'answers')->middleware(['signed:relative', 'throttle:card-view'])->name('answers');
+        Route::post('/{slug}/quiet', 'quiet')->middleware(['signed:relative', 'throttle:cards'])->name('quiet');
         Route::post('/{slug}/copy', 'copy')->middleware('throttle:cards')->name('copy');
         Route::get('/{slug}/cover.jpg', 'cover')->middleware('throttle:card-view')->name('cover');
         Route::get('/{slug}/{kind}', 'media')->whereIn('kind', ['photo', 'voice'])->middleware('throttle:card-view')->name('media');

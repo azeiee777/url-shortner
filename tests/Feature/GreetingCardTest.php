@@ -272,4 +272,112 @@ class GreetingCardTest extends TestCase
         $this->assertSame('2027', GreetingCards::newYear(\Illuminate\Support\Carbon::parse('2026-12-31')));
         $this->assertSame('2027', GreetingCards::newYear(\Illuminate\Support\Carbon::parse('2027-01-02')));
     }
+
+    public function test_a_guest_keeps_their_card_after_the_session_ends(): void
+    {
+        $cookie = $this->postJson('/cards', $this->words())->assertOk()->getCookie('my_cards');
+        $card = GreetingCard::sole();
+        $this->assertTrue($cookie->getExpiresTime() > now()->addDays(170)->timestamp);
+        $this->flushSession();
+        $this->get("/cards/{$card->slug}/share")->assertNotFound();
+        $this->withCookie('my_cards', $cookie->getValue())->get("/cards/{$card->slug}/share")->assertOk();
+        $this->flushSession();
+        $this->withUnencryptedCookie('my_cards', json_encode([$card->id]))->get("/cards/{$card->slug}/share")->assertNotFound();
+    }
+
+    public function test_the_sender_sees_new_answers_live_and_in_the_menu(): void
+    {
+        $this->postJson('/cards', $this->words())->assertOk();
+        $card = GreetingCard::sole();
+        $this->getJson("/cards/{$card->slug}/activity")->assertOk()->assertJson(['fresh' => 0, 'opens' => 0]);
+        GreetingCardReply::create(['greeting_card_id' => $card->id, 'visitor' => str_repeat('a', 64), 'reaction' => 'laugh', 'note' => 'Hahaha <b>']);
+        $this->get('/pricing')->assertSee('new on your cards');
+        $this->get('/cards')->assertSee('1 new');
+        $answer = $this->getJson("/cards/{$card->slug}/activity")->assertOk()->assertJsonPath('fresh', 1);
+        $this->assertStringContainsString('Hahaha &lt;b&gt;', $answer->json('html'));
+        $this->getJson("/cards/{$card->slug}/activity")->assertJsonPath('fresh', 0);
+        $this->get('/pricing')->assertDontSee('new on your cards');
+        $this->flushSession();
+        $this->getJson("/cards/{$card->slug}/activity")->assertNotFound();
+        $this->postJson("/cards/{$card->slug}/alerts", ['email' => 'someone@example.com'])->assertNotFound();
+    }
+
+    public function test_senders_are_emailed_when_someone_answers(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        $this->postJson('/cards', $this->words())->assertOk();
+        $card = GreetingCard::sole();
+        $this->postJson("/cards/{$card->slug}/alerts", ['email' => 'not an address'])->assertUnprocessable();
+        $this->postJson("/cards/{$card->slug}/alerts", ['email' => 'sender@example.com'])->assertOk()->assertJson(['email' => 'sender@example.com']);
+        $this->assertStringNotContainsString('sender@example.com', (string) DB::table('greeting_cards')->value('alert_email'));
+        $this->get('/cards/' . $card->slug)->assertDontSee('sender@example.com');
+
+        $this->flushSession();
+        $this->withCredentials()->withCookie(config('session.cookie'), str_repeat('v', 40)); // The same reader each time.
+        $this->postJson("/cards/{$card->slug}/reply", ['reaction' => 'love'])->assertNoContent();
+        $this->postJson("/cards/{$card->slug}/reply", ['reaction' => 'laugh'])->assertNoContent();
+        $this->postJson("/cards/{$card->slug}/reply", ['reaction' => 'laugh', 'note' => 'Secret words'])->assertNoContent();
+        $this->postJson("/cards/{$card->slug}/reply", ['reaction' => 'party'])->assertNoContent();
+        $this->assertSame('Secret words', GreetingCardReply::sole()->note);
+        // One for the reaction and one for the words. Changing the reaction sends nothing.
+        \Illuminate\Support\Facades\Mail::assertSentCount(2);
+        $mail = \Illuminate\Support\Facades\Mail::sent(\App\Mail\CardReplyEmail::class)->last();
+        $this->assertTrue($mail->hasTo('sender@example.com'));
+        $html = $mail->render();
+        $this->assertStringNotContainsString('Secret words', $html);
+        $this->assertStringContainsString('wrote you a few words', $html);
+
+        preg_match('~href="[^"]*?(/cards/\w+/answers\?signature=\w+)"~', $html, $link);
+        $this->get($link[1])->assertOk()->assertSee('Secret words')->assertDontSee('Edit');
+        $this->get("/cards/{$card->slug}/answers")->assertForbidden();
+        $stop = \Illuminate\Support\Facades\URL::signedRoute('cards.quiet', $card->slug, null, false);
+        $this->post("/cards/{$card->slug}/quiet")->assertForbidden();
+        $this->post($stop)->assertRedirect();
+        $this->assertNull(\App\Services\CardAlerts::address($card->fresh()));
+    }
+
+    public function test_members_get_the_words_by_email_unless_they_are_watching(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        $user = User::factory()->create(['email_verified_at' => now()]);
+        $card = $this->card();
+        $card->forceFill(['user_id' => $user->id])->save();
+        $this->postJson("/cards/{$card->slug}/reply", ['reaction' => 'love', 'note' => 'From the heart'])->assertNoContent();
+        $mail = \Illuminate\Support\Facades\Mail::sent(\App\Mail\CardReplyEmail::class)->sole();
+        $this->assertTrue($mail->hasTo($user->email));
+        $this->assertStringContainsString('From the heart', $mail->render());
+
+        \Illuminate\Support\Facades\Cache::put(\App\Services\CardAlerts::watching($card), true, 40);
+        $this->flushSession();
+        $this->postJson("/cards/{$card->slug}/reply", ['reaction' => 'party'])->assertNoContent();
+        \Illuminate\Support\Facades\Mail::assertSentCount(1);
+    }
+
+    public function test_opening_and_answering_never_asks_for_an_account(): void
+    {
+        config(['account_security.enforce_verified' => true]);
+        foreach (array_keys(config('cards.scenes')) as $i => $scene) {
+            $card = $this->card(['scene' => $scene, 'colour' => array_keys(config('cards.colours'))[$i % 7]]);
+            $page = $this->get('/cards/' . $card->slug)->assertOk()->assertSee('A very private wish.')->assertDontSee('Create a free account')->assertDontSee(route('register'), false)->assertDontSee(route('login'), false);
+            $this->assertStringContainsString('--paper-c:' . $card->look()['paper'], $page->getContent());
+            $this->postJson("/cards/{$card->slug}/opened")->assertNoContent();
+            $this->postJson("/cards/{$card->slug}/reply", ['reaction' => 'love', 'note' => 'Thank you'])->assertNoContent();
+            if ($i === 0) {
+                $this->postJson("/cards/{$card->slug}/report", ['reason' => 'other'])->assertNoContent();
+            }
+            $this->get("/cards/{$card->slug}/cover.jpg")->assertOk();
+            $this->assertFileExists(public_path("images/cards/$scene-tall.jpg"));
+        }
+        $this->assertGuest();
+    }
+
+    public function test_chosen_colours_are_kept_and_checked(): void
+    {
+        $this->postJson('/cards', $this->words(['colour' => 'neon']))->assertUnprocessable();
+        $this->postJson('/cards', $this->words(['colour' => 'emerald', 'scene' => 'sunrise']))->assertOk();
+        $look = GreetingCard::sole()->look();
+        $this->assertSame(config('cards.colours.emerald.paper'), $look['paper']);
+        $this->assertSame(config('cards.colours.emerald.day'), $look['name']);
+        $this->assertSame(config('cards.scenes.sunrise.look'), GreetingCards::look('sunrise'));
+    }
 }

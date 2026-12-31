@@ -2,7 +2,7 @@
 (() => {
     const root = document.querySelector('[data-sent]'); if (!root) return;
     const { Stage, Sound, FONTS } = window.Cards, card = JSON.parse(document.getElementById('card-data').textContent), tracks = JSON.parse(document.getElementById('card-music').textContent), status = root.querySelector('[data-save-status]'), $ = selector => document.querySelector(selector);
-    const LOOK = { midnight: ['#26349a', '#fdeccb', '#ffcf74'], lanterns: ['#ffe6bd', '#4a1430', '#b0361f'], rangoli: ['#ffb51f', '#57072f', '#a30d4c'], snow: ['#e8f6f4', '#0a3540', '#0d7c71'], sunrise: ['#ffffff', '#45173a', '#cf2a5e'], party: ['#b00f4e', '#fff2f6', '#ffdc6e'] }[card.scene];
+    const LOOK = [card.look.paper, card.look.ink, card.look.accent];
     const GRAND = FONTS.grand, hand = FONTS[card.lettering] || FONTS.hand;
     document.querySelectorAll('[data-local]').forEach(element => { element.textContent = new Date(element.dataset.local).toLocaleString(undefined, { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }); });
 
@@ -23,7 +23,7 @@
         ctx.font = `600 ${17 * u}px 'Host Grotesk', sans-serif`; const snowy = card.scene === 'snow'; ctx.fillStyle = snowy ? LOOK[1] : '#fff'; ctx.shadowColor = snowy ? 'rgba(255,255,255,.8)' : 'rgba(0,0,0,.6)'; ctx.shadowBlur = 8 * u; ctx.fillText(`Make yours at ${card.url}`, w / 2, h - 26 * u); ctx.restore();
     };
     const ready = Promise.all([document.fonts.load("50px 'Rozha One'"), document.fonts.load("50px 'Rozha One'", card.to + card.headline), document.fonts.load('20px Kalam', card.message + card.to + 'a'), document.fonts.load("600 20px 'Host Grotesk'"), card.photo ? new Promise(done => { const image = new Image(); image.onload = () => done(image); image.onerror = () => done(null); image.src = card.photo; }) : null]).then(list => list[4], () => null);
-    const paint = async (canvas, w, h) => { const picture = await ready; canvas.width = w; canvas.height = h; const stage = new Stage(canvas, card.scene, { still: true, width: w, height: h }); for (let t = 0; t < 7; t += 1 / 30) { stage.step(1 / 30); if (t < 5 && t + 1 / 30 >= 5) stage.write(card.to, { hold: 0, top: .07, tall: .13 }); if (t > 5.6) stage.draw(); } letter(stage.ctx, w, h, picture); };
+    const paint = async (canvas, w, h) => { const picture = await ready; canvas.width = w; canvas.height = h; const stage = new Stage(canvas, card.scene, { still: true, width: w, height: h, ink: card.look.name }); for (let t = 0; t < 7; t += 1 / 30) { stage.step(1 / 30); if (t < 5 && t + 1 / 30 >= 5) stage.write(card.to, { hold: 0, top: .07, tall: .13 }); if (t > 5.6) stage.draw(); } letter(stage.ctx, w, h, picture); };
     paint(root.querySelector('[data-poster]'), 540, 960);
 
     const slug = 'card-for-' + (card.to.normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'you');
@@ -43,7 +43,7 @@
     video.addEventListener('click', async () => {
         if (video.ready) { video.ready(); return; } video.disabled = true; const sound = new Sound(tracks); sound.unlock(); status.textContent = 'Getting the music…';
         try {
-            const photo = await ready; await sound.prepare(card.music).catch(() => {}); const canvas = root.querySelector('[data-poster]'), W = 720, H = 1280, LONG = 16; canvas.width = W; canvas.height = H; const stage = new Stage(canvas, card.scene, { still: true, width: W, height: H }); for (let t = 0; t < 1; t += .04) stage.step(.04); stage.draw();
+            const photo = await ready; await sound.prepare(card.music).catch(() => {}); const canvas = root.querySelector('[data-poster]'), W = 720, H = 1280, LONG = 16; canvas.width = W; canvas.height = H; const stage = new Stage(canvas, card.scene, { still: true, width: W, height: H, ink: card.look.name }); for (let t = 0; t < 1; t += .04) stage.step(.04); stage.draw();
             const stream = canvas.captureStream(30), out = sound.audio.createMediaStreamDestination(); sound.guard.disconnect(); sound.guard.connect(out); out.stream.getAudioTracks().forEach(track => stream.addTrack(track)); const parts = [], recorder = new MediaRecorder(stream, { mimeType: format, videoBitsPerSecond: 5e6, audioBitsPerSecond: 128000 }); recorder.ondataavailable = event => event.data.size && parts.push(event.data); const finished = new Promise((done, failed) => { recorder.onstop = done; recorder.onerror = failed; });
             stage.onBurst = at => sound.boom(at * 1.6 - .8, .16); const newYear = card.occasion === 'new-year' && card.sky; sound.play(card.music, { from: Math.max(0, tracks[card.music].drop - 1) }); recorder.start(1000); const began = performance.now(); let last = began, scene = 0, broken = false;
             await new Promise(done => { const frame = now => {
@@ -52,6 +52,26 @@
                 stage.draw(); if (t > 8) letter(stage.ctx, W, H, photo, Math.min(1, (t - 8) / .8)); status.textContent = `Filming your card, ${Math.max(0, Math.ceil(LONG - t))} seconds left. Keep this page open.`; if (t >= LONG) done(); else requestAnimationFrame(frame); }; requestAnimationFrame(frame); });
             recorder.stop(); await finished; sound.stop(.1); sound.rest(); if (broken) throw new Error('hidden'); await deliver(new Blob(parts, { type: 'video/mp4' }), slug + '.mp4', video, 'Share video');
         } catch (error) { sound.stop(.1); video.disabled = false; status.textContent = error.message === 'hidden' ? 'Filming stopped because the page was hidden. Try again and keep it open.' : 'This device could not make the video. The picture works everywhere.'; }
+    });
+
+    /* Answers appear while the sender watches. */
+    const answers = $('[data-answers]'), seen = () => new Set([...answers.querySelectorAll('[data-answer]')].map(item => item.dataset.answer)); let waiting = 0, tries = 0, shown = '';
+    const cheer = item => {
+        const face = item.querySelector('b').textContent, note = document.createElement('div'); note.className = 'toast'; note.setAttribute('role', 'status'); note.textContent = `${face} ${item.querySelector('span').firstChild.textContent}`; document.querySelector('.toast.card-news')?.remove(); note.classList.add('card-news'); document.body.append(note); setTimeout(() => note.remove(), 6000); navigator.vibrate?.([20, 60, 20]);
+    };
+    const look = async () => {
+        clearTimeout(waiting); if (document.hidden) return; // Then the answer comes by email instead.
+        try { const response = await fetch(answers.dataset.answers, { credentials: 'same-origin', headers: { Accept: 'application/json' } }); if (response.status === 404) return; if (response.ok) { const result = await response.json(), before = seen(); if (result.html !== shown) answers.innerHTML = shown = result.html; const fresh = [...answers.querySelectorAll('[data-answer]')].filter(item => !before.has(item.dataset.answer)); fresh.forEach(item => item.classList.add('new')); if (fresh.length) { cheer(fresh[0]); tries = 0; } } } catch (_) { /* Offline for a moment. The next look will catch up. */ }
+        waiting = setTimeout(look, (tries++ < 60 ? 8 : 30) * 1000);
+    };
+    waiting = setTimeout(look, 6000); document.addEventListener('visibilitychange', () => { if (!document.hidden) { tries = 0; look(); } });
+
+    const alerts = $('[data-alerts]');
+    alerts.addEventListener('submit', async event => {
+        event.preventDefault(); event.stopImmediatePropagation(); const say = alerts.querySelector('[data-alerts-status]'), button = alerts.querySelector('button'); button.disabled = true;
+        try { const response = await fetch(alerts.action, { method: 'POST', body: new FormData(alerts), credentials: 'same-origin', headers: { Accept: 'application/json' } }), result = await response.json().catch(() => ({})); say.textContent = response.ok ? (result.email ? `Done. We will write to ${result.email} when someone answers.` : 'Emails about this card are off.') : Object.values(result.errors || {})[0]?.[0] || 'That did not work. Refresh the page and try again.'; }
+        catch (_) { say.textContent = 'We could not reach TinyUrls. Check your connection and try again.'; }
+        button.disabled = false;
     });
 
     /* The same card for more people */

@@ -12,10 +12,10 @@ legacy context, not the current launch configuration.
 ## Environment
 
 - Independent Hostinger PHP/HTML website; web and application CLI PHP 8.3.33.
-- Private app: `/home/u481666576/domains/staging.tinyurls.in/app`.
+- Private app: `/home/<hosting-user>/domains/staging.tinyurls.in/app`.
 - `public_html` links to `app/public`, not the repository root.
 - Original Hostinger placeholder preserved in `public_html.hostinger-backup-20260921`.
-- New database `u481666576_tiny_staging`, new user `u481666576_tiny_stage`.
+- New database `<hosting-user>_tiny_staging`, new user `<hosting-user>_tiny_stage`.
   Before migrations, verified the database was empty and this user could see only
   its staging database and system schemas. No production data was copied.
 - New application key; private `.env` mode 0600. No credentials in this record.
@@ -68,7 +68,7 @@ legacy context, not the current launch configuration.
    and 10 one-time. No provider payment, activation, renewal, cancellation,
    lifetime refund, portal change or webhook delivery has been verified.
 2. Submitted an every-minute custom Hostinger cron job:
-   `/opt/alt/php83/usr/bin/php /home/u481666576/domains/staging.tinyurls.in/app/artisan schedule:run`.
+   `/opt/alt/php83/usr/bin/php /home/<hosting-user>/domains/staging.tinyurls.in/app/artisan schedule:run`.
    Save was submitted, but the persisted job list could not be verified because
    browser approval verification hit a usage limit. **Check whether it exists
    before creating another job.** CLI schedule listing/run passed; the billing

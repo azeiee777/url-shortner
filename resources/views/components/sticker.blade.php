@@ -1,0 +1,1 @@
+@props(['icon', 'tone' => 'iris'])<span {{ $attributes->class(['sticker', $tone]) }} aria-hidden="true"><x-icon :name="$icon"/></span>

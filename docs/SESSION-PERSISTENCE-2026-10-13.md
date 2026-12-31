@@ -30,7 +30,7 @@ For future versioned release directories, use a shared session directory and pre
 ## Release and verification
 
 - Scoped 15-file production install, with baseline hashes, PHP/Blade lint, atomic per-file replacement and rollback backup.
-- Backup: `/home/u481666576/.codex-deploy/session-before-20261012-212906` (UTC timestamp).
+- Backup: `/home/<hosting-user>/.codex-deploy/session-before-20261012-212906` (UTC timestamp).
 - Encryption/cookie/store compatibility and synthetic session persistence verified across deployment; production cached configuration hash unchanged. No database migration or user/entitlement updates.
 - Full test suite: 168 tests, 1,946 assertions. Nine focused session tests cover existing-session grace, user/admin expiry, denied expired mutations, heartbeat/clock abuse, CSRF, unverified-user restrictions and remember-cookie reauthentication.
 - Local browser QA uses an isolated demo database and one-minute timeout only in a private, non-deployed router. Mobile warning verified at 390×844; Stay signed in renewed the countdown; unattended expiry navigated to login. Admin layout verified too; no browser errors observed.

@@ -16,18 +16,16 @@ class AdminAnalyticsDesignTest extends TestCase
     public function test_technology_icons_cover_all_lists_and_untrusted_labels_have_safe_fallbacks(): void
     {
         $icons = \App\Support\TechnologyIcons::class;
-        foreach (['mobile' => 'fas fa-mobile-screen-button', 'Tablet' => 'fas fa-tablet-screen-button', ' BOT ' => 'fas fa-robot', 'desktop' => 'fas fa-desktop'] as $label => $icon) {
+        foreach (['mobile' => 'smartphone', 'Tablet' => 'tablet', ' BOT ' => 'bot', 'desktop' => 'monitor'] as $label => $icon) {
             $this->assertSame($icon, $icons::for('devices', $label));
         }
-        $this->assertSame('fab fa-chrome', $icons::for('browsers', 'Chrome'));
-        $this->assertSame('fab fa-apple', $icons::for('os', 'iOS'));
-        $this->assertSame('fas fa-globe', $icons::for('browsers', '<script>'));
-        $this->assertSame('fas fa-microchip', $icons::for('os', null));
-        $css = file_get_contents(public_path('vendor/fontawesome/css/all.min.css'));
+        $this->assertSame('brand-chrome', $icons::for('browsers', 'Chrome'));
+        $this->assertSame('brand-apple', $icons::for('os', 'iOS'));
+        $this->assertSame('globe', $icons::for('browsers', '<script>'));
+        $this->assertSame('cpu', $icons::for('os', null));
         foreach (['devices' => ['mobile', 'tablet', 'desktop', 'bot', 'unknown'], 'browsers' => ['Chrome', 'Safari', 'Firefox', 'Edge', 'Opera', 'IE', 'unknown'], 'os' => ['Android', 'Windows', 'iOS', 'Linux', 'Ubuntu', 'unknown']] as $kind => $labels) {
             foreach ($labels as $label) {
-                $class = explode(' ', $icons::for($kind, $label))[1];
-                $this->assertStringContainsString('.'.$class.':before', $css);
+                $this->assertFileExists(resource_path('icons/'.$icons::for($kind, $label).'.svg'));
             }
         }
         $admin = User::factory()->create(['is_admin' => true]);
@@ -35,8 +33,7 @@ class AdminAnalyticsDesignTest extends TestCase
         DB::table('link_clicks')->insert(['link_id' => $link->id, 'device' => 'mobile', 'browser' => 'Chrome', 'os' => 'Android', 'created_at' => now()]);
         foreach (['/admin/analytics', '/admin/user/'.$admin->id.'/analytics'] as $url) {
             $this->actingAs($admin)->get($url)->assertOk()
-                ->assertSee('class="aa-tech-label"', false)->assertSee('class="aa-tech-icon" aria-hidden="true"', false)
-                ->assertSee('fas fa-mobile-screen-button')->assertSee('fab fa-chrome')->assertSee('fab fa-android');
+                ->assertSeeInOrder(['Devices', 'Browsers', 'Systems', 'Mobile', 'Chrome', 'Android'])->assertDontSee('<i class="fa', false);
         }
     }
 
@@ -69,7 +66,7 @@ class AdminAnalyticsDesignTest extends TestCase
         $this->assertEquals(2, $data['referrers']->firstWhere('referrer', '')->count);
         $this->actingAs($admin)->get('/admin/analytics?days=7&referrer=__direct__')->assertOk()->assertViewHas('data', fn ($data) => $data['totalClicks'] === 2);
         $this->actingAs($admin)->get('/admin/user/'.$admin->id.'/analytics?days=7')->assertOk()->assertViewHas('data', fn ($data) => $data['totalClicks'] === 2 && $data['countries']->count() === 1);
-        $response->assertSee('vendor/flag-icons/flags/4x3/in.svg', false)->assertSee('Search countries')->assertSee('Next countries');
+        $response->assertSee('vendor/flag-icons/flags/4x3/in.svg', false)->assertSeeInOrder(['Countries', 'Technology', 'Sources']);
     }
 
     public function test_empty_view_and_untrusted_labels_are_safe(): void

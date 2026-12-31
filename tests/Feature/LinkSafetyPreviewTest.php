@@ -28,7 +28,7 @@ class LinkSafetyPreviewTest extends TestCase
         $link = Link::create(['url'=>'https://example.com/path?x=one&y=two','shortened_url'=>'preview-safe']);
         $response = $this->get('/preview-safe')->assertOk()->assertSee($link->url)->assertSee('Continue to website');
         $token = $response->viewData('continueToken');
-        $this->assertDatabaseHas('link_clicks',['link_id'=>$link->id,'ip_address'=>'127.0.0.1']);
+        $this->assertDatabaseHas('link_clicks',['link_id'=>$link->id,'ip_index'=>\App\Support\Pii::ip('127.0.0.1')]);
         $this->post(route('link.continue',$link->shortened_url),['preview_token'=>$token])->assertRedirect($link->url);
         $this->assertSame(1,(int)$link->fresh()->click_count);
         $this->assertDatabaseCount('link_clicks',1);
@@ -43,7 +43,7 @@ class LinkSafetyPreviewTest extends TestCase
         $this->assertFalse(SafeUrl::check($url)['safe']);
         $link = Link::create(['url'=>$url,'shortened_url'=>'legacy-fraud']);
         $this->get('/legacy-fraud')->assertForbidden()->assertSee('This destination is blocked.')->assertSee('destination-preview-danger')->assertDontSee('Continue to website')->assertDontSee('preview_token');
-        $this->assertDatabaseHas('link_clicks',['link_id'=>$link->id,'ip_address'=>'127.0.0.1']);
+        $this->assertDatabaseHas('link_clicks',['link_id'=>$link->id,'ip_index'=>\App\Support\Pii::ip('127.0.0.1')]);
     }
 
     public function test_changed_destination_invalidates_preview_and_creator_metadata_is_persisted(): void
@@ -51,7 +51,7 @@ class LinkSafetyPreviewTest extends TestCase
         $user = User::factory()->create();
         $this->actingAs($user)->postJson('/shorten',['url'=>'https://example.com','customLink'=>'owned-link'])->assertSuccessful();
         $link = Link::where('shortened_url','owned-link')->firstOrFail();
-        $this->assertDatabaseHas('security_events',['event'=>'link.created','link_id'=>$link->id,'user_id'=>$user->id,'ip_address'=>'127.0.0.1']);
+        $this->assertDatabaseHas('security_events',['event'=>'link.created','link_id'=>$link->id,'user_id'=>$user->id,'ip_index'=>\App\Support\Pii::ip('127.0.0.1')]);
         $token = $this->get('/owned-link')->viewData('continueToken');
         $link->update(['url'=>'https://example.com/GeneralApp.apk']);
         $this->post(route('link.continue',$link->shortened_url),['preview_token'=>$token])->assertRedirect(route('link.preview',$link->shortened_url));

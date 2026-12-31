@@ -1,0 +1,1 @@
+<a class="offer-bar" href="{{ route('pricing') }}" @if(request()->routeIs('home')) data-offer-open @endif><span class="badge marigold">Launch offer</span><span>Every Pro tool for life, ${{ $launch['price'] }} once. <strong>{{ $launch['left'] }} of {{ $launch['places'] }} places left</strong></span><span class="offer-bar-cta">Claim yours <x-icon name="arrow-right"/></span></a>

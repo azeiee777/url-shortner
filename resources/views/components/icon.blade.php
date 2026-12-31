@@ -1,0 +1,1 @@
+@props(['name', 'label' => null]){!! preg_replace('/^<svg/', '<svg class="icon ' . e($attributes->get('class', '')) . '" ' . ($attributes->has('style') ? 'style="' . e($attributes->get('style')) . '" ' : '') . ($label ? 'role="img" aria-label="' . e($label) . '"' : 'aria-hidden="true"') . ' focusable="false"', \App\Support\Asset::icon($name), 1) !!}

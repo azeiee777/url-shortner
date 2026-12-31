@@ -8,7 +8,7 @@ The centered popup is replaced by six compact anchored steps: destination URL, c
 
 All six steps checked in an isolated 390×844 mobile viewport: card inside viewport, no overlap with highlighted control. Desktop and 600×390 landscape checked, short-screen constraint confirmed; Finish closes tour and saves successfully. Temporary viewport reset. Full suite: 159 tests passed (1,893 assertions in this run).
 
-Four-file, source-only deployment passed baseline hashes, Blade lint, source backup and post-install hashes. Backup: `/home/u481666576/.codex-deploy/anchored-tour-before-20261012-211335`. Production dashboard/all recovery views HTTP 200 and existing transactional restore audit smoke passed. Database/configuration unchanged. Preview image locally in `.deploy/anchored-tour-proof-20261013.jpg`.
+Four-file, source-only deployment passed baseline hashes, Blade lint, source backup and post-install hashes. Backup: `/home/<hosting-user>/.codex-deploy/anchored-tour-before-20261012-211335`. Production dashboard/all recovery views HTTP 200 and existing transactional restore audit smoke passed. Database/configuration unchanged. Preview image locally in `.deploy/anchored-tour-proof-20261013.jpg`.
 
 ## Deletion behavior
 
@@ -33,6 +33,6 @@ Four-file, source-only deployment passed baseline hashes, Blade lint, source bac
 - Isolated SQLite browser QA: Next/Back state, Skip persistence across refresh, desktop/modal and mobile 390×844, long URL wrapping and contained table scroll; page scroll width equals client width. Temporary viewport reset.
 - Source-only production baseline reviewed against the candidate. 19 scoped files installed with candidate lint, source hash preconditions and atomic replacement.
 - Additive migration adds deleted_at to four tables, onboarding completion to users, and deletion event table. Does not rewrite existing account/link/entitlement rows. Schema rollback deliberately refuses to remove recovery columns and silently resurrect deleted records; any rollback needs explicit data-preserving handling.
-- Private source and affected-record backups: `/home/u481666576/.codex-deploy/recovery-before-20261012-210254` (UTC timestamp; IST release date is 13 October). Includes private JSONL snapshots retained on the server, never output in chat.
+- Private source and affected-record backups: `/home/<hosting-user>/.codex-deploy/recovery-before-20261012-210254` (UTC timestamp; IST release date is 13 October). Includes private JSONL snapshots retained on the server, never output in chat.
 - Production smoke: dashboard and all five deleted-record types HTTP 200; transactionally created/deleted/restored fixture and audit validated, then rolled back. Restore middleware includes auth, account.verified, admin and throttle. Mandatory verification and OTP both remain enabled. Cached configuration unchanged; no mail/payment settings changed.
 - Installer and verification scripts retained locally in ignored `.deploy/` and privately on server. No customer records deleted or restored during verification.

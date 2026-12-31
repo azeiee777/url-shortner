@@ -3,8 +3,12 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Services\SecurityAlerts;
+use App\Support\Pii;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 
 class LoginController extends Controller
 {
@@ -13,8 +17,13 @@ class LoginController extends Controller
         $this->middleware('guest')->except('logout');
     }
 
-    public function show()
+    public function show(Request $request)
     {
+        // Return people to the plan they were choosing. Only our own pages are accepted.
+        if ($request->query('from') === 'pricing') {
+            $request->session()->put('url.intended', route('pricing'));
+        }
+
         return view('auth.login');
     }
 
@@ -34,6 +43,7 @@ class LoginController extends Controller
                 $request->session()->regenerateToken();
                 return back()->withErrors(['email' => 'These credentials do not match our records.'])->onlyInput('email');
             }
+            RateLimiter::clear('login-failures:' . Pii::email($request->input('email')));
             $request->session()->regenerate();
             \App\Support\SessionPolicy::initialize($request->session());
             $request->session()->put('password_hash_web', Auth::guard()->hashPasswordForCookie(Auth::user()->getAuthPassword()));
@@ -44,9 +54,23 @@ class LoginController extends Controller
             return redirect()->intended(route('dashboard'))->with('success', 'Welcome back!');
         }
 
+        $this->noteFailure($request->input('email'));
+
         return back()->withErrors([
             'email' => 'These credentials do not match our records.',
         ])->onlyInput('email');
+    }
+
+    /** Password guessing spread over many networks stays under per-IP limits, so watch the account itself. */
+    private function noteFailure(string $email): void
+    {
+        if (RateLimiter::hit('login-failures:' . Pii::email($email), 3600) !== 20) {
+            return;
+        }
+        if ($user = User::whereEmailIs($email)->first()) {
+            app(SecurityAlerts::class)->raise('login_attack', $user->isAdmin() ? 'high' : 'medium', "Repeated failed sign-ins for account #{$user->id}",
+                ['20 or more wrong passwords within an hour', $user->isAdmin() ? 'This is an administrator account' : 'The account is still protected by its password'], null, 0, $user->id);
+        }
     }
 
     public function logout(Request $request)

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Helpers\SafeUrl;
+use App\Rules\AvailableEmail;
 use App\Support\DashboardDateRange;
 use App\Models\User;
 use App\Models\Link;
@@ -54,7 +55,9 @@ class AdminController extends Controller
         $chartData = $chart['points'];
         $chartIntervalDays = $chart['intervalDays'];
 
-        return view('admin.dashboard', compact('stats', 'recentLinks', 'topLinks', 'recentUnsafe', 'chartData', 'chartIntervalDays', 'dateRange'));
+        $highAlerts = \App\Models\SecurityAlert::open()->where('severity', 'high')->count();
+
+        return view('admin.dashboard', compact('highAlerts', 'stats', 'recentLinks', 'topLinks', 'recentUnsafe', 'chartData', 'chartIntervalDays', 'dateRange'));
     }
 
     /**
@@ -71,10 +74,7 @@ class AdminController extends Controller
         $direction = $request->query('direction') === 'asc' ? 'asc' : 'desc';
 
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%");
-            });
+            $query->matching($search);
         }
 
         match ($status) {
@@ -91,8 +91,6 @@ class AdminController extends Controller
         }
 
         $sortable = [
-            'name'   => 'name',
-            'email'  => 'email',
             'links'  => 'links_count',
             'qr'     => 'qr_codes_count',
             'joined' => 'created_at',
@@ -101,7 +99,7 @@ class AdminController extends Controller
         if ($sort === 'status') {
             $query->orderBy('is_admin', $direction)
                 ->orderBy('is_banned', $direction)
-                ->orderBy('name');
+                ->orderByDesc('id');
         } else {
             $query->orderBy($sortable[$sort] ?? 'created_at', $direction)
                 ->orderBy('id', 'desc');
@@ -130,7 +128,7 @@ class AdminController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'email', 'max:255', new AvailableEmail()],
             'password' => ['required', 'string', 'min:8', 'max:4096', 'confirmed'],
             'is_admin' => ['nullable', 'boolean'],
             'is_banned' => ['nullable', 'boolean'],
@@ -167,7 +165,7 @@ class AdminController extends Controller
         $user = User::findOrFail($userId);
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'email' => ['required', 'email', 'max:255', new AvailableEmail($user->id)],
             'password' => ['nullable', 'string', 'min:8', 'max:4096', 'confirmed'],
             'is_admin' => ['nullable', 'boolean'],
             'is_banned' => ['nullable', 'boolean'],
@@ -281,9 +279,11 @@ class AdminController extends Controller
             });
         }
 
-        $sort = $request->query('sort', 'latest');
+        $sort = in_array($request->query('sort'), ['clicks', 'risk'], true) ? $request->query('sort') : 'latest';
         if ($sort === 'clicks') {
-            $query->orderByDesc('click_count');
+            $query->orderByDesc('click_count')->orderByDesc('id');
+        } elseif ($sort === 'risk') {
+            $query->orderByDesc('risk_score')->orderByDesc('id');
         } else {
             $query->latest();
         }

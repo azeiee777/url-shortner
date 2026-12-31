@@ -2,61 +2,44 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Celebration;
+use App\Support\SafeImage;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class CelebrationController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return view('celebration.index');
+        return view('celebration.index', ['mine' => $request->user()
+            ? Celebration::where('user_id', $request->user()->id)->latest()->limit(12)->get() : collect()]);
     }
 
     public function store(Request $request)
     {
-        $request->validate([
+        $data = $request->validate([
             'name'       => 'required|string|max:100',
             'class_name' => 'required|string|max:30',
             'score'      => 'required|numeric|min:0|max:100',
             'photo'      => 'nullable|image|mimes:jpeg,png,gif,webp|max:4096|dimensions:max_width=4000,max_height=4000',
         ]);
 
-        $slug = Str::random(7);
-        while (Celebration::where('slug', $slug)->exists()) {
-            $slug = Str::random(7);
-        }
+        do {
+            $slug = Str::random(8);
+        } while (Celebration::withTrashed()->where('slug', $slug)->exists());
 
         $photoPath = null;
         if ($request->hasFile('photo')) {
-            $file = $request->file('photo');
-
-            // Verify MIME type server-side (defense-in-depth)
-            $allowedMimes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-            if (!in_array($file->getMimeType(), $allowedMimes)) {
-                return back()->with('error', 'Invalid image format. Only JPEG, PNG, GIF, and WebP are allowed.');
+            $photoPath = 'uploads/celebrations/' . $slug . '_' . Str::random(12) . '.jpg';
+            if (!SafeImage::store($request->file('photo')->getRealPath(), public_path($photoPath))) {
+                throw ValidationException::withMessages(['photo' => 'We could not read that photo. Try another JPEG, PNG or WebP image.']);
             }
-
-            // Generate a safe, random filename
-            $extension = $file->guessExtension() ?: 'jpg';
-            $filename  = $slug . '_' . Str::random(8) . '.' . $extension;
-
-            // Ensure the upload directory exists
-            $uploadDir = public_path('uploads/celebrations');
-            if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
-            }
-
-            $file->move($uploadDir, $filename);
-            $photoPath = 'uploads/celebrations/' . $filename;
         }
 
         Celebration::create([
-            'slug'       => $slug,
-            'name'       => $request->name,
-            'class_name' => $request->class_name,
-            'score'      => $request->score,
-            'photo_path' => $photoPath,
+            'slug' => $slug, 'user_id' => $request->user()->id, 'name' => $data['name'],
+            'class_name' => $data['class_name'], 'score' => $data['score'], 'photo_path' => $photoPath,
         ]);
 
         return redirect()->route('celebration.show', $slug);
@@ -65,6 +48,14 @@ class CelebrationController extends Controller
     public function show($slug)
     {
         $celebration = Celebration::where('slug', $slug)->firstOrFail();
+
         return view('celebration.show', compact('celebration'));
+    }
+
+    public function destroy(Request $request, $slug)
+    {
+        Celebration::where('slug', $slug)->where('user_id', $request->user()->id)->firstOrFail()->delete();
+
+        return redirect()->route('celebration.index')->with('success', 'Celebration page removed. Its link no longer works.');
     }
 }

@@ -2,13 +2,15 @@
 
 namespace App\Models;
 
+use App\Casts\EncryptedString;
+use App\Support\Pii;
+use App\Support\PiiBackfill;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -26,7 +28,7 @@ class User extends Authenticatable implements MustVerifyEmail
      *
      * @var array<int, string>
      */
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'email_index'];
 
     /**
      * The attributes that should be cast.
@@ -34,9 +36,12 @@ class User extends Authenticatable implements MustVerifyEmail
      * @var array<string, string>
      */
     protected $casts = [
+        'name'              => EncryptedString::class,
+        'email'             => EncryptedString::class,
         'email_verified_at' => 'datetime',
         'verification_due_at' => 'datetime',
         'verification_reminded_at' => 'datetime',
+        'welcomed_at'       => 'datetime',
         'is_admin'          => 'boolean',
         'is_banned'         => 'boolean',
     ];
@@ -48,6 +53,52 @@ class User extends Authenticatable implements MustVerifyEmail
                 $user->verification_due_at = now()->addMonthNoOverflow();
             }
         });
+        // Name and email are encrypted, so lookups rely on keyed indexes kept in step here.
+        static::saving(function (User $user) {
+            if ($user->isDirty('email') || !$user->email_index) {
+                $user->email_index = Pii::email($user->email);
+            }
+        });
+        static::saved(function (User $user) {
+            if ($user->wasRecentlyCreated || $user->wasChanged(['name', 'email'])) {
+                PiiBackfill::syncSearchTokens($user->id, $user->name, $user->email);
+            }
+        });
+    }
+
+    public function scopeWhereEmailIs($query, string $email)
+    {
+        return $query->where($this->qualifyColumn('email_index'), Pii::email($email));
+    }
+
+    /** Matches accounts whose name words or email parts start with every search word. */
+    public function scopeMatching($query, string $search)
+    {
+        $tokens = Pii::queryTokens($search);
+        if ($tokens === []) {
+            return $query->whereRaw('1 = 0');
+        }
+        foreach ($tokens as $token) {
+            $query->whereIn($this->qualifyColumn('id'), fn ($sub) => $sub->select('user_id')->from('user_search_tokens')->where('token', $token));
+        }
+
+        return $query;
+    }
+
+    /** Keeps readable addresses out of the password_resets table. Mail still goes to $this->email. */
+    public function getEmailForPasswordReset()
+    {
+        return Pii::email($this->email);
+    }
+
+    public function firstName(): string
+    {
+        return explode(' ', trim((string) $this->name))[0] ?: 'there';
+    }
+
+    public function initial(): string
+    {
+        return mb_strtoupper(mb_substr(trim((string) $this->name), 0, 1)) ?: 'T';
     }
 
     public function sendEmailVerificationNotification()
@@ -108,7 +159,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         // During a rolling deployment old users can still use the Free app before
         // the additive billing migration has been applied.
-        if (!$this->exists || !Schema::hasTable('subscriptions')) {
+        if (!$this->exists || !self::billingReady()) {
             return 'free';
         }
         $subscription = $this->activeSubscription()->first();
@@ -118,6 +169,14 @@ class User extends Authenticatable implements MustVerifyEmail
         $plan = config('plans.legacy.' . $subscription->plan, $subscription->plan);
 
         return array_key_exists($plan, config('plans.tiers', [])) ? $plan : 'free';
+    }
+
+    /** Schema lookups are slow on MySQL and this runs several times per page. */
+    private static function billingReady(): bool
+    {
+        static $ready = false;
+
+        return $ready = $ready || Schema::hasTable('subscriptions');
     }
 
     public function hasFeature(string $feature): bool

@@ -2,23 +2,25 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\{User, Link, QrCode, UnsafeUrl, Celebration};
+use App\Models\{User, Link, QrCode, UnsafeUrl, Celebration, GreetingCard};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class DeletedRecordsController extends Controller
 {
     private const TYPES = ['users' => User::class, 'links' => Link::class,
-        'qr_codes' => QrCode::class, 'unsafe_urls' => UnsafeUrl::class, 'celebrations' => Celebration::class];
+        'qr_codes' => QrCode::class, 'unsafe_urls' => UnsafeUrl::class, 'celebrations' => Celebration::class, 'greeting_cards' => GreetingCard::class];
 
     public function index(Request $request)
     {
         $request->validate(['type' => 'nullable|in:'.implode(',', array_keys(self::TYPES)), 'q' => 'nullable|string|max:200']);
         $type = $request->input('type', 'links');
         $query = self::TYPES[$type]::onlyTrashed();
-        if ($request->filled('q')) {
+        if ($request->filled('q') && $type === 'users') {
+            $query->matching($request->input('q'));
+        } elseif ($request->filled('q')) {
             $query->where(function ($query) use ($request, $type) {
-                $columns = $type === 'users' ? ['name', 'email'] : ($type === 'celebrations' ? ['name', 'slug'] : ['url']);
+                $columns = ['celebrations' => ['name', 'slug'], 'greeting_cards' => ['slug']][$type] ?? ['url'];
                 foreach ($columns as $column) $query->orWhere($column, 'like', '%'.$request->input('q').'%');
                 if ($type === 'links') $query->orWhere('shortened_url', 'like', '%'.$request->input('q').'%');
             });

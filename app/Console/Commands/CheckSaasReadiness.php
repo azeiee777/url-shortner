@@ -20,6 +20,7 @@ class CheckSaasReadiness extends Command
         $checks = [
             'PHP 8.3+' => PHP_VERSION_ID >= 80300,
             'Correct environment' => config('app.env') === ($staging ? 'staging' : 'production'),
+            'GD image extension (celebration photos)' => extension_loaded('gd'),
             'Debug disabled' => !config('app.debug'),
             'HTTPS app URL' => parse_url(config('app.url'), PHP_URL_SCHEME) === 'https',
             'Application key configured' => (bool) config('app.key'),
@@ -38,12 +39,13 @@ class CheckSaasReadiness extends Command
             $checks['Third-party ads disabled'] = !config('ads.enabled');
         }
         if (!$this->option('preflight')) {
-            foreach (['users', 'links', 'link_clicks', 'subscriptions', 'billing_checkouts', 'founding_offers', 'founding_offer_purchases', 'payment_webhook_events', 'api_link_usage', 'personal_access_tokens'] as $table) {
+            foreach (['users', 'links', 'link_clicks', 'subscriptions', 'billing_checkouts', 'founding_offers', 'founding_offer_purchases', 'payment_webhook_events', 'api_link_usage', 'personal_access_tokens', 'site_settings', 'security_alerts', 'link_reports'] as $table) {
                 $checks['Table: ' . $table] = Schema::hasTable($table);
             }
-            foreach (['campaign', 'expires_at', 'password_hash', 'click_count'] as $column) {
+            foreach (['campaign', 'expires_at', 'password_hash', 'click_count', 'trial', 'blocked_at', 'risk_score'] as $column) {
                 $checks['Link column: ' . $column] = Schema::hasColumn('links', $column);
             }
+            $checks['Accounts encrypted'] = Schema::hasColumn('users', 'email_index') && !\Illuminate\Support\Facades\DB::table('users')->whereNull('email_index')->exists();
             $checks['Token expiry column'] = Schema::hasColumn('personal_access_tokens', 'expires_at');
         }
         if ($this->option('billing') || $this->option('verify-products')) {

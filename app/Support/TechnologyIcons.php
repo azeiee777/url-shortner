@@ -4,43 +4,43 @@ namespace App\Support;
 
 final class TechnologyIcons
 {
-    /** Only trusted, self-hosted Font Awesome classes may reach the template. */
+    /** Returns the name of a file in resources/icons; labels come from visitors and never reach the path. */
     public static function for(string $kind, ?string $label): string
     {
         $name = strtolower(trim((string) $label));
         $icons = [
             'devices' => [
-                'mobile' => 'fas fa-mobile-screen-button', 'phone' => 'fas fa-mobile-screen-button',
-                'smartphone' => 'fas fa-mobile-screen-button', 'tablet' => 'fas fa-tablet-screen-button',
-                'desktop' => 'fas fa-desktop', 'computer' => 'fas fa-desktop', 'laptop' => 'fas fa-laptop',
-                'bot' => 'fas fa-robot', 'robot' => 'fas fa-robot', 'crawler' => 'fas fa-robot',
-                'tv' => 'fas fa-tv', 'console' => 'fas fa-gamepad', 'wearable' => 'fas fa-clock',
+                'mobile' => 'smartphone', 'phone' => 'smartphone',
+                'smartphone' => 'smartphone', 'tablet' => 'tablet',
+                'desktop' => 'monitor', 'computer' => 'monitor', 'laptop' => 'laptop',
+                'bot' => 'bot', 'robot' => 'bot', 'crawler' => 'bot',
+                'tv' => 'tv', 'console' => 'gamepad-2', 'wearable' => 'watch',
             ],
             'browsers' => [
-                'chrome' => 'fab fa-chrome', 'google chrome' => 'fab fa-chrome', 'chromium' => 'fab fa-chrome',
-                'chrome mobile' => 'fab fa-chrome', 'chrome mobile ios' => 'fab fa-chrome',
-                'safari' => 'fab fa-safari', 'mobile safari' => 'fab fa-safari',
-                'firefox' => 'fab fa-firefox-browser', 'mozilla' => 'fab fa-firefox-browser',
-                'firefox mobile' => 'fab fa-firefox-browser', 'firefox ios' => 'fab fa-firefox-browser',
-                'edge' => 'fab fa-edge', 'microsoft edge' => 'fab fa-edge', 'edge mobile' => 'fab fa-edge',
-                'opera' => 'fab fa-opera', 'opera mobile' => 'fab fa-opera', 'opera mini' => 'fab fa-opera',
-                'ie' => 'fab fa-internet-explorer', 'internet explorer' => 'fab fa-internet-explorer',
-                'samsung internet' => 'fas fa-globe', 'uc browser' => 'fas fa-globe',
-                'bot' => 'fas fa-robot',
+                'chrome' => 'brand-chrome', 'google chrome' => 'brand-chrome', 'chromium' => 'brand-chrome',
+                'chrome mobile' => 'brand-chrome', 'chrome mobile ios' => 'brand-chrome',
+                'safari' => 'brand-safari', 'mobile safari' => 'brand-safari',
+                'firefox' => 'brand-firefox-browser', 'mozilla' => 'brand-firefox-browser',
+                'firefox mobile' => 'brand-firefox-browser', 'firefox ios' => 'brand-firefox-browser',
+                'edge' => 'brand-edge', 'microsoft edge' => 'brand-edge', 'edge mobile' => 'brand-edge',
+                'opera' => 'brand-opera', 'opera mobile' => 'brand-opera', 'opera mini' => 'brand-opera',
+                'ie' => 'brand-internet-explorer', 'internet explorer' => 'brand-internet-explorer',
+                'samsung internet' => 'globe', 'uc browser' => 'globe',
+                'bot' => 'bot',
             ],
             'os' => [
-                'android' => 'fab fa-android', 'windows' => 'fab fa-windows', 'windows phone' => 'fab fa-windows',
-                'ios' => 'fab fa-apple', 'ipados' => 'fab fa-apple', 'mac' => 'fab fa-apple',
-                'macos' => 'fab fa-apple', 'mac os' => 'fab fa-apple', 'os x' => 'fab fa-apple',
-                'linux' => 'fab fa-linux', 'ubuntu' => 'fab fa-ubuntu', 'chrome os' => 'fab fa-chrome',
-                'chromeos' => 'fab fa-chrome', 'debian' => 'fab fa-linux',
+                'android' => 'brand-android', 'windows' => 'brand-windows', 'windows phone' => 'brand-windows',
+                'ios' => 'brand-apple', 'ipados' => 'brand-apple', 'mac' => 'brand-apple',
+                'macos' => 'brand-apple', 'mac os' => 'brand-apple', 'os x' => 'brand-apple',
+                'linux' => 'brand-linux', 'ubuntu' => 'brand-ubuntu', 'chrome os' => 'brand-chrome',
+                'chromeos' => 'brand-chrome', 'debian' => 'brand-linux',
             ],
         ];
 
         return $icons[$kind][$name] ?? match ($kind) {
-            'devices' => 'fas fa-display',
-            'browsers' => 'fas fa-globe',
-            default => 'fas fa-microchip',
+            'devices' => 'monitor',
+            'browsers' => 'globe',
+            default => 'cpu',
         };
     }
 }

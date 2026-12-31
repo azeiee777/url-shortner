@@ -5,11 +5,11 @@ namespace App\Services;
 use App\Helpers\SafeUrl;
 use App\Models\Link;
 use App\Models\LinkClick;
+use App\Support\GeoLocation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Jenssegers\Agent\Agent;
-use Stevebauman\Location\Facades\Location;
 
 class LinkSafety
 {
@@ -53,31 +53,31 @@ class LinkSafety
         $mandatory = self::mandatoryPolicy($url);
         if (!$mandatory['safe']) { return $mandatory; }
         // Cache only optional reputation checks. Mandatory blocks always re-run.
-        return Cache::remember('preview-safety:'.hash_hmac('sha256',$url,config('app.key')), 300, fn () => SafeUrl::check($url));
+        return Cache::remember('preview-safety:'.hash_hmac('sha256',$url,config('app.key')), 300, fn () => SafeUrl::check($url, record: false));
     }
 
     public function recordClick(Request $request, Link $link): void
     {
-        $ip = $request->ip(); $position = false;
-        if (filter_var($ip,FILTER_VALIDATE_IP,FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-            try {
-                $position = Cache::remember('geo:'.hash_hmac('sha256',$ip,config('app.key')),3600,fn () => Location::get($ip) ?: false);
-            } catch (\Throwable) { /* Record IP even if approximate location fails. */ }
-        }
+        $ip = $request->ip();
+        $location = GeoLocation::cached($ip);
         $agent = new Agent(); $agent->setUserAgent((string)$request->userAgent());
-        DB::transaction(function () use ($request,$link,$position,$agent,$ip) {
-            LinkClick::create([
+        $click = DB::transaction(function () use ($request,$link,$location,$agent,$ip) {
+            $click = LinkClick::create([
                 'link_id'=>$link->id,'ip_address'=>$ip,
                 'viewer_user_id'=>$request->user()?->id,
                 'destination_url'=>$link->url,
-                'viewer_user_id'=>$request->user()?->id,
                 'user_agent'=>mb_substr((string)$request->userAgent(),0,512),
                 'referrer'=>($host=parse_url((string)$request->headers->get('referer'),PHP_URL_HOST)) ? mb_substr($host,0,255) : null,
-                'country'=>$position ? $position->countryName : null,'city'=>$position ? $position->cityName : null,
+                'country'=>$location['country'] ?? null,'city'=>$location['city'] ?? null,
                 'os'=>$agent->platform() ?: null,'browser'=>$agent->browser() ?: null,
                 'device'=>$agent->isRobot() ? 'bot' : ($agent->isTablet() ? 'tablet' : ($agent->isMobile() ? 'mobile' : 'desktop')),
             ]);
             $link->increment('click_count');
+
+            return $click;
         });
+        if ($location === null) {
+            GeoLocation::fillLater('link_clicks', $click->id, $ip);
+        }
     }
 }

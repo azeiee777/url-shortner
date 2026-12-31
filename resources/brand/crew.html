@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<!-- Source of the TinyUrls crew. A small ray marcher: every character is an original shape written as maths below.
+     Render with: node scripts/render-crew.mjs (writes public/images/crew/*.webp and prints the eye positions). -->
+<html><body style="margin:0;background:#f1f0f7"><script>
+const COMMON = `#version 300 es
+precision highp float; out vec4 o; uniform vec2 R; uniform vec2 OFF; uniform int WHO; uniform int MASK;
+const float CAM = 7.2, F = 2.7;
+float rbox(vec3 p, vec3 b, float r){ vec3 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, max(q.y, q.z)), 0.) - r; }
+float rrect(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
+float smin(float a, float b, float k){ float h = clamp(.5 + .5 * (b - a) / k, 0., 1.); return mix(b, a, h) - k * h * (1. - h); }
+float smax(float a, float b, float k){ return -smin(-a, -b, k); }
+float cap(vec3 p, vec3 a, vec3 b, float r){ vec3 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0., 1.); return length(pa - ba * h) - r; }
+float ell(vec3 p, vec3 r){ float k0 = length(p / r), k1 = length(p / (r * r)); return k0 * (k0 - 1.) / k1; }
+float puff(float d2, float z, float h, float r){ vec2 q = vec2(d2 + r, abs(z) - h); return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
+mat2 rot(float a){ float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+float ring(vec3 p, vec2 b, float rad, float t){ return length(vec2(rrect(p.xy, b, rad), p.z)) - t; }
+float hash(vec3 p){ p = fract(p * .3183 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float noise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
+  return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y), mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z); }
+void add(inout vec2 m, float d, float id){ if (d < m.x) m = vec2(d, id); }
+
+// materials: 1 body, 2 second tone, 3 piping, 4 eye white, 5 black gloss, 6 mouth, 7 gold, 8 third tone
+vec2 link(vec3 p){
+  vec2 m = vec2(1e5, 0.);
+  vec3 q = p - vec3(-.3, .02, 0.); q.xy *= rot(.16);
+  add(m, ring(q, vec2(1.22, .92), .86, .5), 1.);
+  vec3 s = p - vec3(1.42, -.5, -.05); s.xy *= rot(-.75); s.xz *= rot(1.02);
+  add(m, ring(s, vec2(.78, .52), .5, .27), 2.);
+  add(m, ell(q - vec3(-.5, .92, .42), vec3(.5, .52, .36)), 4.); add(m, ell(q - vec3(.5, .92, .42), vec3(.5, .52, .36)), 4.);
+  vec3 c = q - vec3(0., -1.0, .43); c.y -= .85 * c.x * c.x; add(m, cap(c, vec3(-.36, 0., 0.), vec3(.36, 0., 0.), .085), 6.);
+  return m; }
+float shieldShape(vec2 p){ // two arcs meeting at the point, straight shoulders above them
+  vec2 q = vec2(abs(p.x), p.y - .4); float low = length(q + vec2(1.05, 0.)) - 2.36, side = abs(p.x) - 1.31;
+  return smax(q.y < 0. ? low : side, p.y - 1.36 - .16 * cos(p.x * 2.3), .3); }
+vec2 shield(vec3 p){
+  vec2 m = vec2(1e5, 0.); float d2 = shieldShape(p.xy), d = puff(d2 - .1, p.z, .1, .58) - .2 * exp(-1.2 * dot(p.xy, p.xy));
+  float seam = abs(d2 + .27), front = smoothstep(.1, .35, p.z);
+  d += front * (.06 * exp(-seam * seam * 60.) - .062 * exp(-seam * seam * 900.)); add(m, d * .72, front > .4 && seam < .042 ? 3. : 1.);
+  add(m, ell(p - vec3(-.53, .52, .72), vec3(.5, .52, .34)), 4.); add(m, ell(p - vec3(.53, .52, .72), vec3(.5, .52, .34)), 4.);
+  vec3 c = p - vec3(0., -.5, .86); c.y -= .9 * c.x * c.x; add(m, cap(c, vec3(-.36, 0., -.05), vec3(.36, 0., -.05), .085), 6.);
+  return m; }
+vec2 qr(vec3 p){
+  vec2 m = vec2(1e5, 0.); p.y += .06;
+  float b = rbox(p, vec3(1.52, 1.46, .74), .46) - .07 * exp(-.8 * dot(p.xy, p.xy)); add(m, b, 1.);
+  // Eyes are the two top finder squares; the third one sits below, as on a real code.
+  for (int i = 0; i < 2; i++) { vec3 e = p - vec3(i == 0 ? -.66 : .66, .5, .76); add(m, rbox(e, vec3(.54, .54, .16), .16), 5.); add(m, rbox(e - vec3(0., 0., .1), vec3(.42, .42, .16), .13), 4.); }
+  vec3 t = p - vec3(-.82, -.76, .72); add(m, rbox(t, vec3(.35, .35, .16), .11), 4.); add(m, rbox(t - vec3(0., 0., .1), vec3(.225, .225, .12), .07), 5.); add(m, rbox(t - vec3(0., 0., .17), vec3(.125, .125, .11), .05), 2.);
+  vec2 g[6] = vec2[6](vec2(-.1, -.98), vec2(.22, -.98), vec2(.86, -.98), vec2(.86, -.66), vec2(.54, -.82), vec2(1.12, -.34));
+  for (int i = 0; i < 6; i++) add(m, rbox(p - vec3(g[i], .72), vec3(.125, .125, .13), .05), i == 1 || i == 3 ? 2. : 8.);
+  vec3 c = p - vec3(.1, -.5, .84); c.y -= 1.1 * c.x * c.x; add(m, cap(c, vec3(-.28, 0., 0.), vec3(.28, 0., 0.), .068), 8.);
+  return m; }
+vec2 chart(vec3 p){
+  vec2 m = vec2(1e5, 0.); p.y += .1;
+  float a = rbox(p - vec3(-1.08, -.72, 0.), vec3(.5, .74, .56), .44), b = rbox(p - vec3(0., -.2, .02), vec3(.58, 1.26, .62), .48), c = rbox(p - vec3(1.08, .2, 0.), vec3(.54, 1.66, .58), .46);
+  float d = smin(smin(a, b, .16), c, .16); add(m, d, p.x < -.56 ? 2. : (p.x < .56 ? 1. : 8.));
+  vec3 l = p - vec3(.06, .52, .6), r = p - vec3(1.06, .52, .6);
+  add(m, ell(l, vec3(.43, .45, .3)), 4.); add(m, ell(r, vec3(.43, .45, .3)), 4.);
+  add(m, length(vec2(length(l.xy) - .49, l.z - .12)) - .075, 5.); add(m, length(vec2(length(r.xy) - .49, r.z - .12)) - .075, 5.);
+  vec3 s = p - vec3(.2, -.5, .74); s.y -= .9 * s.x * s.x; add(m, cap(s, vec3(-.34, 0., 0.), vec3(.34, 0., 0.), .08), 6.);
+  return m; }
+vec2 share(vec3 p){
+  vec2 m = vec2(1e5, 0.); p.y -= .16;
+  float d2 = length(p.xy * vec2(.86, 1.02)) - 1.36; float tail = length((p.xy - vec2(-.98, -1.22)) * vec2(1., 1.)) - .2;
+  d2 = smin(d2, tail, .62); float d = puff(d2, p.z, .1, .62) - .2 * exp(-.75 * dot(p.xy, p.xy)); 
+  float edge = abs(length(p.xy * vec2(.86, 1.02)) - 1.04); float f = smoothstep(.1, .4, p.z) * smoothstep(-2., -.6, p.y + p.x);
+  d += f * .035 * exp(-edge * edge * 160.); add(m, d * .8, 1.);
+  add(m, ell(p - vec3(-.5, .3, .78), vec3(.49, .52, .34)), 4.); add(m, ell(p - vec3(.5, .3, .78), vec3(.49, .52, .34)), 4.);
+  vec3 c = p - vec3(0., -.5, .74); float mouth = max(ell(c, vec3(.42, .34, .2)), c.y - .0); add(m, mouth, 6.); add(m, max(ell(c - vec3(0., -.2, .05), vec3(.25, .14, .17)), mouth - .02), 3.);
+  return m; }
+vec2 map(vec3 p){ return WHO == 0 ? link(p) : WHO == 1 ? shield(p) : WHO == 2 ? qr(p) : WHO == 3 ? chart(p) : share(p); }
+
+vec3 lin(int h){ vec3 c = vec3(float((h >> 16) & 255), float((h >> 8) & 255), float(h & 255)) / 255.; return pow(c, vec3(2.2)); }
+vec3 tone(float id){
+  if (id == 4.) return vec3(.94); if (id == 5.) return lin(0x0d0d12);
+  if (id == 6.) return WHO == 0 ? lin(0x1c0f78) : WHO == 1 ? lin(0x04432d) : WHO == 3 ? lin(0x6b3d00) : lin(0x6b1405);
+  if (WHO == 0) return id == 2. ? lin(0xb3a6ff) : lin(0x5636f2);
+  if (WHO == 1) return id == 3. ? lin(0xb6f5da) : lin(0x0fa36f);
+  if (WHO == 2) return id == 2. ? lin(0xffb31a) : id == 8. ? lin(0xd9d8ea) : lin(0x2a2938);
+  if (WHO == 3) return id == 2. ? lin(0xffcf57) : id == 8. ? lin(0xff9408) : lin(0xffb31a);
+  return id == 3. ? lin(0xff9db0) : lin(0xff5c3d); }
+vec3 normal(vec3 p){ vec2 e = vec2(.0016, -.0016); return normalize(e.xyy * map(p + e.xyy).x + e.yyx * map(p + e.yyx).x + e.yxy * map(p + e.yxy).x + e.xxx * map(p + e.xxx).x); }
+float shadow(vec3 p, vec3 l){ float s = 1., t = .05; for (int i = 0; i < 34; i++) { float h = map(p + l * t).x; s = min(s, 9. * h / t); t += clamp(h, .03, .22); if (s < .01 || t > 4.) break; } return clamp(s, 0., 1.); }
+float occ(vec3 p, vec3 n){ float a = 0., w = 1.; for (int i = 1; i < 6; i++) { float h = .075 * float(i); a += w * (h - map(p + n * h).x); w *= .72; } return clamp(1. - 1.5 * a, 0., 1.); }
+void main(){
+  vec2 uv = (gl_FragCoord.xy + OFF - .5 * R) / R.y * 2.; vec3 ro = vec3(0., 0., CAM), rd = normalize(vec3(uv, -F)); float t = CAM - 3.2; vec2 h = vec2(1.); bool hit = false;
+  for (int i = 0; i < 150; i++) { h = map(ro + rd * t); if (h.x < .0012) { hit = true; break; } t += h.x * .78; if (t > CAM + 3.) break; }
+  if (!hit) { o = vec4(0.); return; }
+  if (MASK == 1) { o = vec4(h.y == 4. ? 1. : 0., 0., 0., 1.); return; }
+  vec3 p = ro + rd * t, n = normal(p); float id = h.y; bool soft = id == 1. || id == 2. || id == 3. || id == 8.; vec3 base = tone(id);
+  if (soft) { float g = noise(p * 46.) + .5 * noise(p * 92.); vec3 k = vec3(noise(p * 46. + vec3(.35, 0, 0)), noise(p * 46. + vec3(0, .35, 0)), noise(p * 46. + vec3(0, 0, .35))) - noise(p * 46.); n = normalize(n - k * .16); base *= .93 + .1 * g; }
+  vec3 L = normalize(vec3(-.55, .85, .75)), K = normalize(vec3(.9, .15, .55)), V = -rd, H = normalize(L + V);
+  float a = occ(p, n), sh = mix(.35, 1., shadow(p + n * .01, L)), wrap = clamp((dot(n, L) + .35) / 1.35, 0., 1.), fres = pow(1. - clamp(dot(n, V), 0., 1.), 3.);
+  vec3 c = base * (vec3(1.25, 1.2, 1.12) * wrap * sh + mix(vec3(.2, .18, .3), vec3(.6, .62, .75), .5 + .5 * n.y) * a * .72 + vec3(.22, .2, .3) * clamp(dot(n, K), 0., 1.) * a);
+  c += base * base * .32 * (1. - a) + base * fres * .7 + fres * .07;
+  float gloss = id == 4. ? 1. : id == 5. ? .9 : .2; c += gloss * pow(clamp(dot(n, H), 0., 1.), id == 4. || id == 5. ? 90. : 22.) * sh * vec3(1.);
+  if (id == 4.) c = mix(c, c * vec3(.86, .88, 1.), .35) * mix(.72, 1., a);
+  c = c / (1. + .16 * c); o = vec4(pow(clamp(c, 0., 1.), vec3(1. / 2.2)), 1.); }`;
+const VERT = `#version 300 es
+in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
+window.renderCrew = async (who, out = 560, over = 4) => {
+  const size = out * over, tile = 280, cv = Object.assign(document.createElement('canvas'), { width: tile, height: tile }), gl = cv.getContext('webgl2', { premultipliedAlpha: false, preserveDrawingBuffer: true });
+  const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, COMMON)); gl.linkProgram(pr); gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const at = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+  const u = n => gl.getUniformLocation(pr, n); gl.viewport(0, 0, tile, tile); gl.uniform1i(u('WHO'), who);
+  const canvas = n => Object.assign(document.createElement('canvas'), { width: n, height: n });
+  const draw = async (n, mask) => { const big = canvas(n), bx = big.getContext('2d', { willReadFrequently: mask }); gl.uniform2f(u('R'), n, n); gl.uniform1i(u('MASK'), mask ? 1 : 0);
+    for (let y = 0; y < n; y += tile) for (let x = 0; x < n; x += tile) { gl.uniform2f(u('OFF'), x, n - y - tile); gl.drawArrays(gl.TRIANGLES, 0, 3); bx.drawImage(cv, x, y); await new Promise(r => setTimeout(r)); } return big; };
+  // Measure the silhouette and the eyes on a small mask, then frame everyone the same way: centred, standing on one floor line.
+  const m = 560, px = (await draw(m, true)).getContext('2d').getImageData(0, 0, m, m).data; let x0 = m, x1 = 0, y0 = m, y1 = 0; const seen = new Uint8Array(m * m), blobs = [];
+  for (let i = 0; i < m * m; i++) { if (px[i * 4 + 3] < 128) continue; const x = i % m, y = i / m | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    if (px[i * 4] < 128 || seen[i]) continue; const stack = [i]; seen[i] = 1; const b = { n: 0, x0: m, x1: 0, y0: m, y1: 0 };
+    while (stack.length) { const k = stack.pop(), a = k % m, c = k / m | 0; b.n++; b.x0 = Math.min(b.x0, a); b.x1 = Math.max(b.x1, a); b.y0 = Math.min(b.y0, c); b.y1 = Math.max(b.y1, c); for (const q of [k - 1, k + 1, k - m, k + m]) if (q >= 0 && q < m * m && !seen[q] && px[q * 4] > 128 && px[q * 4 + 3] > 128) { seen[q] = 1; stack.push(q); } } blobs.push(b); }
+  const w = x1 - x0, h = y1 - y0, k = .95 * 120 / Math.max(w, h * 1.02), ox = 60 - (x0 + x1) / 2 * k, oy = 118 - y1 * k;
+  const eyes = blobs.sort((a, b) => b.n - a.n).slice(0, 2).sort((a, b) => a.x0 - b.x0).map(b => [(b.x0 + b.x1) / 2 * k + ox, (b.y0 + b.y1) / 2 * k + oy, (b.x1 - b.x0) / 2 * k, (b.y1 - b.y0) / 2 * k].map(v => +v.toFixed(1)));
+  const big = await draw(size, false), mid = canvas(out * 2), small = canvas(out), f = out / 120; const mx = mid.getContext('2d'), sx = small.getContext('2d'); mx.imageSmoothingQuality = sx.imageSmoothingQuality = 'high';
+  const z = m * k * f * 2; mx.drawImage(big, 0, 0, size, size, ox * f * 2, oy * f * 2, z, z); sx.drawImage(mid, 0, 0, out, out);
+  return JSON.stringify({ eyes, data: small.toDataURL('image/webp', .9) });
+};
+</script></body></html>

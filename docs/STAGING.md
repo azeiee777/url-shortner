@@ -42,7 +42,7 @@ the existing live site's document root and PHP version/settings.
 5. From the uploaded source run `bash scripts/deploy-staging.sh /verified/path/staging.tinyurls.in/app`. Paths outside the dedicated staging application are rejected. This installs locked dependencies and applies only pending additive migrations. No demo seeder runs.
 
    Hostinger's default CLI PHP can differ from web PHP. On this account use
-   `STAGING_PHP_BIN=/opt/alt/php83/usr/bin/php STAGING_COMPOSER_BIN=/usr/local/bin/composer2 bash scripts/deploy-staging.sh /home/u481666576/domains/staging.tinyurls.in/app`.
+   `STAGING_PHP_BIN=/opt/alt/php83/usr/bin/php STAGING_COMPOSER_BIN=/usr/local/bin/composer2 bash scripts/deploy-staging.sh /home/<hosting-user>/domains/staging.tinyurls.in/app`.
 
 6. When sandbox Dodo credentials/products are configured, rerun with `--billing`. That also checks both Pro prices through read-only provider requests. Blank payment configuration supports UI-only staging with checkout disabled, not payment sign-off.
 

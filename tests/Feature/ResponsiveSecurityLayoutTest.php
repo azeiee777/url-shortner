@@ -16,11 +16,12 @@ class ResponsiveSecurityLayoutTest extends TestCase
         $this->actingAs(User::factory()->create(['is_admin' => true]));
         foreach (['dashboard', 'admin.dashboard'] as $route) {
             $this->get(route($route))->assertOk()
-                ->assertSee('class="dashboard-date-actions"', false)
-                ->assertSee('@media(max-width:600px)', false)
-                ->assertSee('grid-template-columns:minmax(0,1fr)', false)
-                ->assertSee('min-width:0; max-width:100%', false);
+                ->assertSee('class="dashboard-date-filter"', false)->assertSee('class="dashboard-date-actions"', false)
+                ->assertSee('css/workspace.css', false);
         }
+        // One flexible grid: fields share a row when they fit and stack when they do not.
+        $css = file_get_contents(public_path('css/workspace.css'));
+        $this->assertMatchesRegularExpression('/\.dashboard-date-filter \{[^}]*repeat\(auto-fit, minmax\(min\(100%/', $css);
     }
 
     public function test_security_table_wraps_long_records_escapes_content_and_preserves_filtered_pagination(): void
@@ -38,7 +39,7 @@ class ResponsiveSecurityLayoutTest extends TestCase
         }
         $this->actingAs($admin)->get(route('admin.security-events', ['event' => 'link.created']))
             ->assertOk()->assertSee('Activity timeline')->assertSee('Browser signature')
-            ->assertSee('table-layout:fixed', false)->assertSee('white-space:normal; overflow-wrap:anywhere', false)
+            ->assertSee('class="table security-table"', false)
             ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)
             ->assertDontSee('<script>alert(1)</script>', false)
             ->assertViewHas('events', fn ($events) => $events->total() === 27 && $events->count() === 25 && str_contains($events->nextPageUrl(), 'event=link.created'));

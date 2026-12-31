@@ -3,17 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Models\Link;
-use App\Models\LinkClick;
+use App\Models\UnsafeUrl;
 use App\Models\Visit;
 use App\Services\LinkManagementService;
 use App\Services\FoundingOffers;
+use App\Services\NeedsAccount;
+use App\Services\SecurityAlerts;
+use App\Services\TrialLinks;
+use App\Support\Pii;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
-use Jenssegers\Agent\Agent;
-use Stevebauman\Location\Facades\Location;
 
 class LinkController extends Controller
 {
@@ -23,12 +26,41 @@ class LinkController extends Controller
             return redirect()->route('dashboard');
         }
 
-        Visit::firstOrCreate(['ip_address' => request()->ip()]);
+        Visit::remember(request()->ip());
 
-        return view('url-shortener', ['offerStatus' => [
+        // Real totals, refreshed hourly so the homepage stays fast.
+        $totals = Cache::remember('home-totals', 3600, fn () => [
+            'links' => Link::count(), 'clicks' => (int) Link::sum('click_count'), 'refused' => UnsafeUrl::where('status', 'blocked')->count(),
+        ]);
+
+        return view('url-shortener', ['totals' => $totals, 'recentLinks' => app(TrialLinks::class)->recent(request()), 'offerStatus' => [
             'monthly' => $foundingOffers->status('monthly'),
             'lifetime' => $foundingOffers->status('lifetime'),
         ]]);
+    }
+
+    /**
+     * The homepage form. Visitors get a few real links to try; after that, or for an address
+     * that needs a closer look, the URL is kept through sign-up and waits in the workspace.
+     */
+    public function start(Request $request, TrialLinks $trials)
+    {
+        $data = $request->validate(['url' => ['required', 'string', 'url:http,https', 'max:' . LinkManagementService::MAX_URL]]);
+        if ($request->user()) {
+            return redirect()->route('dashboard')->withInput(['url' => $data['url']]);
+        }
+        if ($trials->available($request)) {
+            try {
+                $link = $trials->create($request, $data['url']);
+
+                return redirect()->to(route('home') . '#your-links')->with('fresh_link', $link->id);
+            } catch (NeedsAccount) {
+                // Fall through to sign-up with the address saved.
+            }
+        }
+        $request->session()->put('pending_link', $data['url']);
+
+        return redirect()->route('register');
     }
 
     public function shorten(Request $request, LinkManagementService $manager)
@@ -53,6 +85,7 @@ class LinkController extends Controller
             return back()->with('error', 'Unable to create this link. Please try again.');
         }
 
+        $request->session()->forget('pending_link');
         if ($request->expectsJson()) {
             return response()->json(['success' => true, 'shortened' => url($link->shortened_url)]);
         }
@@ -69,6 +102,12 @@ class LinkController extends Controller
     {
         $link = Link::where('shortened_url', $shortened_url)->first();
         if (!$link) {
+            // Guessing short links at random is how private destinations get harvested.
+            $misses = 'alias-miss:' . Pii::ip($request->ip());
+            if (RateLimiter::hit($misses, 600) > 60) {
+                return $this->privateResponse(response()->view('errors.429', [], 429));
+            }
+
             return $this->privateResponse(response()->view('errors.link-not-found', [], 404));
         }
         try {
@@ -81,6 +120,9 @@ class LinkController extends Controller
             return $this->privateResponse(response()->view('links.expired', compact('link'), 410));
         }
         $mandatory = \App\Services\LinkSafety::mandatoryPolicy($link->url);
+        if ($link->isDisabled()) {
+            $mandatory = ['safe' => false, 'reason' => 'This link was disabled by TinyUrls for breaking our acceptable-use rules.'];
+        }
         if (!$mandatory['safe']) {
             return $this->privateResponse(response()->view('links.preview', [
                 'link'=>$link,'destinationHost'=>$link->password_hash ? 'Protected destination' : (parse_url($link->url,PHP_URL_HOST) ?: 'Unknown destination'),
@@ -94,7 +136,11 @@ class LinkController extends Controller
 
         $safety = app(\App\Services\LinkSafety::class)->assess($link->url);
         $blocked = !$safety['safe'];
-        $warning = $blocked || strtolower(parse_url($link->url, PHP_URL_SCHEME) ?? '') !== 'https';
+        if ($blocked && Cache::add('unsafe-visit:' . $link->id, true, 3600)) {
+            app(SecurityAlerts::class)->raise('unsafe_destination', 'high', "/{$link->shortened_url} now leads to an unsafe destination", [$safety['reason']], $link, 90);
+        }
+        $underReview = !$blocked && SecurityAlerts::warningFor($link);
+        $warning = $blocked || $underReview || strtolower(parse_url($link->url, PHP_URL_SCHEME) ?? '') !== 'https';
         if ($this->redirectsDirectly($link, $blocked, $warning)) {
             try {
                 app(\App\Services\SecurityAudit::class)->record($request, 'link.continued', $link->id);
@@ -118,7 +164,12 @@ class LinkController extends Controller
             'destinationHost' => parse_url($link->url, PHP_URL_HOST) ?: 'Unknown destination',
             'displayedDestination' => $link->url,
             'blocked' => $blocked, 'warning' => $warning, 'continueToken' => $continueToken,
-            'safetyReason' => $blocked ? $safety['reason'] : ($warning ? 'This destination uses unencrypted HTTP. Proceed only if you trust its source.' : null),
+            'safetyReason' => match (true) {
+                $blocked => $safety['reason'],
+                $underReview => 'This link shows signs of a scam and is being reviewed. Never enter an OTP, PIN, password or card number on a page you reached from an unexpected message.',
+                $warning => 'This destination uses unencrypted HTTP. Proceed only if you trust its source.',
+                default => null,
+            },
         ], $blocked ? 403 : 200));
     }
 
@@ -131,7 +182,7 @@ class LinkController extends Controller
             || !hash_equals((string)($proof['proof'] ?? ''), $this->previewFingerprint($link,$data['preview_token']))) {
             return $this->privateResponse(redirect()->route('link.preview',$shortened_url)->with('error','Please review the current destination before continuing.'));
         }
-        if (($link->expires_at && $link->expires_at->isPast())
+        if ($link->isDisabled() || ($link->expires_at && $link->expires_at->isPast())
             || ($link->password_hash && !hash_equals($this->unlockFingerprint($link),(string)$request->session()->get('unlocked_links.'.$link->id,'')))
             || !app(\App\Services\LinkSafety::class)->assess($link->url)['safe']) {
             return $this->privateResponse(redirect()->route('link.preview',$shortened_url));
@@ -165,6 +216,9 @@ class LinkController extends Controller
     public function unlock(Request $request, $shortened_url)
     {
         $link = Link::where('shortened_url', $shortened_url)->firstOrFail();
+        if ($link->isDisabled()) {
+            return $this->privateResponse(redirect()->route('link.preview', $shortened_url));
+        }
         if ($link->expires_at && $link->expires_at->isPast()) {
             return $this->privateResponse(response()->view('links.expired', compact('link'), 410));
         }

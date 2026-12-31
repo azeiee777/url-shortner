@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\BillingCheckout;
 use App\Models\Link;
 use App\Models\User;
+use App\Support\Settings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -26,6 +27,15 @@ class GrowthController extends Controller
             'purchases'=>DB::table('founding_offer_purchases')->where('purchased_at','>=',$start)->count(),
         ];
         $trackingSince = DB::table('site_traffic_daily')->min('day');
-        return view('admin.growth', compact('days','daily','today','pages','sources','activity','trackingSince'));
+        $guestTools = (bool) Settings::get('tools.guest_access', true);
+
+        return view('admin.growth', compact('guestTools','days','daily','today','pages','sources','activity','trackingSince'));
+    }
+
+    public function tools(Request $request)
+    {
+        Settings::put('tools', ['guest_access' => $request->boolean('guest_access')]);
+
+        return back()->with('success', $request->boolean('guest_access') ? 'Visitors can now try TinyUrls without an account.' : 'Visitors now need an account before they can create anything.');
     }
 }

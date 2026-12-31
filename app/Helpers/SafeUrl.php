@@ -9,6 +9,8 @@ use App\Models\UnsafeUrl;
 
 class SafeUrl
 {
+    private static bool $recording = true;
+
     /**
      * Known URL shortener domains (prevents chaining).
      */
@@ -45,9 +47,13 @@ class SafeUrl
      * Layer 2: Local blocklist (TLDs, shorteners, suspicious keywords)
      * Layer 3: Brand impersonation / lookalike detection
      * Layer 4: Google Safe Browsing API (if key is configured)
+     *
+     * Pass $record = false when re-checking a link someone is merely visiting: a visitor
+     * must never be listed as the person who submitted the destination.
      */
-    public static function check($url)
+    public static function check($url, bool $record = true)
     {
+        self::$recording = $record;
         $userId = Auth::id() ?? null;
         $ip     = request()->ip();
         $agent  = request()->userAgent();
@@ -201,7 +207,7 @@ class SafeUrl
         }
 
         try {
-            $response = Http::timeout(10)->post("https://safebrowsing.googleapis.com/v4/threatMatches:find?key={$apiKey}", [
+            $response = Http::connectTimeout(3)->timeout(5)->post("https://safebrowsing.googleapis.com/v4/threatMatches:find?key={$apiKey}", [
                 "client" => [
                     "clientId"      => "tinyurls",
                     "clientVersion" => "1.0"
@@ -237,6 +243,9 @@ class SafeUrl
      */
     private static function logUnsafe($url, $reason, $userId, $ip, $agent, $source)
     {
+        if (!self::$recording) {
+            return;
+        }
         try {
             UnsafeUrl::create([
                 'user_id'    => $userId,

@@ -41,7 +41,10 @@ class SecurityHardeningTest extends TestCase
         $url = (new ResetPassword('test-token'))->toMail($user)->actionUrl;
         $this->assertStringStartsWith('https://tinyurls.in/reset-password/test-token?', $url);
         $this->assertStringNotContainsString('untrusted.example', $url);
-        $this->assertStringContainsString('email=' . urlencode($user->email), $url);
+        // The address must not be readable in logs or browser history, yet still prefill the form.
+        $this->assertStringNotContainsString(urlencode($user->email), $url);
+        $this->assertStringNotContainsString($user->email, $url);
+        $this->get(substr($url, strlen('https://tinyurls.in')))->assertOk()->assertSee('value="' . $user->email . '"', false);
     }
 
     public function test_login_seeds_a_session_fingerprint_and_password_changes_reject_it(): void
@@ -102,7 +105,11 @@ class SecurityHardeningTest extends TestCase
         foreach (['/login', '/register', '/forgot-password', '/reset-password/test-token?email=someone@example.com'] as $path) {
             $response = $this->get($path)->assertOk();
             $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
-            $response->assertHeader('Content-Security-Policy', "base-uri 'self'; object-src 'none'; frame-ancestors 'none'");
+            $policy = $response->headers->get('Content-Security-Policy');
+            foreach (["base-uri 'self'", "object-src 'none'", "frame-ancestors 'none'", "default-src 'self'", "form-action 'self'"] as $rule) {
+                $this->assertStringContainsString($rule, $policy);
+            }
+            $this->assertMatchesRegularExpression("/script-src 'self' 'nonce-[A-Za-z0-9+\/=]{24}'(;|$)/", $policy);
         }
         $this->get('/reset-password/test-token')->assertHeader('Referrer-Policy', 'no-referrer');
     }
@@ -129,26 +136,28 @@ class SecurityHardeningTest extends TestCase
         Log::shouldHaveReceived('error')->once()->with('Safe URL Check Exception', ['exception' => ConnectionException::class]);
     }
 
-    public function test_all_template_icons_exist_in_the_shared_pinned_library(): void
+    public function test_every_icon_used_in_a_template_exists_and_no_third_party_assets_are_loaded(): void
     {
-        $css = file_get_contents(public_path('vendor/fontawesome/css/all.min.css'));
         $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(resource_path('views')));
         foreach ($files as $file) {
             if (!$file->isFile() || !str_ends_with($file->getFilename(), '.blade.php')) continue;
-            preg_match_all('/\bfa-[a-z0-9-]+\b/', file_get_contents($file->getPathname()), $matches);
-            foreach (array_unique($matches[0]) as $icon) {
-                $this->assertMatchesRegularExpression('/\.' . preg_quote($icon, '/') . '[:{,\s]/', $css, $file->getFilename() . ': ' . $icon);
+            $source = file_get_contents($file->getPathname());
+            preg_match_all('/<x-(?:icon name|sticker icon)="([a-z0-9-]+)"/', $source, $matches);
+            foreach (array_unique($matches[1]) as $icon) {
+                $this->assertFileExists(resource_path("icons/$icon.svg"), $file->getFilename());
+            }
+            // Inline handlers are blocked by the content policy, so they would silently do nothing.
+            $this->assertDoesNotMatchRegularExpression('/\son(click|submit|change|input|load)=/', $source, $file->getFilename());
+        }
+        foreach (['/', '/register', '/tools/qr-code'] as $path) {
+            $html = $this->get($path)->assertOk()->getContent();
+            preg_match_all('/<(?:script|link)[^>]+(?:src|href)="(https?:\/\/[^"]+)"/', $html, $assets);
+            foreach ($assets[1] as $asset) {
+                $this->assertStringStartsWith(config('app.url'), $asset, $path);
             }
         }
-        preg_match_all('~url\(\.\./(webfonts/[^)]+)\)~', $css, $fonts);
-        foreach (array_unique($fonts[1]) as $font) {
-            $this->assertFileExists(public_path('vendor/fontawesome/' . $font));
-        }
-        foreach (['/', '/register'] as $path) {
-            $this->get($path)->assertOk()->assertSee('vendor/fontawesome/css/all.min.css', false)->assertDontSee('fa-sparkles', false);
-        }
         $this->actingAs(User::factory()->create(['is_admin' => true]))->get('/admin')
-            ->assertOk()->assertSee('vendor/fontawesome/css/all.min.css', false)->assertSee('aria-controls="adminSidebar"', false);
+            ->assertOk()->assertSee('aria-controls="adminSidebar"', false);
     }
 
     public function test_untrusted_host_is_rejected_outside_local_and_test_environments(): void
@@ -171,9 +180,9 @@ class SecurityHardeningTest extends TestCase
         \App\Models\Link::create(['user_id' => $admin->id, 'url' => 'https://example.com', 'shortened_url' => $alias]);
         foreach (['/admin/links', route('admin.user.links', $admin)] as $path) {
             $this->actingAs($admin)->get($path)->assertOk()
-                ->assertSee('data-link-name="/' . e($alias) . '"', false)
-                ->assertDontSee('onclick="openDeleteModal', false)
-                ->assertSee('aria-labelledby="deleteModalTitle"', false);
+                ->assertSee('data-confirm-title="Delete /' . e($alias) . '?"', false)
+                ->assertDontSee('onclick=', false)->assertDontSee('onsubmit=', false)
+                ->assertSee('aria-labelledby="confirm-title"', false);
         }
     }
 }

@@ -71,7 +71,7 @@ changes were performed.
 
 ## Release and rollback
 
-Private remote artifacts are under `/home/u481666576/.codex-deploy/`:
+Private remote artifacts are under `/home/<hosting-user>/.codex-deploy/`:
 
 - `security-ui-before-20260928.tar.gz`: original 19 application/view/style files.
 - `security-ui-20260928.tar.gz`: reviewed release; SHA-256

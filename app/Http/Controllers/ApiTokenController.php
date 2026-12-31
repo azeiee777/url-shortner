@@ -19,7 +19,7 @@ class ApiTokenController extends Controller
     public function store(Request $request)
     {
         abort_unless($request->user()->hasFeature('api_access'), 403, 'API access is included with Pro.');
-        $request->validate(['name' => ['required', 'string', 'max:60'], 'access' => ['required', 'in:read,write']]);
+        $request->validate(['name' => ['required', 'string', 'max:60'], 'access' => ['required', 'in:read,write'], 'expires' => ['nullable', 'in:90,365,never']]);
         $token = DB::transaction(function () use ($request) {
             $request->user()->newQuery()->whereKey($request->user()->id)->lockForUpdate()->first();
             if ($request->user()->tokens()->where('name', 'like', 'links:%')->count() >= 5) {
@@ -27,7 +27,8 @@ class ApiTokenController extends Controller
             }
             $abilities = $request->input('access') === 'write' ? ['links:read', 'links:write'] : ['links:read'];
 
-            return $request->user()->createToken('links:' . $request->input('name'), $abilities);
+            return $request->user()->createToken('links:' . $request->input('name'), $abilities,
+                ctype_digit((string) $request->input('expires')) ? now()->addDays((int) $request->input('expires')) : null);
         });
 
         return redirect()->route('dashboard.api')->with('api_token', $token->plainTextToken)->with('success', 'API key created. Copy it now; it is only shown once.');

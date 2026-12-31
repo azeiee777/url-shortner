@@ -61,7 +61,7 @@ class BillingFlowTest extends TestCase
     {
         $this->get('/pricing')->assertOk()
             ->assertSee('100 of 100 founding spots remaining')
-            ->assertSee('50 of 50 founding spots remaining')
+            ->assertSee('10 of 10 founding spots remaining')
             ->assertSee('Pricing will be revised after these spots are filled');
         $this->get('/')->assertOk()->assertSee('100 of 100 founding spots remaining');
 
@@ -109,10 +109,10 @@ class BillingFlowTest extends TestCase
         Http::assertNotSent(fn ($request) => $request->method() === 'POST');
     }
 
-    public function test_lifetime_offer_stops_at_50_confirmed_customers_without_inventing_a_next_price(): void
+    public function test_lifetime_offer_stops_at_10_confirmed_customers_without_inventing_a_next_price(): void
     {
         $purchases = [];
-        for ($number = 1; $number <= 50; $number++) {
+        for ($number = 1; $number <= 10; $number++) {
             $purchases[] = [
                 'billing_interval' => 'lifetime',
                 'provider_customer_id' => 'lifetime_customer_' . $number,
@@ -123,7 +123,7 @@ class BillingFlowTest extends TestCase
         DB::table('founding_offer_purchases')->insert($purchases);
 
         $this->get('/pricing')->assertOk()
-            ->assertSee('0 of 50 founding spots remaining')
+            ->assertSee('0 of 10 founding spots remaining')
             ->assertSee('Founding offer filled')
             ->assertSee('We have not set or announced a future price.');
         $this->assertTrue(app(FoundingOffers::class)->status('monthly')['checkout_available']);

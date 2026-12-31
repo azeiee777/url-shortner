@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Link;
 use App\Models\LinkClick;
+use App\Support\Pii;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -32,7 +33,7 @@ class LinkAnalyticsController extends Controller
         if ($start) { $outbound->where('created_at', '>=', $start); }
         $stats = [
             'lifetime' => (int)$link->click_count, 'recorded' => $recorded,
-            'ips' => (clone $base)->whereNotNull('ip_address')->distinct()->count('ip_address'),
+            'ips' => (clone $base)->whereNotNull('ip_address')->distinct()->count(DB::raw('COALESCE(ip_index, ip_address)')),
             'outbound' => $outbound->count(), 'bots' => (clone $base)->where('device','bot')->count(),
         ];
         // Use a derived column for strict MySQL/MariaDB grouping; unknowns count in the denominator.
@@ -44,7 +45,7 @@ class LinkAnalyticsController extends Controller
         if (!empty($filters['country'])) {
             $clickQuery->whereRaw("COALESCE(NULLIF(TRIM(country), ''), 'Unknown') = ?", [$filters['country']]);
         }
-        if (!empty($filters['ip'])) { $clickQuery->where('ip_address', $filters['ip']); }
+        if (!empty($filters['ip'])) { $clickQuery->where(fn ($query) => $query->where('ip_index', Pii::ip($filters['ip']))->orWhere('ip_address', $filters['ip'])); }
         $clicks = $clickQuery->orderByDesc('created_at')->orderByDesc('id')->paginate(25, ['*'], 'clicks_page')->withQueryString();
         $creator = DB::table('security_events')->where('link_id',$link->id)->where('event','link.created')->orderBy('created_at')->orderBy('id')->first();
         $rangeLabel = $start ? $start->format('d M Y').' – '.$end->copy()->subDay()->format('d M Y').' UTC' : 'All available history · UTC';

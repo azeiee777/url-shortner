@@ -17,7 +17,8 @@ use App\Http\Controllers\LinkApiController;
 
 Route::middleware(['auth:sanctum', 'account.verified'])->get('/user', function (Request $request) {
     abort_if($request->user()->is_banned, 403, 'This account is disabled.');
-    return $request->user();
+
+    return $request->user()->only(['id', 'name', 'email', 'created_at']) + ['plan' => $request->user()->plan()];
 });
 
 Route::prefix('v1')->middleware(['auth:sanctum', \App\Http\Middleware\RecordSecurityVisit::class, 'account.verified', 'throttle:api-links'])->group(function () {

@@ -37,7 +37,7 @@ class ProLinkController extends Controller
     public function storeBulk(Request $request, LinkManagementService $manager)
     {
         abort_unless($request->user()->hasFeature('bulk_links'), 403);
-        $request->validate(['urls' => ['required', 'string', 'max:26000'], 'campaign' => ['nullable', 'string', 'max:80']]);
+        $request->validate(['urls' => ['required', 'string', 'max:210000'], 'campaign' => ['nullable', 'string', 'max:80']]);
         $urls = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $request->input('urls'))), function ($url) { return $url !== ''; }));
         if (count($urls) < 1 || count($urls) > 100) {
             throw ValidationException::withMessages(['urls' => 'Enter between 1 and 100 destination URLs, one per line.']);

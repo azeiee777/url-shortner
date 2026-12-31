@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- Draws one greeting card scene as a still picture. The files in public/images/cards are screenshots of this page.
+     Options: ?scene=midnight&w=1200&h=630&t=9&word=2027&top=.3&dim=.5&burst=1.1 (seconds before the picture that a volley goes up) -->
+<meta charset="utf-8">
+<style>@font-face{font-family:'Rozha One';src:url(../../public/fonts/rozha.woff2)}html,body{margin:0;overflow:hidden;background:#000}canvas{display:block}</style>
+<canvas id="c"></canvas><script src="../../public/js/cards-scenes.js"></script>
+<script>
+const q = new URLSearchParams(location.search), w = +(q.get('w') || 1200), h = +(q.get('h') || 630), until = +(q.get('t') || 9), word = q.get('word');
+let seed = +(q.get('seed') || 7); Math.random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+document.fonts.load("50px 'Rozha One'").then(() => {
+    const canvas = document.getElementById('c'); canvas.width = w; canvas.height = h;
+    const stage = new Cards.Stage(canvas, q.get('scene') || 'midnight', { still: true, width: w, height: h, ink: q.get("ink")?.split(",").map(c => "#" + c) });
+    let wrote = !word, burst = +(q.get('burst') || 0);
+    for (let t = 0; t < until; t += 1 / 40) { stage.step(1 / 40); if (burst && t > until - burst) { stage.climax(); burst = 0; } if (!wrote && t > until - 2.6) { stage.write(word, { hold: 0, top: +(q.get('top') || .3), tall: +(q.get('tall') || .2) }); wrote = true; } if (t > until - 2 || t % .2 < .03) stage.draw(); }
+    if (q.get('dim')) { const c = stage.ctx, g = c.createRadialGradient(w / 2, h * .5, 0, w / 2, h * .5, w * .52); g.addColorStop(0, 'rgba(10,4,26,' + q.get('dim') + ')'); g.addColorStop(1, 'rgba(10,4,26,0)'); c.fillStyle = g; c.save(); c.scale(1, .62); c.translate(0, h * .3); c.fillRect(-w, -h, w * 3, h * 4); c.restore(); }
+    document.title = 'ready';
+});
+</script>

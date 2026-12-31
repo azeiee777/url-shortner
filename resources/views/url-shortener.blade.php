@@ -176,4 +176,4 @@
 @include('partials.link-dialogs')
 @if($offer)@include('partials.launch-offer')@endif
 @endsection
-@section('scripts')<script src="{{ \App\Support\Asset::url('vendor/qrcode/qrcode.js') }}" defer></script>@endsection
+@section('scripts')<script nonce="{{ app(\App\Support\Csp::class)->nonce() }}" src="{{ \App\Support\Asset::url('vendor/qrcode/qrcode.js') }}" defer></script>@endsection

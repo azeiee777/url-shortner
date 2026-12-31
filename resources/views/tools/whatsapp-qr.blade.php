@@ -38,4 +38,4 @@
 <x-ask :items="$questions" title="WhatsApp QR questions" tone="marigold"/>
 <x-room tone="paper" title="More free tools">@include('partials.tool-tiles')</x-room>
 @endsection
-@section('scripts')<script src="{{ \App\Support\Asset::url('vendor/qrcode/qrcode.js') }}" defer></script><script src="{{ \App\Support\Asset::url('js/whatsapp-qr.js') }}" defer></script>@endsection
+@section('scripts')<script nonce="{{ app(\App\Support\Csp::class)->nonce() }}" src="{{ \App\Support\Asset::url('vendor/qrcode/qrcode.js') }}" defer></script><script nonce="{{ app(\App\Support\Csp::class)->nonce() }}" src="{{ \App\Support\Asset::url('js/whatsapp-qr.js') }}" defer></script>@endsection

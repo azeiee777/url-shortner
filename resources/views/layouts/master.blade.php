@@ -26,8 +26,8 @@
     </main>
     @include('partials.footer')
     @include('partials.confirm-dialog')
-    <script src="{{ \App\Support\Asset::url('js/ui.js') }}" defer></script>
-    <script src="{{ \App\Support\Asset::url('js/journey.js') }}" defer></script>
+    <script nonce="{{ app(\App\Support\Csp::class)->nonce() }}" src="{{ \App\Support\Asset::url('js/ui.js') }}" defer></script>
+    <script nonce="{{ app(\App\Support\Csp::class)->nonce() }}" src="{{ \App\Support\Asset::url('js/journey.js') }}" defer></script>
     @yield('scripts')
     @include('partials.session-idle')
 </body>

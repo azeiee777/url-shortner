@@ -34,5 +34,5 @@
 <script type="application/json" id="card-data">{!! json_encode($card->toPlayer() + ['url' => preg_replace('~^https?://~', '', route('cards.index'))], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_THROW_ON_ERROR) !!}</script>
 <script type="application/json" id="card-music">{!! json_encode(\App\Services\GreetingCards::tracks(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR) !!}</script>
 @endsection
-@section('scripts')<script src="{{ \App\Support\Asset::url('vendor/qrcode/qrcode.js') }}" defer></script>@foreach(['scenes', 'sound', 'player', 'share'] as $script)<script src="{{ \App\Support\Asset::url("js/cards-$script.js") }}" defer></script>
+@section('scripts')<script nonce="{{ app(\App\Support\Csp::class)->nonce() }}" src="{{ \App\Support\Asset::url('vendor/qrcode/qrcode.js') }}" defer></script>@foreach(['scenes', 'sound', 'player', 'share'] as $script)<script nonce="{{ app(\App\Support\Csp::class)->nonce() }}" src="{{ \App\Support\Asset::url("js/cards-$script.js") }}" defer></script>
 @endforeach @endsection

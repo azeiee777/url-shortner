@@ -40,7 +40,7 @@
 </div></dialog>
 <script type="application/json" id="card-data">{!! json_encode(['card' => $sealed ? null : $card->toPlayer(), 'wait' => $wait, 'urls' => ['opened' => route('cards.opened', $card->slug), 'reply' => route('cards.reply', $card->slug), 'report' => route('cards.report', $card->slug)]], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) !!}</script>
 <script type="application/json" id="card-music">{!! json_encode(\App\Services\GreetingCards::tracks(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR) !!}</script>
-@foreach(['scenes', 'sound', 'player'] as $script)<script src="{{ \App\Support\Asset::url("js/cards-$script.js") }}" defer></script>
+@foreach(['scenes', 'sound', 'player'] as $script)<script nonce="{{ app(\App\Support\Csp::class)->nonce() }}" src="{{ \App\Support\Asset::url("js/cards-$script.js") }}" defer></script>
 @endforeach
 </body>
 </html>

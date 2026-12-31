@@ -81,8 +81,8 @@
     @include('partials.confirm-dialog')
     {{-- Page libraries first: workspace.js uses them as soon as it runs. --}}
     @yield('scripts')
-    <script src="{{ \App\Support\Asset::url('js/ui.js') }}" defer></script>
-    <script src="{{ \App\Support\Asset::url('js/workspace.js') }}" defer></script>
+    <script nonce="{{ app(\App\Support\Csp::class)->nonce() }}" src="{{ \App\Support\Asset::url('js/ui.js') }}" defer></script>
+    <script nonce="{{ app(\App\Support\Csp::class)->nonce() }}" src="{{ \App\Support\Asset::url('js/workspace.js') }}" defer></script>
     @include('partials.session-idle')
 </body>
 </html>

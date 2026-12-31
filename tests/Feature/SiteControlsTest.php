@@ -86,6 +86,28 @@ class SiteControlsTest extends TestCase
         $this->actingAs(User::factory()->create())->put('/admin/ads', ['enabled' => 1])->assertRedirect('/dashboard');
     }
 
+    /** With ads on, browsers run only scripts that carry the nonce, whatever site they come from. */
+    public function test_our_own_scripts_carry_the_nonce_wherever_ads_run(): void
+    {
+        config(['ads.enabled' => true]);
+        $check = function (string $path) {
+            $page = $this->get($path)->assertOk();
+            preg_match("/'nonce-([^']+)'/", $page->headers->get('Content-Security-Policy'), $policy);
+            preg_match_all('/<script(?![^>]*application\/)[^>]*>/', $page->getContent(), $scripts);
+            $this->assertNotEmpty($scripts[0], $path);
+            foreach ($scripts[0] as $script) {
+                $this->assertStringContainsString('nonce="' . $policy[1] . '"', $script, $path);
+            }
+        };
+        foreach (['home', 'cards.index', 'tools.index', 'tools.qr-code', 'tools.utm-builder', 'tools.whatsapp-qr', 'guides.index', 'celebration.index', 'pricing', 'login'] as $name) {
+            $check(route($name));
+        }
+        $this->actingAs(User::factory()->create(['email_verified_at' => now()]));
+        foreach (['/dashboard', '/cards'] as $path) {
+            $check($path);
+        }
+    }
+
     public function test_launch_offer_shows_only_real_numbers_and_closes_itself(): void
     {
         $this->get('/')->assertDontSee('data-offer', false);

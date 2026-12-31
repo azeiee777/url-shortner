@@ -25,4 +25,4 @@
 <x-ask :items="$questions" title="UTM questions" tone="iris"/>
 <x-room tone="paper" title="More free tools">@include('partials.tool-tiles')</x-room>
 @endsection
-@section('scripts')<script src="{{ \App\Support\Asset::url('js/utm-builder.js') }}" defer></script>@endsection
+@section('scripts')<script nonce="{{ app(\App\Support\Csp::class)->nonce() }}" src="{{ \App\Support\Asset::url('js/utm-builder.js') }}" defer></script>@endsection
